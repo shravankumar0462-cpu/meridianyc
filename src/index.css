@@ -1,0 +1,324 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #FFFFFF;
+  --bg-subtle: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --text-primary: #111318;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  --accent: #F26522;
+  --accent-hover: #DC5416;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg-canvas: #0B0D12;
+  --bg-subtle: #11151E;
+  --bg-surface: #141824;
+  --border-subtle: #252B3B;
+  --border-strong: #353D52;
+  --text-primary: #F3F4F6;
+  --text-secondary: #C7CFD9;
+  --text-muted: #919BAA;
+  --accent: #F26522;
+  --accent-hover: #FF7838;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* ==========================================================================
+   Cohesive Obsidian Dark Theme Tokens (zero AI-slop glow, crisp YC contrast)
+   ========================================================================== */
+html.dark .bg-white {
+  background-color: #141824;
+}
+html.dark .bg-white\/95 {
+  background-color: rgba(11, 13, 18, 0.92);
+}
+html.dark .bg-white\/90 {
+  background-color: rgba(20, 24, 36, 0.92);
+}
+html.dark .bg-white\/80 {
+  background-color: rgba(20, 24, 36, 0.85);
+}
+html.dark .bg-\[\#F6F7F9\],
+html.dark .bg-\[\#F9FAFB\],
+html.dark .bg-\[\#F3F4F6\],
+html.dark .bg-\[\#F0F1F4\] {
+  background-color: #0F131C;
+}
+html.dark .bg-\[\#FFF4EE\],
+html.dark .bg-\[\#FFF4EE\]\/70,
+html.dark .bg-\[\#FFF7F3\],
+html.dark .bg-\[\#FFF8F5\] {
+  background-color: rgba(242, 101, 34, 0.13);
+}
+html.dark .bg-\[\#111318\] {
+  background-color: #1E2433;
+}
+html.dark .hover\:bg-\[\#252932\]:hover,
+html.dark .hover\:bg-\[\#1F232D\]:hover {
+  background-color: #2A3245;
+}
+html.dark .hover\:bg-\[\#F9FAFB\]:hover,
+html.dark .hover\:bg-\[\#F6F7F9\]:hover,
+html.dark .hover\:bg-\[\#F3F4F6\]:hover,
+html.dark .hover\:bg-\[\#E5E7EB\]:hover {
+  background-color: #1C2231;
+}
+
+/* Borders */
+html.dark .border-\[\#E5E7EB\],
+html.dark .border-\[\#F0F1F4\],
+html.dark .border-\[\#E2E4E9\],
+html.dark .border-\[\#D1D5DB\] {
+  border-color: #252B3B;
+}
+html.dark .hover\:border-\[\#D1D5DB\]:hover,
+html.dark .hover\:border-\[\#9CA3AF\]:hover,
+html.dark .hover\:border-\[\#C4C9D4\]:hover {
+  border-color: #3A4359;
+}
+html.dark .border-\[\#F26522\]\/30,
+html.dark .border-\[\#F26522\]\/40,
+html.dark .border-\[\#FBCBB4\],
+html.dark .border-\[\#F9D5C3\] {
+  border-color: rgba(242, 101, 34, 0.42);
+}
+html.dark .divide-\[\#F0F1F4\] > :not(:last-child),
+html.dark .divide-\[\#E5E7EB\] > :not(:last-child) {
+  border-color: #202636;
+}
+
+/* Typography & Ink */
+html.dark .text-\[\#111318\],
+html.dark .text-\[\#1F2937\],
+html.dark .text-\[\#181B22\] {
+  color: #F3F4F6;
+}
+html.dark .text-\[\#374151\],
+html.dark .text-\[\#4B5563\],
+html.dark .text-\[\#5B616E\] {
+  color: #C7CFD9;
+}
+html.dark .text-\[\#6B7280\],
+html.dark .text-\[\#7A818E\] {
+  color: #919BAA;
+}
+html.dark .hover\:text-\[\#111318\]:hover {
+  color: #FFFFFF;
+}
+html.dark .hover\:text-\[\#4B5563\]:hover {
+  color: #E5E7EB;
+}
+
+/* Status alerts in dark mode */
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6EE7B7;
+}
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14);
+}
+html.dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #FCA5A5;
+}
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #FCD34D;
+}
+
+/* Keep explicit unbordered white CTAs / active tab pills sharp in dark mode */
+html.dark .bg-white.text-\[\#111318\]:not(.border):not(.shadow-lg) {
+  background-color: #F3F4F6;
+  color: #0B0D12;
+}
+html.dark .bg-white.text-\[\#111318\]:not(.border):not(.shadow-lg):hover {
+  background-color: #FFFFFF;
+}
+
+/* Inputs, selects, textareas inside dark surfaces */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0F131C;
+  color: #F3F4F6;
+  border-color: #252B3B;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6B7688;
+}
+
+/* Selection */
+html.dark ::selection {
+  background-color: rgba(242, 101, 34, 0.35);
+  color: #FFFFFF;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean minimal scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Official Google Sign-In Material button styling */
+.gsi-material-button {
+  user-select: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #111318;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  height: 40px;
+  letter-spacing: 0.01em;
+  outline: none;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  vertical-align: middle;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.08);
+}
+
+html.dark .gsi-material-button {
+  background-color: #141824;
+  border-color: #353D52;
+  color: #F3F4F6;
+}
+
+html.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #1C2231;
+  border-color: #4B5670;
+}
+
+.gsi-material-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  min-width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle horizontal shimmer for skeleton loaders */
+@keyframes meridian-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(17, 19, 24, 0.04) 25%,
+    rgba(17, 19, 24, 0.08) 50%,
+    rgba(17, 19, 24, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: meridian-shimmer 1.6s infinite linear;
+}
+
+html.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}

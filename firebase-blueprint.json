@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated founder profile stored under users/{userId}/profile/info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "updatedAt"]
+    },
+    "VentureState": {
+      "title": "VentureState",
+      "description": "Per-user strategic state, notes, and capital allocation for one of the 67 ventures.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ventureNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["research", "building", "scaling", "active"] },
+        "allocatedMillions": { "type": "number" },
+        "convictionScore": { "type": "integer" },
+        "thesisNotes": { "type": "string", "maxLength": 4000 },
+        "aiBrief": { "type": "string", "maxLength": 6000 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ventureNumber", "status", "allocatedMillions", "convictionScore", "thesisNotes", "createdAt", "updatedAt"]
+    },
+    "CrmDeal": {
+      "title": "CrmDeal",
+      "description": "AI-Native CRM deal record owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ventureNumber": { "type": "integer" },
+        "stage": { "type": "string", "enum": ["prospect", "diligence", "negotiation", "closed"] },
+        "valueMillions": { "type": "number" },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "company", "ventureNumber", "stage", "valueMillions", "contactName", "notes", "createdAt", "updatedAt"]
+    },
+    "DecisionEntry": {
+      "title": "DecisionEntry",
+      "description": "Executive decision or AI briefing note recorded by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "category": { "type": "string", "enum": ["strategy", "capital", "engineering", "compliance", "policy"] },
+        "status": { "type": "string", "enum": ["open", "approved", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "summary", "category", "status", "createdAt", "updatedAt"]
+    },
+    "FormRegistryItem": {
+      "title": "FormRegistryItem",
+      "description": "Reference to a Google Form created or linked by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "formId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "responderUri": { "type": "string", "maxLength": 500 },
+        "ventureNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "formId", "title", "responderUri", "ventureNumber", "createdAt", "updatedAt"]
+    },
+    "AutomationRule": {
+      "title": "AutomationRule",
+      "description": "User-configured AI workflow automation rule linking venture triggers to executable memos.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "triggerType": { "type": "string", "enum": ["deal-stage", "weekly-digest", "form-intake", "compliance-audit", "venture-memo"] },
+        "actionPrompt": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "ventureNumber": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "runCount": { "type": "integer" },
+        "lastOutput": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "triggerType", "actionPrompt", "ventureNumber", "enabled", "runCount", "createdAt", "updatedAt"]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Immutable chronological audit event for workspace actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "area": { "type": "string", "enum": ["ventures", "forms", "crm", "decisions", "automations", "settings"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "detail", "area", "createdAt"]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "User organization identity, SaaS subscription tier selection, and default AI configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "orgSlug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "planTier": { "type": "string", "enum": ["free", "starter", "growth", "enterprise"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "seatCount": { "type": "integer" },
+        "defaultModel": { "type": "string", "enum": ["fast", "thinking", "search"] },
+        "focusDivision": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "orgName", "orgSlug", "planTier", "billingCycle", "seatCount", "defaultModel", "focusDivision", "updatedAt"]
+    },
+    "ArenaLot": {
+      "title": "ArenaLot",
+      "description": "Live multi-user Arena startup track auction state stored under arenaLots/{lotId}.",
+      "type": "object",
+      "properties": {
+        "ventureNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "division": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "currentBid": { "type": "integer" },
+        "holderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "holderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "holderHandle": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "shieldUntilMs": { "type": "integer" },
+        "bidsCount": { "type": "integer" },
+        "stealsCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ventureNumber", "title", "division", "currentBid", "holderId", "holderName", "holderHandle", "shieldUntilMs", "bidsCount", "stealsCount", "updatedAt"]
+    },
+    "ArenaProfile": {
+      "title": "ArenaProfile",
+      "description": "Public zero-PII founder leaderboard profile stored under arenaProfiles/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "studio": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tierLabel": { "type": "string", "enum": ["Free Preview", "Starter", "Growth", "Enterprise"] },
+        "credits": { "type": "integer" },
+        "tracksHeld": { "type": "integer" },
+        "portfolioValue": { "type": "integer" },
+        "stealsWon": { "type": "integer" },
+        "ideasSubmitted": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "studio", "tierLabel", "credits", "tracksHeld", "portfolioValue", "stealsWon", "ideasSubmitted", "weeklyPoints", "updatedAt"]
+    },
+    "ArenaActivity": {
+      "title": "ArenaActivity",
+      "description": "Immutable public Arena event feed item stored under arenaActivity/{eventId}.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "verb": { "type": "string", "enum": ["bid on", "stole", "shielded", "submitted", "upvoted"] },
+        "target": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "amountFc": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorName", "verb", "target", "createdAt"]
+    },
+    "CommunityIdea": {
+      "title": "CommunityIdea",
+      "description": "Founder-pitched startup idea submitted to the live Arena board.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "division": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "tamLabel": { "type": "string", "maxLength": 40 },
+        "upvotesCount": { "type": "integer" },
+        "aiScore": { "type": "integer" },
+        "aiVerdict": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "title", "division", "summary", "upvotesCount", "createdAt", "updatedAt"]
+    },
+    "VoteMarker": {
+      "title": "VoteMarker",
+      "description": "Single-user atomic vote marker enforcing one vote per account per item.",
+      "type": "object",
+      "properties": {
+        "voterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voterId", "createdAt"]
+    },
+    "ArenaVoteCount": {
+      "title": "ArenaVoteCount",
+      "description": "Aggregated public upvote counter for weekly drops and roadmap updates.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "count": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "count", "updatedAt"]
+    },
+    "DropAlert": {
+      "title": "DropAlert",
+      "description": "Private per-user subscription for weekly startup drop alerts.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dropId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dropId", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private PII-isolated founder profile document."
+    },
+    "/users/{userId}/ventureStates/{ventureId}": {
+      "schema": { "$ref": "#/entities/VentureState" },
+      "description": "User-owned strategic states and notes across the 67 ventures."
+    },
+    "/users/{userId}/deals/{dealId}": {
+      "schema": { "$ref": "#/entities/CrmDeal" },
+      "description": "User-owned CRM pipeline records."
+    },
+    "/users/{userId}/decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/DecisionEntry" },
+      "description": "User-owned executive assistant decisions and briefings."
+    },
+    "/users/{userId}/formsRegistry/{registryId}": {
+      "schema": { "$ref": "#/entities/FormRegistryItem" },
+      "description": "User-owned Google Forms links and identifiers."
+    },
+    "/users/{userId}/automations/{automationId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "User-owned workflow automation rules and execution outputs."
+    },
+    "/users/{userId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityEvent" },
+      "description": "User-owned immutable audit and activity log."
+    },
+    "/users/{userId}/settings/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "User-owned organization and SaaS plan settings document."
+    },
+    "/users/{userId}/dropAlerts/{dropId}": {
+      "schema": { "$ref": "#/entities/DropAlert" },
+      "description": "Private PII-isolated weekly drop alert preferences."
+    },
+    "/arenaLots/{lotId}": {
+      "schema": { "$ref": "#/entities/ArenaLot" },
+      "description": "Live shared Arena startup track claims, bids, steals, and shields."
+    },
+    "/arenaProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/ArenaProfile" },
+      "description": "Public zero-PII founder leaderboard profile."
+    },
+    "/arenaActivity/{eventId}": {
+      "schema": { "$ref": "#/entities/ArenaActivity" },
+      "description": "Public immutable Arena activity stream."
+    },
+    "/communityIdeas/{ideaId}": {
+      "schema": { "$ref": "#/entities/CommunityIdea" },
+      "description": "Live founder-pitched startup ideas board."
+    },
+    "/communityIdeas/{ideaId}/votes/{voterId}": {
+      "schema": { "$ref": "#/entities/VoteMarker" },
+      "description": "Atomic per-user vote record for a community idea."
+    },
+    "/arenaVoteCounts/{itemId}": {
+      "schema": { "$ref": "#/entities/ArenaVoteCount" },
+      "description": "Shared upvote count for weekly drops and roadmap items."
+    },
+    "/arenaVotes/{itemId}/voters/{voterId}": {
+      "schema": { "$ref": "#/entities/VoteMarker" },
+      "description": "Atomic per-user vote record for a drop or roadmap item."
+    }
+  }
+}

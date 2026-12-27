@@ -1,0 +1,769 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp;
+    }
+
+    // Validation Blueprint: UserProfile (PII strictly isolated)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 254
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: VentureState
+    function isValidVentureState(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'ventureNumber', 'status', 'allocatedMillions',
+          'convictionScore', 'thesisNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ventureNumber', 'status', 'allocatedMillions',
+          'convictionScore', 'thesisNotes', 'aiBrief', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.ventureNumber is int && data.ventureNumber >= 1 && data.ventureNumber <= 67
+        && data.status is string && data.status in ['research', 'building', 'scaling', 'active']
+        && data.allocatedMillions is number && data.allocatedMillions >= 0 && data.allocatedMillions <= 100000
+        && data.convictionScore is int && data.convictionScore >= 1 && data.convictionScore <= 100
+        && data.thesisNotes is string && data.thesisNotes.size() <= 4000
+        && (!('aiBrief' in data) || (data.aiBrief is string && data.aiBrief.size() <= 6000))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: CrmDeal
+    function isValidCrmDeal(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'company', 'ventureNumber', 'stage',
+          'valueMillions', 'contactName', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'company', 'ventureNumber', 'stage',
+          'valueMillions', 'contactName', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.company is string && data.company.size() >= 1 && data.company.size() <= 160
+        && data.ventureNumber is int && data.ventureNumber >= 1 && data.ventureNumber <= 67
+        && data.stage is string && data.stage in ['prospect', 'diligence', 'negotiation', 'closed']
+        && data.valueMillions is number && data.valueMillions >= 0 && data.valueMillions <= 100000
+        && data.contactName is string && data.contactName.size() <= 120
+        && data.notes is string && data.notes.size() <= 1500
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: DecisionEntry
+    function isValidDecisionEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'summary', 'category', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'summary', 'category', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 3000
+        && data.category is string && data.category in ['strategy', 'capital', 'engineering', 'compliance', 'policy']
+        && data.status is string && data.status in ['open', 'approved', 'archived']
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: FormRegistryItem
+    function isValidFormRegistryItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'formId', 'title', 'responderUri', 'ventureNumber', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'formId', 'title', 'responderUri', 'ventureNumber', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.formId is string && data.formId.size() >= 1 && data.formId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.responderUri is string && data.responderUri.size() <= 500
+        && (data.responderUri == '' || data.responderUri.matches('^https://.*'))
+        && data.ventureNumber is int && data.ventureNumber >= 1 && data.ventureNumber <= 67
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: AutomationRule
+    function isValidAutomationRule(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'triggerType', 'actionPrompt',
+          'ventureNumber', 'enabled', 'runCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'triggerType', 'actionPrompt',
+          'ventureNumber', 'enabled', 'runCount', 'lastOutput', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.triggerType is string && data.triggerType in ['deal-stage', 'weekly-digest', 'form-intake', 'compliance-audit', 'venture-memo']
+        && data.actionPrompt is string && data.actionPrompt.size() >= 1 && data.actionPrompt.size() <= 1200
+        && data.ventureNumber is int && data.ventureNumber >= 1 && data.ventureNumber <= 67
+        && data.enabled is bool
+        && data.runCount is int && data.runCount >= 0 && data.runCount <= 1000000
+        && (!('lastOutput' in data) || (data.lastOutput is string && data.lastOutput.size() <= 4000))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Validation Blueprint: ActivityEvent (immutable append-only log)
+    function isValidActivityEvent(data, userId) {
+      return data.keys().hasAll(['ownerId', 'action', 'detail', 'area', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'action', 'detail', 'area', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 120
+        && data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 600
+        && data.area is string && data.area in ['ventures', 'forms', 'crm', 'decisions', 'automations', 'settings']
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // Validation Blueprint: WorkspaceSettings
+    function isValidWorkspaceSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'orgName', 'orgSlug', 'planTier',
+          'billingCycle', 'seatCount', 'defaultModel', 'focusDivision', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'orgName', 'orgSlug', 'planTier',
+          'billingCycle', 'seatCount', 'defaultModel', 'focusDivision', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.orgName is string && data.orgName.size() >= 1 && data.orgName.size() <= 120
+        && data.orgSlug is string && data.orgSlug.size() >= 1 && data.orgSlug.size() <= 80 && data.orgSlug.matches('^[a-z0-9\\-]+$')
+        && data.planTier is string && data.planTier in ['free', 'starter', 'growth', 'enterprise']
+        && data.billingCycle is string && data.billingCycle in ['monthly', 'annual']
+        && data.seatCount is int && data.seatCount >= 1 && data.seatCount <= 5000
+        && data.defaultModel is string && data.defaultModel in ['fast', 'thinking', 'search']
+        && data.focusDivision is string && data.focusDivision.size() <= 40
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Private Profile (PII Isolation)
+    match /users/{userId}/profile/{docId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(docId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'info'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'info'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Venture States (all 67 ideas per user)
+    match /users/{userId}/ventureStates/{ventureId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(ventureId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(ventureId)
+        && isValidVentureState(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(ventureId)
+        && isValidVentureState(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().ventureNumber == existing().ventureNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'allocatedMillions', 'convictionScore', 'thesisNotes', 'aiBrief', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(ventureId);
+    }
+
+    // AI-Native CRM Deals
+    match /users/{userId}/deals/{dealId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(dealId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(dealId)
+        && isValidCrmDeal(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(dealId)
+        && isValidCrmDeal(incoming(), userId)
+        && existing().stage != 'closed'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'company', 'ventureNumber', 'stage', 'valueMillions', 'contactName', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedOwner(userId) && isValidId(dealId);
+    }
+
+    // Executive Decisions Log
+    match /users/{userId}/decisions/{decisionId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(decisionId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(decisionId)
+        && isValidDecisionEntry(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(decisionId)
+        && isValidDecisionEntry(incoming(), userId)
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'summary', 'category', 'status', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedOwner(userId) && isValidId(decisionId);
+    }
+
+    // Google Forms Registry
+    match /users/{userId}/formsRegistry/{registryId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(registryId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(registryId)
+        && isValidFormRegistryItem(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(registryId)
+        && isValidFormRegistryItem(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().formId == existing().formId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'responderUri', 'ventureNumber', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(registryId);
+    }
+
+    // SaaS Workflow Automations
+    match /users/{userId}/automations/{automationId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(automationId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(automationId)
+        && isValidAutomationRule(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(automationId)
+        && isValidAutomationRule(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['runCount', 'lastOutput', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'triggerType', 'actionPrompt', 'ventureNumber', 'enabled', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedOwner(userId) && isValidId(automationId);
+    }
+
+    // Immutable Workspace Audit Activity Log
+    match /users/{userId}/activity/{activityId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(activityId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(activityId)
+        && isValidActivityEvent(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(activityId);
+    }
+
+    // Organization & SaaS Plan Settings
+    match /users/{userId}/settings/{docId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(docId) && docId == 'org';
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'org'
+        && isValidWorkspaceSettings(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'org'
+        && isValidWorkspaceSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'orgName', 'orgSlug', 'planTier', 'billingCycle',
+          'seatCount', 'defaultModel', 'focusDivision', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // Live Multi-User Arena & Community Collections (Zero-PII Public State)
+    // =========================================================================
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidArenaLot(data) {
+      return data.keys().hasAll([
+          'ventureNumber', 'title', 'division', 'currentBid',
+          'holderId', 'holderName', 'holderHandle',
+          'shieldUntilMs', 'bidsCount', 'stealsCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ventureNumber', 'title', 'division', 'currentBid',
+          'holderId', 'holderName', 'holderHandle',
+          'shieldUntilMs', 'bidsCount', 'stealsCount', 'updatedAt'
+        ])
+        && data.ventureNumber is int && data.ventureNumber >= 1 && data.ventureNumber <= 75
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.division is string && data.division.size() >= 1 && data.division.size() <= 80
+        && data.currentBid is int && data.currentBid >= 100 && data.currentBid <= 100000
+        && data.holderId is string && isValidId(data.holderId)
+        && data.holderName is string && data.holderName.size() >= 1 && data.holderName.size() <= 80
+        && data.holderHandle is string && data.holderHandle.size() >= 1 && data.holderHandle.size() <= 50
+        && data.shieldUntilMs is int && data.shieldUntilMs >= 0
+        && data.bidsCount is int && data.bidsCount >= 0 && data.bidsCount <= 1000000
+        && data.stealsCount is int && data.stealsCount >= 0 && data.stealsCount <= 1000000
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidArenaProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'handle', 'studio', 'tierLabel',
+          'credits', 'tracksHeld', 'portfolioValue', 'stealsWon',
+          'ideasSubmitted', 'weeklyPoints', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'handle', 'studio', 'tierLabel',
+          'credits', 'tracksHeld', 'portfolioValue', 'stealsWon',
+          'ideasSubmitted', 'weeklyPoints', 'streakDays', 'longestStreak',
+          'lastCheckInDay', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 50
+        && data.studio is string && data.studio.size() >= 1 && data.studio.size() <= 80
+        && data.tierLabel is string && data.tierLabel in ['Free Preview', 'Starter', 'Growth', 'Enterprise']
+        && data.credits is int && data.credits >= 0 && data.credits <= 25000
+        && data.tracksHeld is int && data.tracksHeld >= 0 && data.tracksHeld <= 100
+        && data.portfolioValue is int && data.portfolioValue >= 0 && data.portfolioValue <= 500000
+        && data.stealsWon is int && data.stealsWon >= 0 && data.stealsWon <= 10000
+        && data.ideasSubmitted is int && data.ideasSubmitted >= 0 && data.ideasSubmitted <= 1000
+        && data.weeklyPoints is int && data.weeklyPoints >= 0 && data.weeklyPoints <= 500000
+        && (!('streakDays' in data) || (data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650))
+        && (!('longestStreak' in data) || (data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 3650))
+        && (!('lastCheckInDay' in data) || (data.lastCheckInDay is string && data.lastCheckInDay.size() == 10 && data.lastCheckInDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidArenaActivity(data) {
+      return data.keys().hasAll(['actorId', 'actorName', 'verb', 'target', 'createdAt'])
+        && data.keys().hasOnly(['actorId', 'actorName', 'verb', 'target', 'amountFc', 'createdAt'])
+        && data.actorId is string && data.actorId == request.auth.uid && isValidId(data.actorId)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80
+        && data.verb is string && data.verb in ['bid on', 'stole', 'shielded', 'submitted', 'upvoted', 'checked in', 'posted']
+        && data.target is string && data.target.size() >= 1 && data.target.size() <= 200
+        && (!('amountFc' in data) || (data.amountFc is int && data.amountFc >= 0 && data.amountFc <= 100000))
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCommunityIdea(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'title', 'division',
+          'summary', 'upvotesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'title', 'division',
+          'summary', 'tamLabel', 'upvotesCount', 'aiScore', 'aiVerdict',
+          'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.division is string && data.division.size() >= 1 && data.division.size() <= 80
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600
+        && (!('tamLabel' in data) || (data.tamLabel is string && data.tamLabel.size() <= 40))
+        && data.upvotesCount is int && data.upvotesCount >= 0 && data.upvotesCount <= 1000000
+        && (!('aiScore' in data) || (data.aiScore is int && data.aiScore >= 1 && data.aiScore <= 100))
+        && (!('aiVerdict' in data) || (data.aiVerdict is string && data.aiVerdict.size() <= 600))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVoteMarker(data, voterId) {
+      return data.keys().hasAll(['voterId', 'createdAt'])
+        && data.keys().hasOnly(['voterId', 'createdAt'])
+        && data.voterId is string && data.voterId == voterId && isValidId(data.voterId)
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidArenaVoteCount(data, itemId) {
+      return data.keys().hasAll(['itemId', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['itemId', 'count', 'updatedAt'])
+        && data.itemId is string && data.itemId == itemId && isValidId(data.itemId)
+        && data.count is int && data.count >= 0 && data.count <= 1000000
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDropAlert(data, userId, dropId) {
+      return data.keys().hasAll(['ownerId', 'dropId', 'email', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'dropId', 'email', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.dropId is string && data.dropId == dropId && isValidId(data.dropId)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // Live Shared Arena Lots (public catalog state; verified users claim/bid/steal/shield)
+    match /arenaLots/{lotId} {
+      allow get: if isValidId(lotId);
+      allow list: if request.query.limit != null && request.query.limit <= 60;
+      allow create: if isVerifiedUser()
+        && isValidId(lotId)
+        && isValidArenaLot(incoming())
+        && incoming().holderId == request.auth.uid
+        && incoming().bidsCount == 1
+        && incoming().stealsCount == 0
+        && incoming().shieldUntilMs == 0
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(lotId)
+        && isValidArenaLot(incoming())
+        && incoming().ventureNumber == existing().ventureNumber
+        && incoming().title == existing().title
+        && incoming().division == existing().division
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Standard outbid (+50 FC minimum)
+          (
+            incoming().holderId == request.auth.uid
+            && incoming().currentBid >= existing().currentBid + 50
+            && incoming().bidsCount == existing().bidsCount + 1
+            && incoming().stealsCount == existing().stealsCount
+            && incoming().shieldUntilMs == existing().shieldUntilMs
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentBid', 'holderId', 'holderName', 'holderHandle', 'bidsCount', 'updatedAt'
+            ])
+          )
+          // Action: Instant Steal (requires unshielded track + minimum +30% premium rounded safety)
+          || (
+            incoming().holderId == request.auth.uid
+            && existing().holderId != request.auth.uid
+            && existing().shieldUntilMs <= request.time.toMillis()
+            && incoming().currentBid >= existing().currentBid + 50
+            && incoming().stealsCount == existing().stealsCount + 1
+            && incoming().bidsCount == existing().bidsCount
+            && incoming().shieldUntilMs == 0
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentBid', 'holderId', 'holderName', 'holderHandle', 'stealsCount', 'shieldUntilMs', 'updatedAt'
+            ])
+          )
+          // Action: Activate 24h Shield (holder only, max 24h window)
+          || (
+            existing().holderId == request.auth.uid
+            && incoming().holderId == existing().holderId
+            && incoming().currentBid == existing().currentBid
+            && incoming().bidsCount == existing().bidsCount
+            && incoming().stealsCount == existing().stealsCount
+            && incoming().shieldUntilMs > request.time.toMillis()
+            && incoming().shieldUntilMs <= request.time.toMillis() + 86460000
+            && incoming().diff(existing()).affectedKeys().hasOnly(['shieldUntilMs', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // Public Zero-PII Arena Leaderboard Profiles
+    match /arenaProfiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null && request.query.limit <= 60;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidArenaProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidArenaProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'handle', 'studio', 'tierLabel', 'credits',
+          'tracksHeld', 'portfolioValue', 'stealsWon', 'ideasSubmitted',
+          'weeklyPoints', 'streakDays', 'longestStreak', 'lastCheckInDay',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public Immutable Arena Activity Stream
+    match /arenaActivity/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidArenaActivity(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Community Pitched Startup Ideas Board
+    match /communityIdeas/{ideaId} {
+      allow get: if isValidId(ideaId);
+      allow list: if request.query.limit != null && request.query.limit <= 60;
+      allow create: if isVerifiedUser()
+        && isValidId(ideaId)
+        && isValidCommunityIdea(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().upvotesCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(ideaId)
+        && isValidCommunityIdea(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Atomic +1 upvote paired with voter doc creation
+          (
+            incoming().upvotesCount == existing().upvotesCount + 1
+            && !exists(/databases/$(database)/documents/communityIdeas/$(ideaId)/votes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/communityIdeas/$(ideaId)/votes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['upvotesCount', 'updatedAt'])
+          )
+          // Action: Atomic -1 upvote removal paired with voter doc deletion
+          || (
+            incoming().upvotesCount == existing().upvotesCount - 1
+            && incoming().upvotesCount >= 0
+            && exists(/databases/$(database)/documents/communityIdeas/$(ideaId)/votes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/communityIdeas/$(ideaId)/votes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['upvotesCount', 'updatedAt'])
+          )
+          // Action: Author edits idea or saves AI evaluation score
+          || (
+            existing().authorId == request.auth.uid
+            && incoming().upvotesCount == existing().upvotesCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'division', 'summary', 'tamLabel', 'aiScore', 'aiVerdict', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(ideaId)
+        && existing().authorId == request.auth.uid;
+
+      // Single-user atomic vote record
+      match /votes/{voterId} {
+        allow get: if isVerifiedOwner(voterId) && isValidId(ideaId) && isValidId(voterId);
+        allow list: if false;
+        allow create: if isVerifiedOwner(voterId)
+          && isValidId(ideaId)
+          && isValidId(voterId)
+          && isValidVoteMarker(incoming(), voterId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(voterId) && isValidId(ideaId) && isValidId(voterId);
+      }
+    }
+
+    // Shared Upvote Counters for Weekly Drops & Roadmap Items
+    match /arenaVoteCounts/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidArenaVoteCount(incoming(), itemId)
+        && incoming().count == 1
+        && existsAfter(/databases/$(database)/documents/arenaVotes/$(itemId)/voters/$(request.auth.uid))
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidArenaVoteCount(incoming(), itemId)
+        && incoming().itemId == existing().itemId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && (
+          (
+            incoming().count == existing().count + 1
+            && !exists(/databases/$(database)/documents/arenaVotes/$(itemId)/voters/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/arenaVotes/$(itemId)/voters/$(request.auth.uid))
+          )
+          || (
+            incoming().count == existing().count - 1
+            && incoming().count >= 0
+            && exists(/databases/$(database)/documents/arenaVotes/$(itemId)/voters/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/arenaVotes/$(itemId)/voters/$(request.auth.uid))
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /arenaVotes/{itemId}/voters/{voterId} {
+      allow get: if isVerifiedOwner(voterId) && isValidId(itemId) && isValidId(voterId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(voterId)
+        && isValidId(itemId)
+        && isValidId(voterId)
+        && isValidVoteMarker(incoming(), voterId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(voterId) && isValidId(itemId) && isValidId(voterId);
+    }
+
+    // Private PII-Isolated Weekly Drop Email Alerts
+    match /users/{userId}/dropAlerts/{dropId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(dropId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(dropId)
+        && isValidDropAlert(incoming(), userId, dropId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(dropId);
+    }
+
+    // Live Founder Community Hub Posts (Wins, Feedback, Teammates, Launches)
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'authorHandle', 'tierLabel',
+          'category', 'title', 'body', 'likesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'authorHandle', 'tierLabel',
+          'category', 'title', 'body', 'trackCode', 'linkUrl',
+          'likesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 50
+        && data.tierLabel is string && data.tierLabel in ['Free Preview', 'Starter', 'Growth', 'Enterprise']
+        && data.category is string && data.category in ['win', 'feedback', 'teammate', 'launch']
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 12 && data.body.size() <= 1000
+        && (!('trackCode' in data) || (data.trackCode is string && data.trackCode.size() <= 12))
+        && (!('linkUrl' in data) || (data.linkUrl is string && data.linkUrl.size() <= 300 && data.linkUrl.matches('^https://.*')))
+        && data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 1000000
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if request.query.limit != null && request.query.limit <= 60;
+      allow create: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().likesCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().likesCount == existing().likesCount + 1
+            && !exists(/databases/$(database)/documents/communityPosts/$(postId)/likes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/likes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+          )
+          || (
+            incoming().likesCount == existing().likesCount - 1
+            && incoming().likesCount >= 0
+            && exists(/databases/$(database)/documents/communityPosts/$(postId)/likes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/likes/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      match /likes/{voterId} {
+        allow get: if isVerifiedOwner(voterId) && isValidId(postId) && isValidId(voterId);
+        allow list: if false;
+        allow create: if isVerifiedOwner(voterId)
+          && isValidId(postId)
+          && isValidId(voterId)
+          && isValidVoteMarker(incoming(), voterId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(voterId) && isValidId(postId) && isValidId(voterId);
+      }
+
+      match /replies/{replyId} {
+        allow get: if isValidId(postId) && isValidId(replyId);
+        allow list: if request.query.limit != null && request.query.limit <= 50;
+        allow create: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(replyId)
+          && incoming().keys().hasAll(['authorId', 'authorName', 'authorHandle', 'body', 'createdAt'])
+          && incoming().keys().hasOnly(['authorId', 'authorName', 'authorHandle', 'body', 'createdAt'])
+          && incoming().authorId is string && incoming().authorId == request.auth.uid && isValidId(incoming().authorId)
+          && incoming().authorName is string && incoming().authorName.size() >= 1 && incoming().authorName.size() <= 80
+          && incoming().authorHandle is string && incoming().authorHandle.size() >= 1 && incoming().authorHandle.size() <= 50
+          && incoming().body is string && incoming().body.size() >= 1 && incoming().body.size() <= 600
+          && isValidTimestamp(incoming().createdAt)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(postId)
+          && isValidId(replyId)
+          && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}

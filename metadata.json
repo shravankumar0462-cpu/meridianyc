@@ -1,0 +1,6 @@
+{
+  "name": "Meridian",
+  "description": "An all-in-one frontier venture operating system uniting a growing library of Y Combinator startup tracks, live Arena bidding, community discussions, weekly drops, and startup execution playbooks.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
