@@ -42,14 +42,21 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
   const [activeAnswerId, setActiveAnswerId] = useState<string | null>(null);
   const [showGreetingBubble, setShowGreetingBubble] = useState(false);
 
-  // Subtle one-time greeting bubble on desktop after first settle
+  // Subtle one-time greeting bubble on desktop only after user scrolls past the hero
   useEffect(() => {
     if (completed) return;
-    const t = window.setTimeout(() => setShowGreetingBubble(true), 2400);
-    const hide = window.setTimeout(() => setShowGreetingBubble(false), 11000);
+    let shown = false;
+    let hideTimer: number | undefined;
+    const onScroll = () => {
+      if (shown || window.scrollY < 280) return;
+      shown = true;
+      setShowGreetingBubble(true);
+      hideTimer = window.setTimeout(() => setShowGreetingBubble(false), 5000);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.clearTimeout(t);
-      window.clearTimeout(hide);
+      window.removeEventListener('scroll', onScroll);
+      if (hideTimer) window.clearTimeout(hideTimer);
     };
   }, [completed]);
 
@@ -381,21 +388,33 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
         )}
       </AnimatePresence>
 
-      {/* Subtle Floating Greeting Prompt (desktop only, auto-hides) */}
+      {/* Subtle Floating Greeting Prompt (desktop only, auto-hides, dismissible) */}
       <AnimatePresence>
         {!open && showGreetingBubble && (
-          <motion.button
-            type="button"
-            onClick={handleStartTour}
+          <motion.div
             initial={{ opacity: 0, y: 6, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ duration: 0.22 }}
-            className="pointer-events-auto hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white shadow-lg text-xs text-[#111318] hover:border-[#F26522] transition-colors"
+            className="pointer-events-auto hidden xl:flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#E5E7EB] bg-white/95 backdrop-blur-sm shadow-lg text-xs text-[#111318]"
           >
-            <span className="font-medium">Want a 60-second tour?</span>
-            <span className="text-[#F26522] font-semibold">Start</span>
-          </motion.button>
+            <button
+              type="button"
+              onClick={handleStartTour}
+              className="inline-flex items-center gap-1.5 hover:text-[#F26522] transition-colors"
+            >
+              <span className="font-medium">60s site tour?</span>
+              <span className="text-[#F26522] font-semibold">Start</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowGreetingBubble(false)}
+              aria-label="Dismiss tour prompt"
+              className="w-5 h-5 rounded-full text-[#9CA3AF] hover:text-[#111318] hover:bg-[#F3F4F6] inline-flex items-center justify-center transition-colors"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
 

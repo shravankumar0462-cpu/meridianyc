@@ -55,13 +55,17 @@ html.dark .bg-white {
 html.dark .bg-white\/95 {
   background-color: rgba(11, 13, 18, 0.92);
 }
-html.dark .bg-white\/90 {
-  background-color: rgba(20, 24, 36, 0.92);
+html.dark .bg-white\/90,
+html.dark .bg-white\/88,
+html.dark .bg-white\/78 {
+  background-color: rgba(20, 24, 36, 0.86);
 }
 html.dark .bg-white\/80 {
   background-color: rgba(20, 24, 36, 0.85);
 }
 html.dark .bg-\[\#F6F7F9\],
+html.dark .bg-\[\#F6F7F9\]\/90,
+html.dark .bg-\[\#F6F7F9\]\/80,
 html.dark .bg-\[\#F9FAFB\],
 html.dark .bg-\[\#F3F4F6\],
 html.dark .bg-\[\#F0F1F4\] {
@@ -321,4 +325,25 @@ html.dark .skeleton-shimmer {
     rgba(255, 255, 255, 0.04) 75%
   );
   background-size: 200% 100%;
+}
+
+/* Gentle cinematic zoom for active Founder Pulse reel photography */
+@keyframes meridian-ken-burns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.07); }
+}
+
+.reel-ken-burns {
+  animation: meridian-ken-burns 12s ease-out forwards;
+}
+
+.reel-ken-burns-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-ken-burns {
+    animation: none;
+    transform: scale(1);
+  }
 }

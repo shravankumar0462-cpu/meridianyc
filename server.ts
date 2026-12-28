@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import http from 'http';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -589,30 +590,40 @@ app.get('/api/news/yc', async (req, res) => {
         if (!resp.ok) return [];
         const payload = (await resp.json()) as { hits?: HnHit[] };
         return Array.isArray(payload.hits) ? payload.hits : [];
+      } catch {
+        return [];
       } finally {
         clearTimeout(timer);
       }
     };
 
+    const collectHits = async (urls: string[]): Promise<HnHit[]> => {
+      const results = await Promise.allSettled(urls.map((u) => fetchHnHits(u)));
+      const merged: HnHit[] = [];
+      for (const r of results) {
+        if (r.status === 'fulfilled') merged.push(...r.value);
+      }
+      return merged;
+    };
+
     let combined: HnHit[] = [];
     if (topic === 'lessons') {
-      const [postmortemHits, failedHits] = await Promise.all([
-        fetchHnHits('https://hn.algolia.com/api/v1/search?query=startup%20postmortem&tags=story&hitsPerPage=8&numericFilters=points%3E20'),
-        fetchHnHits('https://hn.algolia.com/api/v1/search?query=startup%20shutdown%20lessons&tags=story&hitsPerPage=6&numericFilters=points%3E15'),
+      const twoYearsAgoSec = Math.floor((Date.now() - 730 * 86_400_000) / 1000);
+      combined = await collectHits([
+        `https://hn.algolia.com/api/v1/search_by_date?query=postmortem&tags=story&hitsPerPage=8&numericFilters=points%3E15,created_at_i%3E${twoYearsAgoSec}`,
+        'https://hn.algolia.com/api/v1/search?query=startup%20postmortem&tags=story&hitsPerPage=8&numericFilters=points%3E25',
+        'https://hn.algolia.com/api/v1/search?query=startup%20lessons%20shutdown&tags=story&hitsPerPage=6&numericFilters=points%3E20',
       ]);
-      combined = [...postmortemHits, ...failedHits];
     } else if (topic === 'yc') {
-      const [ycHits, rfsHits] = await Promise.all([
-        fetchHnHits('https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E20'),
-        fetchHnHits('https://hn.algolia.com/api/v1/search?query=Request%20for%20Startups&tags=story&hitsPerPage=6&numericFilters=points%3E10'),
+      combined = await collectHits([
+        'https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E20',
+        'https://hn.algolia.com/api/v1/search?query=Request%20for%20Startups&tags=story&hitsPerPage=6&numericFilters=points%3E10',
       ]);
-      combined = [...ycHits, ...rfsHits];
     } else {
-      const [launchHits, ycHits] = await Promise.all([
-        fetchHnHits('https://hn.algolia.com/api/v1/search_by_date?query=Launch%20HN&tags=story&hitsPerPage=8'),
-        fetchHnHits('https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E15'),
+      combined = await collectHits([
+        'https://hn.algolia.com/api/v1/search_by_date?query=Launch%20HN&tags=story&hitsPerPage=8',
+        'https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E15',
       ]);
-      combined = [...launchHits, ...ycHits];
     }
 
     if (combined.length < 4) {
@@ -620,13 +631,16 @@ app.get('/api/news/yc', async (req, res) => {
       combined = [...combined, ...frontHits];
     }
 
-    const seen = new Set<string>();
+    const seenIds = new Set<string>();
+    const seenTitles = new Set<string>();
     const stories: YcNewsStory[] = [];
     for (const h of combined) {
       if (typeof h.objectID !== 'string' || typeof h.title !== 'string') continue;
       const cleanTitle = h.title.trim();
-      if (cleanTitle.length <= 4 || seen.has(h.objectID)) continue;
-      seen.add(h.objectID);
+      const normTitle = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (cleanTitle.length <= 4 || seenIds.has(h.objectID) || seenTitles.has(normTitle)) continue;
+      seenIds.add(h.objectID);
+      seenTitles.add(normTitle);
       const hnUrl = `https://news.ycombinator.com/item?id=${encodeURIComponent(h.objectID)}`;
       stories.push({
         id: String(h.objectID),
@@ -673,10 +687,14 @@ app.get('/api/health', (_req, res) => {
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
   const port = Number(process.env.PORT ?? 3000);
+  const httpServer = http.createServer(app);
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -693,7 +711,7 @@ async function startServer() {
     });
   }
 
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Meridian server running on http://0.0.0.0:${port}`);
   });
 }

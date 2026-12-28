@@ -11,6 +11,10 @@ import {
   MessageSquare,
   Lock,
   ArrowRight,
+  Compass,
+  TrendingUp,
+  ShieldAlert,
+  Mail,
 } from 'lucide-react';
 import {
   FREE_AI_PROMPT_LIMIT,
@@ -41,6 +45,33 @@ const PERSONAS = [
   { id: 'civic', label: 'Defense & Compliance' },
   { id: 'bioscience', label: 'Science & Bio' },
   { id: 'executive', label: 'Chief of Staff' },
+];
+
+const STARTER_PROMPTS = [
+  {
+    id: 'compare',
+    label: 'Unit Economics',
+    prompt: 'Compare robotics vs AI-agent unit economics for a seed-stage B2B startup.',
+    icon: TrendingUp,
+  },
+  {
+    id: 'wedge',
+    label: '30-Day Pilot Wedge',
+    prompt: 'Draft a 30-day pilot wedge to land my first 3 paying customers on a vertical SaaS idea.',
+    icon: Compass,
+  },
+  {
+    id: 'risk',
+    label: 'Regulatory Checklist',
+    prompt: 'Outline the key compliance and regulatory risks for a fintech or healthcare automation startup.',
+    icon: ShieldAlert,
+  },
+  {
+    id: 'outreach',
+    label: 'Customer Outreach',
+    prompt: 'Write a concise cold email to 10 target buyers to validate problem severity before building.',
+    icon: Mail,
+  },
 ];
 
 const ASPECT_RATIOS: Array<{ value: AspectRatioOption; w: number; h: number }> = [
@@ -262,8 +293,8 @@ export function AiConsoleView({
     }
   }, [tab, studioPrompt, aspectRatio, resolution]);
 
-  const sendMessage = async () => {
-    const trimmed = input.trim();
+  const sendMessage = async (overrideText?: string) => {
+    const trimmed = (overrideText ?? input).trim();
     if (!trimmed || loading) return;
     if (quotaExhausted) {
       onTriggerPaywall?.('ai-unlimited');
@@ -514,6 +545,37 @@ export function AiConsoleView({
                 </div>
               </div>
             ))}
+            {messages.length === 1 && !loading && !quotaExhausted && (
+              <div className="pt-2 space-y-2.5 max-w-2xl">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
+                  Quick founder prompts
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {STARTER_PROMPTS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => void sendMessage(item.prompt)}
+                        className="group text-left rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white hover:border-[#F26522]/55 p-3.5 transition-all shadow-[0_1px_2px_rgba(17,19,24,0.02)] hover:shadow-sm"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors">
+                            <Icon className="w-3.5 h-3.5 text-[#F26522]" />
+                            {item.label}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#F26522] group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </div>
+                        <p className="text-xs text-[#4B5563] leading-relaxed">
+                          {item.prompt}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {loading && (
               <div className="flex justify-start">
                 <div className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3 text-xs text-[#4B5563]">
@@ -573,7 +635,7 @@ export function AiConsoleView({
               />
               <button
                 type="button"
-                onClick={sendMessage}
+                onClick={() => void sendMessage()}
                 disabled={loading || !input.trim()}
                 aria-label="Send message"
                 className="h-11 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-45 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"

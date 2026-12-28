@@ -116,11 +116,12 @@ const CHAPTERS: readonly ReelChapter[] = [
 const DURATION_MS = 5500;
 
 interface Props {
+  embedded?: boolean;
   onNavigate: (view: 'overview' | 'ventures' | 'orbital' | 'ai' | 'workspace') => void;
   onJumpToDivision: (div: DivisionId) => void;
 }
 
-export function MediaShowcase({ onNavigate, onJumpToDivision }: Props) {
+export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }: Props) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -157,15 +158,23 @@ export function MediaShowcase({ onNavigate, onJumpToDivision }: Props) {
   };
 
   return (
-    <section className="max-w-[1360px] mx-auto px-6 space-y-6">
+    <section className={embedded ? 'space-y-4' : 'max-w-[1360px] mx-auto px-6 space-y-6'}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-            Interactive platform reel
-          </h2>
-          <p className="text-sm text-[#4B5563] mt-1">
-            Step through Meridian’s six showcase chapters — pause, scrub, or jump straight into any live module.
-          </p>
+          {embedded ? (
+            <p className="text-sm text-[#4B5563]">
+              Step through Meridian’s six showcase chapters — pause, scrub, or jump straight into any live module.
+            </p>
+          ) : (
+            <>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+                Interactive platform reel
+              </h2>
+              <p className="text-sm text-[#4B5563] mt-1">
+                Step through Meridian’s six showcase chapters — pause, scrub, or jump straight into any live module.
+              </p>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button

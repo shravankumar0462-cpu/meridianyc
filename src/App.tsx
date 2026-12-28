@@ -9,6 +9,8 @@ import { VentureDrawer } from './components/VentureDrawer';
 import { OrbitalScene } from './components/OrbitalScene';
 import { AiConsoleView } from './components/AiConsoleView';
 import { ArenaView, type ArenaTab } from './components/ArenaView';
+import { FounderReelsFeed } from './components/FounderReelsFeed';
+import { type FounderFeedTab } from './utils/founderFeed';
 import { WorkspaceView, type WorkspaceSection } from './components/WorkspaceView';
 import { CommandPalette } from './components/CommandPalette';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -90,7 +92,7 @@ import {
   type PlanTierId,
 } from './utils/saas';
 
-type ViewId = 'overview' | 'arena' | 'ventures' | 'orbital' | 'ai' | 'workspace';
+type ViewId = 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace';
 
 const LOCAL_STORAGE_KEY = 'meridian_venture_states_v1';
 const WATCHLIST_STORAGE_KEY = 'meridian_watchlist_v1';
@@ -106,14 +108,51 @@ const ALL_ARENA_VOTE_IDS = [...WEEKLY_DROPS.map((d) => d.id), ...ROADMAP_UPDATES
 const NAV_ITEMS: Array<{ id: ViewId; label: string; mobileLabel: string }> = [
   { id: 'overview', label: 'Overview', mobileLabel: 'Overview' },
   { id: 'arena', label: 'Arena', mobileLabel: 'Arena' },
+  { id: 'pulse', label: 'Pulse', mobileLabel: 'Pulse' },
   { id: 'ventures', label: 'Directory', mobileLabel: 'Directory' },
-  { id: 'orbital', label: '3D Model', mobileLabel: '3D' },
   { id: 'workspace', label: 'Workspace', mobileLabel: 'Workspace' },
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ViewId>('overview');
+  const [activeView, setActiveView] = useState<ViewId>(() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get('view');
+      if (
+        v === 'overview' ||
+        v === 'arena' ||
+        v === 'pulse' ||
+        v === 'ventures' ||
+        v === 'orbital' ||
+        v === 'ai' ||
+        v === 'workspace'
+      ) {
+        return v;
+      }
+    } catch {
+      // Ignore URL parse error
+    }
+    return 'overview';
+  });
   const [arenaInitialTab, setArenaInitialTab] = useState<ArenaTab>('auctions');
+  const [pulseInitialTab, setPulseInitialTab] = useState<FounderFeedTab>(() => {
+    try {
+      const t = new URLSearchParams(window.location.search).get('tab');
+      if (
+        t === 'for-you' ||
+        t === 'community' ||
+        t === 'future' ||
+        t === 'ideas' ||
+        t === 'stories' ||
+        t === 'news' ||
+        t === 'saved'
+      ) {
+        return t;
+      }
+    } catch {
+      // Ignore URL parse error
+    }
+    return 'for-you';
+  });
   const [initialDivision, setInitialDivision] = useState<DivisionId | 'all'>('all');
   const [workspaceSection, setWorkspaceSection] = useState<WorkspaceSection>('forms');
   const [preselectedPlan, setPreselectedPlan] = useState<PlanTierId | undefined>(undefined);
@@ -1065,10 +1104,21 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-white text-[#111318] flex flex-col">
+      <div className="relative min-h-screen bg-[#FAF9F7] dark:bg-[#0B0D12] text-[#111318] flex flex-col">
+        {/* Site-wide Real Architectural Background Texture */}
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+          <img
+            src="/src/assets/images/meridian_ambient_backdrop_1798392725265.jpg"
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center opacity-[0.20] dark:opacity-[0.17] scale-[1.02]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF9F7]/68 via-[#FAF9F7]/80 to-[#F6F5F2]/90 dark:from-[#0B0D12]/76 dark:via-[#0B0D12]/84 dark:to-[#0B0D12]/92" />
+        </div>
+        <div className="relative z-10 flex flex-col min-h-screen">
         <ScrollProgressBar />
         {/* Strict 3-zone Top Bar Contract */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB]/90 bg-white/88 backdrop-blur-md">
           <div className="max-w-[1360px] mx-auto h-full px-5 sm:px-6 flex items-center justify-between gap-8">
             {/* Zone 1: Single text wordmark */}
             <button
@@ -1203,10 +1253,17 @@ export default function App() {
                   tier={subscriptionTier}
                   arenaLots={arenaLots}
                   arenaProfiles={arenaProfiles}
+                  streakDays={streakDays}
+                  lastCheckInDay={lastCheckInDay}
+                  communityPosts={communityPosts}
                   onNavigate={navigate}
                   onOpenArenaTab={(tab) => {
                     setArenaInitialTab(tab);
                     navigate('arena');
+                  }}
+                  onOpenPulseTab={(tab) => {
+                    setPulseInitialTab(tab);
+                    navigate('pulse');
                   }}
                   onJumpToDivision={handleJumpToDivision}
                   onOpenVenture={(v) => {
@@ -1278,6 +1335,34 @@ export default function App() {
                   onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
                 />
               )}
+              {activeView === 'pulse' && (
+                <FounderReelsFeed
+                  initialTab={pulseInitialTab}
+                  isAuthenticated={Boolean(user)}
+                  currentUserId={user?.uid ?? null}
+                  userName={user?.displayName || user?.email?.split('@')[0] || 'Founder'}
+                  userHandle={`@${(user?.displayName || user?.email?.split('@')[0] || 'founder')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '')
+                    .slice(0, 14) || 'founder'}`}
+                  communityPosts={communityPosts}
+                  likedPostIds={likedPostIds}
+                  onSignIn={handleSignIn}
+                  onCreatePost={handleCreateCommunityPost}
+                  onToggleLikePost={handleToggleLikePost}
+                  onOpenVenture={(v) => {
+                    if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
+                      setSelectedVenture(v);
+                    } else {
+                      handleTriggerPaywall('all-ventures', v.number);
+                    }
+                  }}
+                  onOpenArenaTab={(tab) => {
+                    setArenaInitialTab(tab);
+                    navigate('arena');
+                  }}
+                />
+              )}
               {activeView === 'ventures' && (
                 <VenturesMatrix
                   userStates={userStates}
@@ -1342,8 +1427,8 @@ export default function App() {
         </main>
 
         {/* Clean 4-column SaaS Footer */}
-        {activeView !== 'orbital' && (
-          <footer className="border-t border-[#E5E7EB] bg-[#F6F7F9] py-14 px-6 text-xs text-[#4B5563]">
+        {activeView !== 'orbital' && activeView !== 'pulse' && (
+          <footer className="border-t border-[#E5E7EB] bg-[#F6F7F9]/90 backdrop-blur-sm py-14 px-6 text-xs text-[#4B5563]">
             <div className="max-w-[1360px] mx-auto grid grid-cols-2 md:grid-cols-5 gap-8">
               <div className="col-span-2 space-y-3 pr-4">
                 <div className="text-lg font-bold tracking-tight text-[#111318] font-display">
@@ -1373,6 +1458,11 @@ export default function App() {
               <div className="space-y-2.5">
                 <div className="font-semibold text-[#111318]">Product</div>
                 <ul className="space-y-2">
+                  <li>
+                    <button type="button" onClick={() => navigate('pulse')} className="hover:text-[#111318]">
+                      Founder Pulse Feed
+                    </button>
+                  </li>
                   <li>
                     <button type="button" onClick={() => navigate('arena')} className="hover:text-[#111318]">
                       Live Arena & Drops
@@ -1563,18 +1653,21 @@ export default function App() {
         />
 
         {/* Global Floating Interactive Kip Tour Guide */}
-        <KipTourGuide
-          activeView={activeView}
-          tier={subscriptionTier}
-          onNavigateView={(view, sectionId) => {
-            if (sectionId && view === 'overview') {
-              scrollToOverviewSection(sectionId);
-            } else {
-              navigate(view);
-            }
-          }}
-          onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
-        />
+        {activeView !== 'pulse' && (
+          <KipTourGuide
+            activeView={activeView}
+            tier={subscriptionTier}
+            onNavigateView={(view, sectionId) => {
+              if (sectionId && view === 'overview') {
+                scrollToOverviewSection(sectionId);
+              } else {
+                navigate(view);
+              }
+            }}
+            onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
+          />
+        )}
+        </div>
       </div>
     </ErrorBoundary>
   );

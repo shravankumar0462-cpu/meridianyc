@@ -23,6 +23,13 @@ interface YcStory {
   createdAt: string;
 }
 
+function formatStoryAge(ts: number): string {
+  if (!Number.isFinite(ts)) return '';
+  const diffDays = (Date.now() - ts) / 86_400_000;
+  if (diffDays <= 30) return formatRelativeTime(ts);
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
 interface Props {
   onOpenWorkspace: () => void;
   onOpenArena: () => void;
@@ -184,7 +191,7 @@ export function YcNewsAndAutomations({
                         </a>
                         <div className="text-[11px] font-mono text-[#6B7280]">
                           {story.points} pts · {story.comments} comments · by {story.author}
-                          {Number.isFinite(ts) ? ` · ${formatRelativeTime(ts)}` : ''}
+                          {Number.isFinite(ts) ? ` · ${formatStoryAge(ts)}` : ''}
                         </div>
                       </div>
                       <a

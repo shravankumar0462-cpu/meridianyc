@@ -5,7 +5,6 @@ import {
   Download,
   FileSpreadsheet,
   Check,
-  Minus,
   ChevronDown,
   Copy,
 } from 'lucide-react';
@@ -26,7 +25,8 @@ import type { StoredVentureState } from '../lib/firebase';
 import type { VentureIdea } from '../data/ventures';
 import type { FeatureKey, SubscriptionTier } from '../utils/entitlements';
 import { getTierDisplayLabel } from '../utils/entitlements';
-import { MediaShowcase } from './MediaShowcase';
+import { HeroPulseCard } from './HeroPulseCard';
+import { PlatformExplorer } from './PlatformExplorer';
 import { IdeaMatchmaker } from './IdeaMatchmaker';
 import { KipBanner } from './KipBanner';
 import { OverviewArenaTeaser } from './OverviewArenaTeaser';
@@ -34,9 +34,13 @@ import { ConversionHub } from './ConversionHub';
 import { StartupPlaybook } from './StartupPlaybook';
 import { FounderStoriesSection } from './FounderStoriesSection';
 import { YcNewsAndAutomations } from './YcNewsAndAutomations';
+import { FloatingExploreDock } from './FloatingExploreDock';
 import { AnimatedMetric, RevealSection } from './MotionPrimitives';
 import { ARENA_CATALOG_LOTS } from '../data/arena';
 import type { ArenaCompetitor, ArenaTrackLot } from '../utils/arena';
+import type { CommunityPost } from '../utils/community';
+import { FOUNDER_STORIES } from '../utils/founderStories';
+import { buildHomepagePulsePreview, type FounderFeedTab } from '../utils/founderFeed';
 
 const FAQ_ITEMS = [
   {
@@ -99,8 +103,12 @@ interface Props {
   tier?: SubscriptionTier;
   arenaLots?: ArenaTrackLot[];
   arenaProfiles?: ArenaCompetitor[];
-  onNavigate: (view: 'overview' | 'arena' | 'ventures' | 'orbital' | 'ai' | 'workspace') => void;
+  streakDays?: number;
+  lastCheckInDay?: string | null;
+  communityPosts?: CommunityPost[];
+  onNavigate: (view: 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace') => void;
   onOpenArenaTab?: (tab: 'auctions' | 'drops' | 'leaderboard' | 'community') => void;
+  onOpenPulseTab?: (tab: FounderFeedTab) => void;
   onJumpToDivision: (div: DivisionId) => void;
   onOpenVenture?: (venture: VentureIdea) => void;
   onOpenCheckout?: (plan: PlanTierId, cycle: BillingCycle, seats: number) => void;
@@ -118,8 +126,12 @@ export function OverviewDeck({
   tier = 'free',
   arenaLots,
   arenaProfiles = [],
+  streakDays = 0,
+  lastCheckInDay = null,
+  communityPosts = [],
   onNavigate,
   onOpenArenaTab,
+  onOpenPulseTab,
   onJumpToDivision,
   onOpenVenture,
   onOpenCheckout,
@@ -131,6 +143,7 @@ export function OverviewDeck({
   onExportCsv,
 }: Props) {
   const activeArenaLots = arenaLots && arenaLots.length > 0 ? arenaLots : ARENA_CATALOG_LOTS;
+  const pulsePreviewCards = buildHomepagePulsePreview(ALL_VENTURES, FOUNDER_STORIES);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [roiTeamSize, setRoiTeamSize] = useState(8);
   const [roiHours, setRoiHours] = useState(6);
@@ -257,8 +270,8 @@ export function OverviewDeck({
   };
 
   return (
-    <div className="space-y-20 pb-24 bg-white">
-      {/* Full-bleed Authentic YC Campus Hero */}
+    <div className="space-y-16 pb-20 bg-transparent">
+      {/* Full-bleed Authentic YC Campus Hero (Fits Headline + CTAs + Full KPI Strip Above Fold) */}
       <section className="relative overflow-hidden bg-[#16191F] border-b border-[#E5E7EB]">
         <div className="absolute inset-0">
           <img
@@ -267,111 +280,140 @@ export function OverviewDeck({
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-[center_42%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F1115]/88 via-[#0F1115]/68 to-[#0F1115]/28" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1115]/78 via-transparent to-[#0F1115]/24" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F1115]/90 via-[#0F1115]/70 to-[#0F1115]/42" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1115]/80 via-transparent to-[#0F1115]/28" />
         </div>
 
-        <div className="relative max-w-[1360px] mx-auto px-6 py-24 sm:py-32 lg:py-36">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-2xl space-y-6"
-          >
-            <p className="text-xs font-medium tracking-wide text-[#FFA072]">
-              Y Combinator Request-for-Startups · {getTierDisplayLabel(tier)}
-            </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.06] text-white">
-              Pick a winning startup idea. Validate it fast. Launch with real customers.
-            </h1>
-            <p className="text-base sm:text-lg text-[#E5E7EB] leading-relaxed max-w-xl">
-              Explore an expanding library of official YC-inspired tracks updated every week. Bid and streak live in the Arena, talk with founders, follow the launch playbook, and automate your pipeline.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-              >
-                Find My Startup Match
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (onOpenCheckout) {
-                    onOpenCheckout('starter', billingCycle, 3);
-                  } else {
-                    document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-                className="h-11 px-5 rounded-lg bg-[#F9FAFB] hover:bg-white text-[#111318] border border-white/80 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-              >
-                {tier === 'free' ? 'Unlock Full Library · $39/mo' : 'Manage Plan'}
-              </button>
-              {onOpenCommandPalette && (
+        <div className="relative max-w-[1360px] mx-auto px-6 pt-16 pb-24 sm:pt-20 sm:pb-28 lg:pt-22 lg:pb-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7 max-w-2xl space-y-5"
+            >
+              <p className="text-xs font-medium tracking-wide text-[#FFA072]">
+                Y Combinator Request-for-Startups · {getTierDisplayLabel(tier)}
+              </p>
+              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
+                Pick a winning startup idea. Validate it fast. Launch with real customers.
+              </h1>
+              <p className="text-base sm:text-[17px] text-[#E5E7EB] leading-relaxed max-w-xl">
+                Explore an expanding library of official YC-inspired tracks updated every week. Bid and streak live in the Arena, talk with founders, follow the launch playbook, and automate your pipeline.
+              </p>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={onOpenCommandPalette}
-                  className="h-11 px-4 rounded-lg border border-white/30 bg-[#0F1115]/45 hover:bg-[#0F1115]/70 text-white text-xs font-mono inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                  onClick={() => {
+                    document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap w-full sm:w-auto"
                 >
-                  Quick Jump
+                  Find My Startup Match
+                  <ArrowRight className="w-4 h-4" />
                 </button>
-              )}
+                <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onOpenCheckout) {
+                        onOpenCheckout('starter', billingCycle, 3);
+                      } else {
+                        document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }}
+                    className="h-11 px-3 sm:px-5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/35 backdrop-blur-sm text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                  >
+                    {tier === 'free' ? (
+                      <>
+                        <span className="sm:hidden">Full Library · $39</span>
+                        <span className="hidden sm:inline">Unlock Full Library · $39/mo</span>
+                      </>
+                    ) : (
+                      'Manage Plan'
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('pulse')}
+                    className="h-11 px-3 sm:px-4 rounded-lg border border-white/25 bg-[#0F1115]/45 hover:bg-[#0F1115]/70 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                  >
+                    Founder Pulse
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5 text-xs text-[#D1D5DB]">
+                <span>No credit card required</span>
+                <span aria-hidden="true" className="text-white/30">·</span>
+                <button
+                  type="button"
+                  onClick={handleExportCsvClick}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  Download CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportHtml}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download HTML Preview
+                </button>
+              </div>
+            </motion.div>
+
+            <div className="lg:col-span-5 lg:pl-6">
+              <HeroPulseCard
+                lots={activeArenaLots}
+                streakDays={streakDays}
+                lastCheckInDay={lastCheckInDay}
+                communityPosts={communityPosts}
+                onOpenArenaTab={(tab) =>
+                  onOpenArenaTab ? onOpenArenaTab(tab) : onNavigate('arena')
+                }
+                onJumpMatchmaker={() =>
+                  document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                onOpenTrack={(num) => {
+                  const found = VENTURE_BY_NUMBER.get(num);
+                  if (found && onOpenVenture) onOpenVenture(found);
+                  else onNavigate('ventures');
+                }}
+              />
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[#D1D5DB]">
-              <span>No credit card required</span>
-              <span aria-hidden="true" className="text-white/30">·</span>
-              <button
-                type="button"
-                onClick={handleExportCsvClick}
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
-                Download CSV
-              </button>
-              <button
-                type="button"
-                onClick={handleExportHtml}
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Download HTML Preview
-              </button>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Full-width 4-Column Quantitative Strip */}
-      <section className="max-w-[1360px] mx-auto px-6 -mt-12 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(17,19,24,0.05)]">
-          <div className="bg-white p-5 sm:p-7 hover:bg-[#FAFAFB] transition-colors">
-            <div className="text-xs font-medium text-[#6B7280]">Active Startup Tracks</div>
-            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1.5">
-              <AnimatedMetric value={summary.count} suffix="+" />
+      <section className="max-w-[1360px] mx-auto px-6 -mt-14 relative z-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden shadow-[0_8px_30px_rgba(17,19,24,0.08)]">
+          <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
+            <div className="text-xs font-medium text-[#6B7280]">Release Cadence</div>
+            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
+              Weekly
             </div>
-            <div className="text-xs text-[#6B7280] mt-1">New tracks added weekly</div>
+            <div className="text-xs text-[#6B7280] mt-1">Fresh YC tracks every Monday</div>
           </div>
-          <div className="bg-white p-5 sm:p-7 hover:bg-[#FAFAFB] transition-colors">
+          <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
             <div className="text-xs font-medium text-[#6B7280]">Combined Market Size</div>
-            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1.5">
+            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
               <AnimatedMetric value={summary.totalTamBillions / 1000} prefix="$" suffix="T" decimals={1} />
             </div>
             <div className="text-xs text-[#6B7280] mt-1">Estimated annual TAM</div>
           </div>
-          <div className="bg-white p-5 sm:p-7 hover:bg-[#FAFAFB] transition-colors">
+          <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
             <div className="text-xs font-medium text-[#6B7280]">Capital Modelled</div>
-            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1.5">
+            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
               <AnimatedMetric value={summary.totalAllocatedMillions} prefix="$" suffix="M" formatLocale />
             </div>
             <div className="text-xs text-[#6B7280] mt-1">Editable per track</div>
           </div>
-          <div className="bg-white p-5 sm:p-7 hover:bg-[#FAFAFB] transition-colors">
+          <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
             <div className="text-xs font-medium text-[#6B7280]">Projected 5-Year EV</div>
-            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#F26522] mt-1.5">
+            <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#F26522] mt-1">
               <AnimatedMetric value={summary.projectedEvBillions} prefix="$" suffix="B" formatLocale />
             </div>
             <div className="text-xs text-[#6B7280] mt-1">
@@ -381,14 +423,75 @@ export function OverviewDeck({
         </div>
       </section>
 
-      {/* Trademark Mascot Kip Intro */}
+      {/* Compact Trademark Mascot Kip Strip */}
       <RevealSection>
         <KipBanner
           onOpenArena={() => onNavigate('arena')}
-          onJumpMatchmaker={() => {
-            document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' });
-          }}
+          onOpenPulse={() => onNavigate('pulse')}
+          onJumpSection={(sectionId) =>
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+          }
         />
+      </RevealSection>
+
+      {/* Vertical 3:4 Founder Pulse Preview Strip (TikTok for Founders entry point) */}
+      <RevealSection>
+        <section id="pulse-preview" className="scroll-mt-20 max-w-[1360px] mx-auto px-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono font-semibold tracking-wide text-[#F26522]">
+                Founder Pulse
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+                Scroll startups, future tech & real founder lessons
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => (onOpenPulseTab ? onOpenPulseTab('for-you') : onNavigate('pulse'))}
+              className="h-9 px-4 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-colors"
+            >
+              Open Full Feed
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {pulsePreviewCards.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() =>
+                  onOpenPulseTab ? onOpenPulseTab(card.targetTab) : onNavigate('pulse')
+                }
+                className="group relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#111318] text-left shadow-[0_12px_32px_rgba(17,19,24,0.10)] focus:outline-none focus:ring-2 focus:ring-[#F26522]"
+              >
+                <img
+                  src={card.image}
+                  alt={card.alt}
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/32 to-black/68" />
+                <div className="relative h-full p-4 sm:p-5 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                    <span className="text-[#FFA072] font-semibold">{card.label}</span>
+                    <span className="text-white/90 tabular-nums">{card.stat}</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="text-sm sm:text-base font-semibold leading-snug text-white line-clamp-2 [text-wrap:balance]">
+                      {card.title}
+                    </div>
+                    <div className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85 group-hover:text-[#FFA072] transition-colors">
+                      Watch reel
+                      <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
       </RevealSection>
 
       {/* Interactive 60-Second Startup Matchmaker + Share Card Viral Loop */}
@@ -411,313 +514,25 @@ export function OverviewDeck({
           tier={tier}
           lots={activeArenaLots}
           profiles={arenaProfiles}
+          streakDays={streakDays}
+          lastCheckInDay={lastCheckInDay}
+          communityPosts={communityPosts}
           onOpenArena={() => onNavigate('arena')}
           onOpenArenaTab={onOpenArenaTab}
           onTriggerUpgrade={() => onTriggerPaywall?.('arena-steals')}
         />
       </RevealSection>
 
-      {/* Authentic Documentary Focus Areas (Direct Division Jump) */}
-      <section className="max-w-[1360px] mx-auto px-6 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-              Where founders are building right now
-            </h2>
-            <p className="text-sm text-[#4B5563] mt-1.5">
-              Select a category to open the matching Request-for-Startups tracks.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('ventures')}
-            className="text-sm font-medium text-[#F26522] hover:text-[#DC5416] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            View full directory
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {[
-            {
-              title: 'Software, Agents & Tiny Teams',
-              meta: 'Tracks #02, #23, #29, #53, #54',
-              desc: 'Multi-agent software, vertical models, and small teams running large-scale SaaS operations with tight feedback loops.',
-              img: '/src/assets/images/yc_founders_office_1798292532308.jpg',
-              alt: 'Three startup founders working together around a wooden table in a sunlit brick San Francisco loft office',
-              division: 'ai-infra' as DivisionId,
-            },
-            {
-              title: 'American Robotics & Rapid Hardware',
-              meta: 'Tracks #03, #34, #49, #62',
-              desc: 'Actuator test benches, domestic manufacturing cells, rapid CNC shops, and developer tools for real-world robots.',
-              img: '/src/assets/images/yc_hardware_bench_1798292534664.jpg',
-              alt: 'Robotics engineer calibrating a machined aluminum actuator and circuit board on a garage workbench',
-              division: 'space-hardware' as DivisionId,
-            },
-            {
-              title: 'Compute Infrastructure & Supply Chains',
-              meta: 'Tracks #09, #24, #32, #33',
-              desc: 'Data center power, cooling hardware, custom inference chips, and floating compute vessels built for reliability.',
-              img: '/src/assets/images/yc_server_aisle_1798292535229.jpg',
-              alt: 'Clean daylight corridor of matte charcoal server racks in a modern compute facility',
-              division: 'space-hardware' as DivisionId,
-            },
-          ].map((card) => (
-            <button
-              key={card.title}
-              type="button"
-              onClick={() => onJumpToDivision(card.division)}
-              className="group text-left rounded-xl border border-[#E5E7EB] bg-white overflow-hidden flex flex-col h-full hover:border-[#D1D5DB] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(17,19,24,0.07)] transition-all duration-200"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F3F4F6]">
-                <img
-                  src={card.img}
-                  alt={card.alt}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                />
-              </div>
-              <div className="p-6 flex flex-col flex-1 justify-between gap-4">
-                <div>
-                  <div className="text-xs text-[#6B7280] font-mono">{card.meta}</div>
-                  <h3 className="text-lg font-semibold text-[#111318] mt-1.5 leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="text-sm text-[#4B5563] mt-2 leading-relaxed">{card.desc}</p>
-                </div>
-                <div className="text-xs font-semibold text-[#F26522] inline-flex items-center gap-1">
-                  Open tracks
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Interactive Animated Platform Reel */}
-      <MediaShowcase onNavigate={onNavigate} onJumpToDivision={onJumpToDivision} />
-
-      {/* Portfolio Allocation & Stage Breakdown */}
-      <section className="bg-[#F6F7F9] border-y border-[#E5E7EB] py-16">
-        <div className="max-w-[1360px] mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-8 bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-semibold text-[#111318]">
-                    Capital by operating group
-                  </h2>
-                  <p className="text-xs text-[#6B7280] mt-1">
-                    Click any group to filter the directory and edit allocations.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('ai')}
-                  className="text-xs font-semibold text-[#F26522] hover:text-[#DC5416] whitespace-nowrap"
-                >
-                  Open Advisor
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {divisionStats.map((div) => (
-                  <button
-                    key={div.id}
-                    type="button"
-                    onClick={() => onJumpToDivision(div.id)}
-                    className="w-full text-left group space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between text-xs gap-4">
-                      <div className="text-[#111318] font-medium group-hover:text-[#F26522] transition-colors truncate">
-                        {div.name}
-                        <span className="text-[#6B7280] ml-2 font-normal">
-                          {div.count} ideas
-                        </span>
-                      </div>
-                      <div className="font-mono tabular-nums text-[#374151] shrink-0">
-                        ${div.totalAlloc.toLocaleString('en-US')}M · {div.sharePct.toFixed(1)}%
-                      </div>
-                    </div>
-                    <div className="h-2 rounded-full bg-[#ECEEF2] overflow-hidden">
-                      <div
-                        style={{ width: `${Math.max(1, div.sharePct)}%` }}
-                        className="h-full bg-[#F26522] rounded-full transition-all duration-300"
-                      />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div>
-                <h2 className="text-xl font-semibold text-[#111318]">Stage mix</h2>
-                <p className="text-xs text-[#6B7280] mt-1">
-                  Current status across active tracks in our weekly library.
-                </p>
-              </div>
-
-              <div className="space-y-4 flex-1 flex flex-col justify-center">
-                {stageBreakdown.map((bucket) => (
-                  <div key={bucket.stage} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#111318] font-medium">{bucket.label}</span>
-                      <span className="font-mono tabular-nums text-[#4B5563]">
-                        {bucket.count} · {bucket.sharePct.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-[#ECEEF2] overflow-hidden">
-                      <div
-                        style={{ width: `${Math.max(1, bucket.sharePct)}%` }}
-                        className={`h-full rounded-full ${
-                          bucket.stage === 'active'
-                            ? 'bg-[#F26522]'
-                            : bucket.stage === 'scaling'
-                            ? 'bg-[#111318]'
-                            : bucket.stage === 'building'
-                            ? 'bg-[#6B7280]'
-                            : 'bg-[#9CA3AF]'
-                        }`}
-                      />
-                    </div>
-                    <div className="text-[11px] font-mono tabular-nums text-[#6B7280]">
-                      ${bucket.allocatedMillions.toLocaleString('en-US')}M allocated
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('ventures')}
-                className="w-full h-10 rounded-lg border border-[#D1D5DB] hover:border-[#9CA3AF] text-xs font-semibold text-[#111318] inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                Edit stages & allocations
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Authentic YC Demo Day Split Band (Workflows) */}
-      <section className="max-w-[1360px] mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-6 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] min-h-[280px]">
-            <img
-              src="/src/assets/images/yc_demo_day_hall_1798292533079.jpg"
-              alt="Startup founder presenting on stage in front of investors at a modern Silicon Valley demo day auditorium"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-                Built for operators, not pitch decks
-              </h2>
-              <p className="text-sm text-[#4B5563] mt-2 leading-relaxed max-w-lg">
-                Every workflow maps directly from question to editable data to shareable output.
-              </p>
-            </div>
-
-            <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
-              {[
-                {
-                  index: '01',
-                  title: 'Compare any two startup ideas',
-                  desc: 'Open the directory, pick two tracks, and inspect TAM, margin, capital allocation, and shared connections side by side.',
-                  action: 'Open Directory',
-                  target: 'ventures' as const,
-                },
-                {
-                  index: '02',
-                  title: 'Draft briefs & check live sources',
-                  desc: 'Switch between fast answers, deep reasoning, and web-cited research, or export crisp concept blueprints.',
-                  action: 'Open Advisor',
-                  target: 'ai' as const,
-                },
-                {
-                  index: '03',
-                  title: 'Connect Google Forms, CRM & audit log',
-                  desc: 'Create real Google Forms, move deals across a Kanban board, run saved workflow rules, and back up your workspace as JSON.',
-                  action: 'Open Workspace',
-                  target: 'workspace' as const,
-                },
-              ].map((row) => (
-                <div key={row.index} className="py-5 flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-4">
-                    <span className="font-mono text-xs text-[#6B7280] mt-0.5 tabular-nums">
-                      {row.index}
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-[#111318]">{row.title}</h3>
-                      <p className="text-xs text-[#4B5563] mt-1 leading-relaxed max-w-md">
-                        {row.desc}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(row.target)}
-                    className="text-xs font-semibold text-[#F26522] hover:text-[#DC5416] whitespace-nowrap shrink-0 mt-0.5"
-                  >
-                    {row.action}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Before vs. After Operator Stack Comparison */}
-      <section className="max-w-[1360px] mx-auto px-6 space-y-8">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-            Replace a patchwork of tools
-          </h2>
-          <p className="text-sm text-[#4B5563] mt-1.5 max-w-2xl">
-            How startup studios, venture operators, and small teams move from fragmented tabs to one structured system.
-          </p>
-        </div>
-
-        <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">
-          <table className="w-full text-left border-collapse min-w-[640px]">
-            <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
-                <th className="py-4 px-6 w-[28%]">Workflow</th>
-                <th className="py-4 px-6 w-[34%]">Manual spreadsheet stack</th>
-                <th className="py-4 px-6 w-[38%] text-[#111318]">Meridian Workspace</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB] text-xs">
-              {COMPARISON_ROWS.map((row) => (
-                <tr key={row.capability}>
-                  <td className="py-4 px-6 font-medium text-[#111318]">{row.capability}</td>
-                  <td className="py-4 px-6 text-[#6B7280]">
-                    <span className="inline-flex items-start gap-2">
-                      <Minus className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0 mt-0.5" />
-                      <span>{row.manual}</span>
-                    </span>
-                  </td>
-                  <td className="py-4 px-6 text-[#111318] font-medium">
-                    <span className="inline-flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 text-[#F26522] shrink-0 mt-0.5" />
-                      <span>{row.meridian}</span>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {/* Consolidated Tabbed Ecosystem Explorer (Focus Areas, Capital & Stages, Reel, Why Meridian) */}
+      <RevealSection>
+        <PlatformExplorer
+          divisionStats={divisionStats}
+          stageBreakdown={stageBreakdown}
+          comparisonRows={COMPARISON_ROWS}
+          onNavigate={onNavigate}
+          onJumpToDivision={onJumpToDivision}
+        />
+      </RevealSection>
 
       {/* Interactive 6-Stage Startup Launch Playbook */}
       <RevealSection>
@@ -779,9 +594,19 @@ export function OverviewDeck({
         />
       </RevealSection>
 
-      {/* Interactive Team ROI & Plan Calculator */}
-      <section id="roi" className="scroll-mt-20 bg-[#F6F7F9] border-y border-[#E5E7EB] py-16">
-        <div className="max-w-[1360px] mx-auto px-6">
+      {/* Interactive Team ROI & Plan Calculator with Panoramic SF Skyline Backdrop */}
+      <section id="roi" className="relative overflow-hidden scroll-mt-20 border-y border-[#E5E7EB] py-16">
+        <img
+          src="/src/assets/images/meridian_horizon_bg_1798394147987.jpg"
+          alt="Panoramic San Francisco skyline seen from a calm modern architectural loft"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-55 dark:opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-white/78 dark:bg-[#0B0D12]/82 backdrop-blur-xs"
+        />
+        <div className="relative max-w-[1360px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-6 space-y-6">
               <div>
@@ -1226,18 +1051,25 @@ export function OverviewDeck({
         </div>
       </section>
 
-      {/* High-Contrast Closing Conversion Band */}
+      {/* High-Contrast Closing Conversion Band with Editorial Architecture Backdrop */}
       <section className="max-w-[1360px] mx-auto px-6">
-        <div className="rounded-2xl bg-[#111318] px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-2.5 max-w-xl">
+        <div className="relative overflow-hidden rounded-2xl border border-[#1F2430] bg-[#111318] px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_20px_50px_rgba(17,19,24,0.16)]">
+          <img
+            src="/src/assets/images/founder_reels_summit_bg_1798392724627.jpg"
+            alt="Architectural glass and steel headquarters overlooking San Francisco skyline at twilight"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/92 via-[#0B0D12]/80 to-[#0B0D12]/62" />
+          <div className="relative space-y-2.5 max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Build across a growing YC startup library.
             </h2>
-            <p className="text-sm text-[#D1D5DB] leading-relaxed">
-              Explore the complete directory immediately, configure seats and export an approval quote, or sign in with Google to run your CRM and intake forms.
+            <p className="text-sm text-[#E5E7EB] leading-relaxed">
+              Scroll Founder Pulse for live launches and startup theses, configure seats for an approval quote, or sign in with Google to run your CRM and intake forms.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="relative flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1254,14 +1086,21 @@ export function OverviewDeck({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('ventures')}
-              className="h-11 px-5 rounded-lg border border-white/25 hover:border-white/50 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+              onClick={() => onNavigate('pulse')}
+              className="h-11 px-5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-sm font-semibold transition-colors whitespace-nowrap"
             >
-              Browse Directory
+              Open Founder Pulse
             </button>
           </div>
         </div>
       </section>
+
+      <FloatingExploreDock
+        streakDays={streakDays}
+        onOpenCommandPalette={() => onOpenCommandPalette?.()}
+        onOpenArenaTab={(tab) => (onOpenArenaTab ? onOpenArenaTab(tab) : onNavigate('arena'))}
+        onOpenPulse={() => onNavigate('pulse')}
+      />
     </div>
   );
 }

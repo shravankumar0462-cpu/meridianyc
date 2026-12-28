@@ -1,6 +1,6 @@
 import type { PlanTierId } from './saas';
 
-export type GuideViewId = 'overview' | 'arena' | 'ventures' | 'orbital' | 'ai' | 'workspace';
+export type GuideViewId = 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace';
 
 export interface TourStop {
   id: string;
@@ -73,15 +73,21 @@ export const TOUR_STOPS: TourStop[] = [
 export const VIEW_GUIDE_HINTS: Record<GuideViewId, { heading: string; tip: string; ctaLabel: string; ctaView?: GuideViewId; ctaSection?: string }> = {
   overview: {
     heading: 'On Overview',
-    tip: 'Scroll to the Matchmaker for your top startup fit, or run the 30-second Launch Readiness diagnostic below to get a tailored plan recommendation.',
-    ctaLabel: 'Jump to Readiness Check',
-    ctaSection: 'readiness',
+    tip: 'Scroll to Matchmaker for your top startup fit, inspect verified Founder Stories (Airbnb, Stripe, Quibi, Juicero), follow the Startup Playbook & live YC news, or jump straight to the Readiness check.',
+    ctaLabel: 'Jump to Founder Stories',
+    ctaSection: 'founder-stories',
   },
   arena: {
     heading: 'Inside Live Arena',
     tip: 'Sign in with Google to claim any open 100 FC track live. Open any Weekly Drop card to view its full buyer profile, playbook, and instant AI score.',
     ctaLabel: 'Browse Full Library',
     ctaView: 'ventures',
+  },
+  pulse: {
+    heading: 'Inside Founder Pulse',
+    tip: 'Scroll vertically through live founder updates, verified case studies, YC startup theses, and live Launch HN stories. Bookmark reels into your swipe file.',
+    ctaLabel: 'Open Live Arena',
+    ctaView: 'arena',
   },
   ventures: {
     heading: 'Inside Directory',
@@ -143,7 +149,7 @@ export const KIP_QUICK_ANSWERS: KipQuickAnswer[] = [
   {
     id: 'start-fast',
     question: 'Best way to start in 2 mins?',
-    answer: 'Pick your edge in the 60-second Matchmaker, run the Launch Readiness check to pinpoint your #1 bottleneck, then claim your matching track in the Arena.',
+    answer: 'Pick your edge in Matchmaker, study verified Founder Stories (both unicorns and post-mortems), walk through the 6-stage Startup Playbook, then claim your matching track in the Arena.',
     ctaLabel: 'Open Matchmaker',
     ctaView: 'overview',
     ctaSection: 'matchmaker',

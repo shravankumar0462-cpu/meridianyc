@@ -543,7 +543,7 @@ export function ArenaView({
 
         <div className="relative p-6 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="flex flex-col sm:flex-row sm:items-start gap-5 max-w-2xl">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden border border-white/25 bg-[#F6F7F9] shrink-0">
+            <div className="w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#F26522]/65 ring-offset-2 ring-offset-[#16191F] bg-white/95 shadow-[0_10px_28px_rgba(0,0,0,0.4)] shrink-0">
               <img
                 src={KIP_MASCOT_URL}
                 alt="Kip hosting the Meridian Arena"

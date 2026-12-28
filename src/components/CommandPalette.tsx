@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, ArrowRight, Download, Box, Layers, Briefcase, LayoutGrid, Compass, Gavel } from 'lucide-react';
+import { Search, ArrowRight, Download, Box, Layers, Briefcase, LayoutGrid, Compass, Gavel, Clapperboard } from 'lucide-react';
 import { ALL_VENTURES, type VentureIdea } from '../data/ventures';
 
-export type AppViewId = 'overview' | 'arena' | 'ventures' | 'orbital' | 'ai' | 'workspace';
+export type AppViewId = 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace';
 
 interface CommandItem {
   id: string;
@@ -60,6 +60,14 @@ export function CommandPalette({
         group: 'Pages',
         icon: 'nav',
         onSelect: () => onNavigate('arena'),
+      },
+      {
+        id: 'nav-pulse',
+        label: 'Pulse (Founder Reels Feed)',
+        subtitle: 'Vertical scroll feed for startups, case studies, live YC news & community talk',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('pulse'),
       },
       {
         id: 'nav-ventures',
@@ -164,6 +172,7 @@ export function CommandPalette({
 
   const renderIcon = (item: CommandItem) => {
     if (item.id === 'nav-arena') return <Gavel className="w-4 h-4 text-[#F26522]" />;
+    if (item.id === 'nav-pulse') return <Clapperboard className="w-4 h-4 text-[#F26522]" />;
     if (item.id === 'nav-orbital') return <Box className="w-4 h-4 text-[#F26522]" />;
     if (item.id === 'nav-ai') return <Layers className="w-4 h-4 text-[#F26522]" />;
     if (item.id === 'nav-workspace') return <Briefcase className="w-4 h-4 text-[#F26522]" />;

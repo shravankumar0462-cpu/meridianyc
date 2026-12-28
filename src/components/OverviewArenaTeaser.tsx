@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Gavel, Lock, Trophy, Zap } from 'lucide-react';
+import { ArrowRight, Flame, Gavel, Lock, MessageSquare, Trophy, Zap } from 'lucide-react';
 import { WEEKLY_DROPS } from '../data/arena';
 import {
   computeNextMinBid,
@@ -8,12 +8,16 @@ import {
   type ArenaCompetitor,
   type ArenaTrackLot,
 } from '../utils/arena';
+import { getTodayDayKey, type CommunityPost } from '../utils/community';
 import { hasTierAccess, type SubscriptionTier } from '../utils/entitlements';
 
 interface Props {
   tier: SubscriptionTier;
   lots: ArenaTrackLot[];
   profiles: ArenaCompetitor[];
+  streakDays?: number;
+  lastCheckInDay?: string | null;
+  communityPosts?: CommunityPost[];
   onOpenArena: () => void;
   onOpenArenaTab?: (tab: 'auctions' | 'drops' | 'leaderboard' | 'community') => void;
   onTriggerUpgrade: () => void;
@@ -23,6 +27,9 @@ export function OverviewArenaTeaser({
   tier,
   lots,
   profiles,
+  streakDays = 0,
+  lastCheckInDay = null,
+  communityPosts = [],
   onOpenArena,
   onOpenArenaTab,
   onTriggerUpgrade,
@@ -42,9 +49,11 @@ export function OverviewArenaTeaser({
     .slice(0, 3);
   const nextDrop = WEEKLY_DROPS.find((d) => d.status === 'upcoming');
   const unlocked = hasTierAccess(tier, 'starter');
+  const latestPost = communityPosts[0] ?? null;
+  const checkedInToday = lastCheckInDay === getTodayDayKey();
 
   return (
-    <section className="max-w-[1360px] mx-auto px-6 space-y-6">
+    <section id="arena-teaser" className="scroll-mt-24 max-w-[1360px] mx-auto px-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="text-xs font-mono text-[#F26522]">
@@ -124,7 +133,7 @@ export function OverviewArenaTeaser({
                         <button
                           type="button"
                           onClick={() => (unlocked ? onOpenArena() : onTriggerUpgrade())}
-                          className="h-8 px-3 rounded-lg bg-[#FFF4EE] hover:bg-[#FFE8DC] border border-[#F26522]/30 text-[#C2410C] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                          className="h-8 px-3 rounded-lg bg-[#FFF4EE] hover:bg-[#FFE8DC] border border-[#F26522]/30 text-[#C2410C] dark:text-[#FF8A4C] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           {unlocked ? <Zap className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                           Steal
@@ -159,7 +168,7 @@ export function OverviewArenaTeaser({
           )}
         </div>
 
-        {/* Real Leaderboard Top 3 Preview */}
+        {/* Real Leaderboard Top 3 Preview + Live Streak & Community Pulse */}
         <div className="lg:col-span-5 rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
@@ -171,7 +180,7 @@ export function OverviewArenaTeaser({
             </div>
 
             {topLeaders.length === 0 ? (
-              <div className="py-8 text-center space-y-2">
+              <div className="py-6 text-center space-y-2">
                 <p className="text-sm font-medium text-[#111318]">Rank #01 is wide open</p>
                 <p className="text-xs text-[#6B7280] leading-relaxed max-w-xs mx-auto">
                   No bots or seeded accounts. Sign in and claim any open track to take the top live spot.
@@ -180,7 +189,7 @@ export function OverviewArenaTeaser({
             ) : (
               <div className="divide-y divide-[#F0F1F4]">
                 {topLeaders.map((leader, idx) => (
-                  <div key={leader.id} className="py-3.5 flex items-center justify-between gap-4">
+                  <div key={leader.id} className="py-3 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="text-xs font-mono font-semibold text-[#6B7280] tabular-nums w-6">
                         #0{idx + 1}
@@ -202,6 +211,33 @@ export function OverviewArenaTeaser({
                 ))}
               </div>
             )}
+
+            {/* Real Live Streak & Community Thread Snapshot */}
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#111318]">
+                  <Flame className="w-3.5 h-3.5 text-[#F26522]" />
+                  {streakDays}d streak
+                  <span className="font-normal text-[#6B7280]">
+                    · {checkedInToday ? 'Checked in today' : '+50 FC waiting'}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[#6B7280]">
+                  <MessageSquare className="w-3 h-3 text-[#F26522]" />
+                  {communityPosts.length} {communityPosts.length === 1 ? 'post' : 'posts'}
+                </span>
+              </div>
+              {latestPost ? (
+                <p className="text-xs text-[#4B5563] truncate">
+                  <span className="font-semibold text-[#111318]">{latestPost.authorName}:</span>{' '}
+                  {latestPost.title}
+                </p>
+              ) : (
+                <p className="text-xs text-[#6B7280]">
+                  Live Community Hub is ready — start the first founder thread or share a win.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2.5">
@@ -216,7 +252,7 @@ export function OverviewArenaTeaser({
             <button
               type="button"
               onClick={() => (onOpenArenaTab ? onOpenArenaTab('community') : onOpenArena())}
-              className="w-full h-9 rounded-lg bg-[#FFF4EE] hover:bg-[#FFE8DC] border border-[#F26522]/30 text-xs font-semibold text-[#C2410C] inline-flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full h-9 rounded-lg bg-[#FFF4EE] hover:bg-[#FFE8DC] border border-[#F26522]/30 text-xs font-semibold text-[#C2410C] dark:text-[#FF8A4C] inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               Join Founder Community Talk
               <ArrowRight className="w-3.5 h-3.5" />
