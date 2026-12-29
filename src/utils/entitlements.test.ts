@@ -64,7 +64,7 @@ test('getTierDisplayLabel returns clean human labels', () => {
   assert.equal(getTierDisplayLabel('enterprise'), 'Enterprise');
 });
 
-test('computeStartupMatch returns bounded fit score, playbook, and 2 runner-ups', () => {
+test('computeStartupMatch returns bounded fit score, exact breakdown, playbook, and 2 runner-ups', () => {
   const result = computeStartupMatch(ALL_VENTURES, {
     domain: 'space-hardware',
     team: 'scaled',
@@ -75,4 +75,84 @@ test('computeStartupMatch returns bounded fit score, playbook, and 2 runner-ups'
   assert.equal(result.topMatch.first30DayPlaybook.length, 3);
   assert.equal(result.runnersUp.length, 2);
   assert.ok(result.topMatch.fitScore >= result.runnersUp[0].fitScore);
+  const b = result.topMatch.breakdown;
+  assert.equal(b.rawScore, b.base + b.domainBonus + b.convictionBonus + b.goalBonus + b.teamBonus);
+  assert.equal(b.fitScore, Math.max(72, Math.min(97, b.rawScore)));
+});
+
+test('computeStartupMatch passes 12 input combinations with domain, team, goal sensitivity and tailored playbooks', () => {
+  const combos = [
+    { domain: 'ai-infra', team: 'solo', goal: 'fast-revenue' },
+    { domain: 'ai-infra', team: 'small', goal: 'enterprise' },
+    { domain: 'space-hardware', team: 'solo', goal: 'deep-moat' },
+    { domain: 'space-hardware', team: 'scaled', goal: 'deep-moat' },
+    { domain: 'defense-civic', team: 'small', goal: 'enterprise' },
+    { domain: 'defense-civic', team: 'scaled', goal: 'deep-moat' },
+    { domain: 'finance-saas', team: 'solo', goal: 'fast-revenue' },
+    { domain: 'finance-saas', team: 'scaled', goal: 'enterprise' },
+    { domain: 'science-bio', team: 'small', goal: 'deep-moat' },
+    { domain: 'science-bio', team: 'scaled', goal: 'enterprise' },
+    { domain: 'consumer-edu', team: 'solo', goal: 'fast-revenue' },
+    { domain: 'consumer-edu', team: 'small', goal: 'enterprise' },
+  ] as const;
+
+  const uniqueTopTracks = new Set<number>();
+
+  for (const input of combos) {
+    const res = computeStartupMatch(ALL_VENTURES, input);
+    const { venture, fitScore, breakdown, first30DayPlaybook, timeToFirstRevenue } = res.topMatch;
+
+    // 1. Exact formula math verification
+    assert.equal(
+      breakdown.rawScore,
+      breakdown.base +
+        breakdown.domainBonus +
+        breakdown.convictionBonus +
+        breakdown.goalBonus +
+        breakdown.teamBonus
+    );
+    assert.equal(breakdown.fitScore, Math.max(72, Math.min(97, breakdown.rawScore)));
+    assert.equal(fitScore, breakdown.fitScore);
+    assert.ok(breakdown.reasons.length >= 2);
+
+    // 2. Domain strength drives recommendation
+    assert.equal(venture.divisionId, input.domain);
+    uniqueTopTracks.add(venture.number);
+
+    // 3. 30-day action plan explicitly references the recommended track & team interview target
+    assert.equal(first30DayPlaybook.length, 3);
+    assert.ok(
+      first30DayPlaybook[0].includes(venture.title),
+      `Step 1 should reference ${venture.title}`
+    );
+    const expectedInterviews = input.team === 'solo' ? '10 interviews' : input.team === 'small' ? '15 interviews' : '20 interviews';
+    assert.ok(
+      first30DayPlaybook[0].includes(expectedInterviews),
+      `Step 1 should reflect team size (${expectedInterviews})`
+    );
+    assert.ok(first30DayPlaybook[1].includes(venture.title));
+    assert.ok(first30DayPlaybook[2].includes(venture.tamBillions.toLocaleString('en-US')));
+
+    // 4. Revenue timeline matches objective
+    if (input.goal === 'fast-revenue') assert.equal(timeToFirstRevenue, '3–6 weeks');
+    if (input.goal === 'enterprise') assert.equal(timeToFirstRevenue, '8–14 weeks');
+    if (input.goal === 'deep-moat') assert.equal(timeToFirstRevenue, '4–9 months');
+  }
+
+  // Distinct domain inputs yield distinct top tracks
+  assert.ok(uniqueTopTracks.size >= 6, `Expected >=6 distinct top tracks, got ${uniqueTopTracks.size}`);
+
+  // Team size & goal change the score/output for identical domain
+  const aiSoloFast = computeStartupMatch(ALL_VENTURES, {
+    domain: 'ai-infra',
+    team: 'solo',
+    goal: 'fast-revenue',
+  });
+  const aiScaledEnt = computeStartupMatch(ALL_VENTURES, {
+    domain: 'ai-infra',
+    team: 'scaled',
+    goal: 'enterprise',
+  });
+  assert.notEqual(aiSoloFast.topMatch.timeToFirstRevenue, aiScaledEnt.topMatch.timeToFirstRevenue);
+  assert.notDeepEqual(aiSoloFast.topMatch.first30DayPlaybook, aiScaledEnt.topMatch.first30DayPlaybook);
 });

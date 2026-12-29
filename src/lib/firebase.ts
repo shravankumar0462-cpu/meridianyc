@@ -333,6 +333,27 @@ export async function updateUserDealStage(uid: string, dealId: string, stage: St
   }
 }
 
+export async function updateUserDeal(
+  uid: string,
+  dealId: string,
+  deal: Omit<StoredDeal, 'id'>
+) {
+  const path = `users/${uid}/deals/${dealId}`;
+  try {
+    await updateDoc(doc(db, 'users', uid, 'deals', dealId), {
+      company: deal.company.trim().slice(0, 160),
+      ventureNumber: Math.max(1, Math.min(67, Math.round(deal.ventureNumber))),
+      stage: deal.stage,
+      valueMillions: Math.max(0, Math.min(100000, Number(deal.valueMillions))),
+      contactName: deal.contactName.trim().slice(0, 120),
+      notes: deal.notes.trim().slice(0, 1500),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
 export async function deleteUserDeal(uid: string, dealId: string) {
   const path = `users/${uid}/deals/${dealId}`;
   try {

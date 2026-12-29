@@ -321,16 +321,32 @@ export type FounderDomain =
 export type TeamProfile = 'solo' | 'small' | 'scaled';
 export type GoalProfile = 'fast-revenue' | 'deep-moat' | 'enterprise';
 
+export const FOUNDER_FIT_FORMULA_SUMMARY =
+  'Fit Score = clamp(62 + Domain Edge (+20 or 0) + round((Conviction − 75) × 0.35) + Goal Fit (0–10) + Team Feasibility (−5 to +5), 72, 97)';
+
+export interface FitScoreBreakdown {
+  base: number;
+  domainBonus: number;
+  convictionBonus: number;
+  goalBonus: number;
+  teamBonus: number;
+  rawScore: number;
+  fitScore: number;
+  reasons: string[];
+}
+
 export interface MatchmakerResult {
   topMatch: {
     venture: VentureIdea;
     fitScore: number;
     timeToFirstRevenue: string;
     first30DayPlaybook: string[];
+    breakdown: FitScoreBreakdown;
   };
   runnersUp: Array<{
     venture: VentureIdea;
     fitScore: number;
+    breakdown: FitScoreBreakdown;
   }>;
 }
 
@@ -343,6 +359,37 @@ const DOMAIN_TO_DIVISION: Record<FounderDomain, DivisionId> = {
   'consumer-edu': 'consumer-edu',
 };
 
+function buildTailored30DayPlaybook(
+  venture: VentureIdea,
+  input: { domain: FounderDomain; team: TeamProfile; goal: GoalProfile }
+): string[] {
+  const interviewTarget = input.team === 'solo' ? 10 : input.team === 'small' ? 15 : 20;
+  const buyerLabel =
+    input.goal === 'enterprise'
+      ? 'budget-holding enterprise buyers'
+      : input.goal === 'deep-moat'
+      ? 'technical design partners'
+      : 'early-adopter paying teams';
+
+  const step1 = `Days 1–7: Run ${interviewTarget} interviews with ${buyerLabel} facing the ${venture.division.toLowerCase()} bottleneck behind ${venture.title} (#${String(venture.number).padStart(2, '0')}).`;
+
+  const step2 =
+    input.team === 'solo'
+      ? `Days 8–18: Publish a focused Google Form waitlist + manual concierge offer for ${venture.title} to validate paid urgency before writing heavy infrastructure.`
+      : input.team === 'small'
+      ? `Days 8–18: Split into discovery + build — ship a 1-workflow MVP for ${venture.title} and route Google Forms intake responses straight into Workspace CRM.`
+      : `Days 8–18: Assign dedicated pilot engineering and GTM owners to stand up a repeatable ${venture.title} sandbox across 3+ target design partners.`;
+
+  const step3 =
+    input.goal === 'fast-revenue'
+      ? `Days 19–30: Close 2–3 paid pilot letters or monthly retainers targeting an initial wedge inside the illustrative $${venture.tamBillions.toLocaleString('en-US')}B ${venture.division} market.`
+      : input.goal === 'enterprise'
+      ? `Days 19–30: Deliver security/SOC2 readiness checklist + ROI pilot scope tied to ${venture.title} ($${venture.tamBillions.toLocaleString('en-US')}B illustrative market) to unlock procurement.`
+      : `Days 19–30: Document the core technical benchmark and defensibility proof-point for ${venture.title} ($${venture.tamBillions.toLocaleString('en-US')}B illustrative market) with 2 design partners.`;
+
+  return [step1, step2, step3];
+}
+
 export function computeStartupMatch(
   ventures: readonly VentureIdea[],
   input: { domain: FounderDomain; team: TeamProfile; goal: GoalProfile }
@@ -350,40 +397,89 @@ export function computeStartupMatch(
   const targetDivision = DOMAIN_TO_DIVISION[input.domain];
 
   const scored = ventures.map((v) => {
-    let score = 62;
-    if (v.divisionId === targetDivision) score += 20;
+    const base = 62;
+    const reasons: string[] = [];
 
-    // Reward high conviction & clear market demand
-    score += Math.round((v.convictionScore - 75) * 0.35);
+    const domainBonus = v.divisionId === targetDivision ? 20 : 0;
+    if (domainBonus > 0) {
+      reasons.push(`Direct edge match in ${v.division} (+${domainBonus})`);
+    } else {
+      reasons.push(`Outside primary edge division (+0)`);
+    }
 
-    // Goal alignment
+    const convictionBonus = Math.round((v.convictionScore - 75) * 0.35);
+    reasons.push(
+      `Track conviction input ${v.convictionScore} → (${v.convictionScore} − 75) × 0.35 rounded (${convictionBonus >= 0 ? `+${convictionBonus}` : convictionBonus})`
+    );
+
+    let goalBonus = 0;
     if (input.goal === 'fast-revenue') {
-      if (v.allocatedMillions <= 45) score += 6;
+      if (v.allocatedMillions <= 45) {
+        goalBonus += 6;
+        reasons.push(`Lower capital benchmark ($${v.allocatedMillions}M ≤ $45M) fits fast revenue (+6)`);
+      }
       if (v.divisionId === 'finance-saas' || v.divisionId === 'ai-infra' || v.divisionId === 'consumer-edu') {
-        score += 4;
+        goalBonus += 4;
+        reasons.push(`Software/AI sales cycle aligns with fast revenue (+4)`);
       }
     } else if (input.goal === 'deep-moat') {
-      if (v.tamBillions >= 500) score += 5;
+      if (v.tamBillions >= 500) {
+        goalBonus += 5;
+        reasons.push(`Large illustrative TAM ($${v.tamBillions}B ≥ $500B) supports deep moat (+5)`);
+      }
       if (v.divisionId === 'space-hardware' || v.divisionId === 'science-bio' || v.divisionId === 'defense-civic') {
-        score += 5;
+        goalBonus += 5;
+        reasons.push(`Hard-tech/regulated category rewards moat depth (+5)`);
       }
     } else if (input.goal === 'enterprise') {
-      if (v.status === 'active' || v.status === 'scaling') score += 5;
-      if (v.tamBillions >= 300) score += 4;
+      if (v.status === 'active' || v.status === 'scaling') {
+        goalBonus += 5;
+        reasons.push(`Track maturity (${v.status}) fits enterprise adoption (+5)`);
+      }
+      if (v.tamBillions >= 300) {
+        goalBonus += 4;
+        reasons.push(`Illustrative TAM ($${v.tamBillions}B ≥ $300B) supports enterprise ACV (+4)`);
+      }
     }
 
-    // Team size feasibility
+    let teamBonus = 0;
     if (input.team === 'solo') {
-      if (v.allocatedMillions <= 35) score += 5;
-      else if (v.allocatedMillions >= 120) score -= 5;
+      if (v.allocatedMillions <= 35) {
+        teamBonus = 5;
+        reasons.push(`Solo-feasible capital intensity ($${v.allocatedMillions}M ≤ $35M) (+5)`);
+      } else if (v.allocatedMillions >= 120) {
+        teamBonus = -5;
+        reasons.push(`Capital-heavy track ($${v.allocatedMillions}M ≥ $120M) penalizes solo team (−5)`);
+      }
     } else if (input.team === 'small') {
-      if (v.allocatedMillions <= 75) score += 3;
+      if (v.allocatedMillions <= 75) {
+        teamBonus = 3;
+        reasons.push(`Small-team fit ($${v.allocatedMillions}M ≤ $75M) (+3)`);
+      }
     } else {
-      if (v.allocatedMillions >= 70) score += 5;
+      if (v.allocatedMillions >= 70) {
+        teamBonus = 5;
+        reasons.push(`Scaled team (6+) unlocks larger scope ($${v.allocatedMillions}M ≥ $70M) (+5)`);
+      }
     }
 
-    const clamped = Math.max(72, Math.min(97, score));
-    return { venture: v, fitScore: clamped };
+    const rawScore = base + domainBonus + convictionBonus + goalBonus + teamBonus;
+    const fitScore = Math.max(72, Math.min(97, rawScore));
+
+    return {
+      venture: v,
+      fitScore,
+      breakdown: {
+        base,
+        domainBonus,
+        convictionBonus,
+        goalBonus,
+        teamBonus,
+        rawScore,
+        fitScore,
+        reasons,
+      },
+    };
   });
 
   scored.sort((a, b) => b.fitScore - a.fitScore || b.venture.tamBillions - a.venture.tamBillions);
@@ -396,11 +492,7 @@ export function computeStartupMatch(
       ? '8–14 weeks'
       : '4–9 months';
 
-  const first30DayPlaybook = [
-    `Interview 12 buyers experiencing the core bottleneck behind ${top.venture.title}.`,
-    `Publish a 1-page Google Forms intake measuring willingness-to-pay and pilot urgency.`,
-    `Ship a single narrow workflow wedge targeting $${top.venture.tamBillions.toLocaleString('en-US')}B market demand before scaling.`,
-  ];
+  const first30DayPlaybook = buildTailored30DayPlaybook(top.venture, input);
 
   return {
     topMatch: {
@@ -408,6 +500,7 @@ export function computeStartupMatch(
       fitScore: top.fitScore,
       timeToFirstRevenue,
       first30DayPlaybook,
+      breakdown: top.breakdown,
     },
     runnersUp: scored.slice(1, 3),
   };

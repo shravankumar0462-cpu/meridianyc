@@ -410,7 +410,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
               type="button"
               onClick={() => setShowGreetingBubble(false)}
               aria-label="Dismiss tour prompt"
-              className="w-5 h-5 rounded-full text-[#9CA3AF] hover:text-[#111318] hover:bg-[#F3F4F6] inline-flex items-center justify-center transition-colors"
+              className="w-5 h-5 rounded-full text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] inline-flex items-center justify-center transition-colors"
             >
               <X className="w-3 h-3" />
             </button>
@@ -446,7 +446,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
           <div className="text-xs font-semibold text-[#111318] leading-tight">
             {open ? 'Hide Guide' : 'Tour with Kip'}
           </div>
-          <div className="text-[10px] font-mono text-[#6B7280] leading-tight">
+          <div className="text-[11px] font-mono text-[#6B7280] leading-tight">
             {open ? 'Esc to close' : completed ? 'Quick help' : '6 stops · 60s'}
           </div>
         </div>

@@ -1,23 +1,20 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Compass, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Compass, FileText, RotateCcw } from 'lucide-react';
+import { ALL_VENTURES } from '../data/ventures';
+import { computeStartupMatch } from '../utils/entitlements';
+import {
+  PLAYBOOK_STORAGE_KEY,
+  deduplicateTaskIds,
+  downloadFounderProgressReport,
+  loadLastMatchInput,
+  loadSavedPlaybookIds,
+} from '../utils/founderReport';
 import {
   STARTUP_PLAYBOOK_STAGES,
   computePlaybookProgress,
   type PlaybookStage,
 } from '../utils/playbook';
-
-const PLAYBOOK_STORAGE_KEY = 'meridian_playbook_done_v1';
-
-function loadDoneTasks(): string[] {
-  try {
-    const raw = window.localStorage.getItem(PLAYBOOK_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
 
 interface Props {
   onAction: (target: PlaybookStage['actionTarget']) => void;
@@ -26,8 +23,9 @@ interface Props {
 export function StartupPlaybook({ onAction }: Props) {
   const [selectedStageId, setSelectedStageId] = useState<string>(STARTUP_PLAYBOOK_STAGES[0].id);
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
-    typeof window === 'undefined' ? [] : loadDoneTasks()
+    typeof window === 'undefined' ? [] : loadSavedPlaybookIds()
   );
+  const [reportExported, setReportExported] = useState(false);
 
   const progress = useMemo(() => computePlaybookProgress(completedIds), [completedIds]);
   const activeStage =
@@ -37,7 +35,7 @@ export function StartupPlaybook({ onAction }: Props) {
     setCompletedIds((prev) => {
       const next = prev.includes(taskId)
         ? prev.filter((id) => id !== taskId)
-        : [...prev, taskId];
+        : deduplicateTaskIds([...prev, taskId]);
       try {
         window.localStorage.setItem(PLAYBOOK_STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -45,6 +43,18 @@ export function StartupPlaybook({ onAction }: Props) {
       }
       return next;
     });
+  };
+
+  const handleExportReport = () => {
+    const savedInput = loadLastMatchInput();
+    const match = savedInput ? computeStartupMatch(ALL_VENTURES, savedInput) : null;
+    downloadFounderProgressReport({
+      match,
+      matchInput: savedInput,
+      completedTaskIds: completedIds,
+    });
+    setReportExported(true);
+    window.setTimeout(() => setReportExported(false), 2400);
   };
 
   const resetProgress = () => {
@@ -72,13 +82,30 @@ export function StartupPlaybook({ onAction }: Props) {
           </p>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <div className="text-right">
             <div className="text-xs font-mono text-[#6B7280]">Checklist Progress</div>
             <div className="text-lg font-mono font-semibold text-[#111318] tabular-nums">
               {progress.completedCount}/{progress.totalCount} · {progress.percent}%
             </div>
           </div>
+          <button
+            type="button"
+            onClick={handleExportReport}
+            className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            {reportExported ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                Report Saved
+              </>
+            ) : (
+              <>
+                <FileText className="w-3.5 h-3.5 text-[#F26522]" />
+                Share Progress Report
+              </>
+            )}
+          </button>
           {progress.completedCount > 0 && (
             <button
               type="button"

@@ -53,23 +53,34 @@ export function YcNewsAndAutomations({
   const [stories, setStories] = useState<YcStory[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
   const [fetchedLabel, setFetchedLabel] = useState<string>('');
 
   const loadFeed = useCallback(async (selectedTopic: NewsTopic) => {
     setLoading(true);
     setErrorMsg(null);
+    setNoticeMsg(null);
     try {
       const res = await fetch(`/api/news/yc?topic=${encodeURIComponent(selectedTopic)}`);
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error || 'Live feed unavailable right now.');
+        setErrorMsg(
+          data?.error || 'Live updates are temporarily unavailable. Use the official YC resources alongside.'
+        );
         setStories([]);
       } else {
-        setStories(Array.isArray(data.stories) ? data.stories : []);
+        const list = Array.isArray(data.stories) ? data.stories : [];
+        setStories(list);
         setFetchedLabel(data.source || 'Hacker News (Official Y Combinator API)');
+        if (data.liveAvailable === false && data.message) {
+          if (list.length > 0) setNoticeMsg(String(data.message));
+          else setErrorMsg(String(data.message));
+        } else if (list.length === 0) {
+          setErrorMsg('Live updates are temporarily unavailable. Use the official Y Combinator resources alongside.');
+        }
       }
     } catch {
-      setErrorMsg('Could not reach the live Y Combinator / Hacker News feed.');
+      setErrorMsg('Live updates are temporarily unavailable. Use the official Y Combinator resources alongside.');
       setStories([]);
     } finally {
       setLoading(false);
@@ -144,9 +155,15 @@ export function YcNewsAndAutomations({
                 })}
               </div>
               <span className="text-[11px] font-mono text-[#6B7280]">
-                {stories.length > 0 ? `${stories.length} live` : fetchedLabel || 'Official YC API'}
+                {noticeMsg ? 'Cached snapshot' : stories.length > 0 ? `${stories.length} live` : fetchedLabel || 'Official YC API'}
               </span>
             </div>
+
+            {noticeMsg && (
+              <div className="px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900">
+                {noticeMsg}
+              </div>
+            )}
 
             {loading ? (
               <div className="p-5 space-y-3">
@@ -157,7 +174,7 @@ export function YcNewsAndAutomations({
             ) : errorMsg ? (
               <div className="p-8 text-center space-y-3">
                 <p className="text-sm font-medium text-[#111318]">
-                  Live feed temporarily unreachable
+                  Live updates are temporarily unavailable
                 </p>
                 <p className="text-xs text-[#6B7280] max-w-md mx-auto leading-relaxed">
                   {errorMsg}

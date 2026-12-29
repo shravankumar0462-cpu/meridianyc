@@ -70,7 +70,7 @@ export function HeroPulseCard({
 
   return (
     <motion.aside
-      aria-label="Live workspace snapshot"
+      aria-label="Workspace snapshot"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: [0, -4, 0] }}
       transition={{
@@ -82,12 +82,12 @@ export function HeroPulseCard({
       {/* Switcher */}
       <div
         role="tablist"
-        aria-label="Live snapshot tabs"
+        aria-label="Workspace snapshot tabs"
         className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/8 border border-white/10"
       >
         {(
           [
-            { id: 'drop', label: 'Live Drop', icon: Gavel },
+            { id: 'drop', label: 'Next Drop', icon: Gavel },
             { id: 'streak', label: 'Streak', icon: Flame },
             { id: 'fit', label: 'Quick Fit', icon: Sparkles },
           ] as const
@@ -103,7 +103,7 @@ export function HeroPulseCard({
               className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                 active
                   ? 'bg-[#F26522] text-white'
-                  : 'text-white/70 hover:text-white hover:bg-white/8'
+                  : 'text-white/80 hover:text-white hover:bg-white/8'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -133,16 +133,16 @@ export function HeroPulseCard({
                 <h2 className="text-base font-semibold leading-snug text-white">
                   {nextDrop?.title ?? 'Weekly YC Request-for-Startups Drop'}
                 </h2>
-                <p className="text-xs text-white/70 leading-relaxed">
+                <p className="text-xs text-white/80 leading-relaxed">
                   {topLot
                     ? topLot.currentBid > 0
-                      ? `Top live bid: ${topLot.title} at ${formatCredits(topLot.currentBid)}.`
+                      ? `Highest claim: ${topLot.title} at ${formatCredits(topLot.currentBid)}.`
                       : `Open track ready: ${topLot.title} starts at ${computeNextMinBid(0)} FC.`
                     : 'Fresh startup dossiers unlock every Monday.'}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                <span className="text-[11px] font-mono text-white/55 tabular-nums">
+                <span className="text-[11px] font-mono text-white/75 tabular-nums">
                   {nextDrop?.trackCode ?? 'Weekly edition'}
                 </span>
                 <button
@@ -175,20 +175,20 @@ export function HeroPulseCard({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[11px] font-mono text-white/55">Today</div>
+                    <div className="text-[11px] font-mono text-white/75">Today</div>
                     <div className="text-xs font-semibold text-white mt-0.5">
                       {checkedInToday ? 'Checked in' : '+50 FC ready'}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-white/75 pt-1">
+                <div className="flex items-center gap-2 text-xs text-white/80 pt-1">
                   <MessageSquare className="w-3.5 h-3.5 text-[#FFA072] shrink-0" />
                   <span className="truncate">
                     {communityPosts.length > 0
-                      ? `${communityPosts.length} live founder ${
+                      ? `${communityPosts.length} founder ${
                           communityPosts.length === 1 ? 'post' : 'posts'
-                        } in Community Hub`
-                      : 'Community Hub is live — share your first launch update'}
+                        } in Community`
+                      : 'Community board is open — share a launch update'}
                   </span>
                 </div>
               </div>
@@ -260,7 +260,7 @@ export function HeroPulseCard({
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                <span className="text-[11px] font-mono text-white/60 tabular-nums">
+                <span className="text-[11px] font-mono text-white/75 tabular-nums">
                   First rev · {quickMatch.timeToFirstRevenue}
                 </span>
                 <button

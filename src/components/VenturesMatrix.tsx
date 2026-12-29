@@ -26,6 +26,7 @@ import {
   type SubscriptionTier,
 } from '../utils/entitlements';
 import { SynergyGraph } from './SynergyGraph';
+import { useCelebration } from './ParticleField';
 
 interface Props {
   userStates: Record<number, StoredVentureState>;
@@ -54,6 +55,7 @@ export function VenturesMatrix({
   bonusUnlocked = [],
   onTriggerPaywall,
 }: Props) {
+  const { burst } = useCelebration();
   const canCompare = canAccessFeature(tier, 'compare');
   const canExport = canAccessFeature(tier, 'exports');
   const canSemantic = canAccessFeature(tier, 'semantic-search');
@@ -265,7 +267,7 @@ export function VenturesMatrix({
               className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-2 whitespace-nowrap transition-colors"
             >
               <span>Quick Jump</span>
-              <span className="font-mono text-[10px] text-[#6B7280]">⌘K</span>
+              <span className="font-mono text-[11px] text-[#6B7280]">⌘K</span>
             </button>
           )}
           <button
@@ -338,7 +340,7 @@ export function VenturesMatrix({
             }}
             placeholder="Search by title, track number, or describe a problem…"
             aria-label="Search startup tracks"
-            className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#F26522] focus:outline-none"
+            className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111318] placeholder:text-[#6B7280] focus:border-[#F26522] focus:outline-none"
           />
         </div>
         <button
@@ -560,7 +562,7 @@ export function VenturesMatrix({
                       <span className="truncate">{venture.division}</span>
                     </div>
                     {unlocked ? (
-                      <ArrowUpRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#111318] transition-colors shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 text-[#6B7280] group-hover:text-[#111318] transition-colors shrink-0" />
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6B7280] shrink-0">
                         <Lock className="w-3 h-3" />
@@ -599,7 +601,19 @@ export function VenturesMatrix({
                         {onToggleWatchlist && (
                           <button
                             type="button"
-                            onClick={() => onToggleWatchlist(venture.number)}
+                            onClick={(e) => {
+                              const wasSaved = watchlist.includes(venture.number);
+                              onToggleWatchlist(venture.number);
+                              if (!wasSaved) {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                burst({
+                                  x: rect.left + rect.width / 2,
+                                  y: rect.top + rect.height / 2,
+                                  count: 16,
+                                  palette: ['#F26522', '#FFA072', '#F59E0B', '#FFFFFF'],
+                                });
+                              }
+                            }}
                             aria-pressed={watchlist.includes(venture.number)}
                             aria-label={`${watchlist.includes(venture.number) ? 'Remove' : 'Save'} ${venture.title} ${watchlist.includes(venture.number) ? 'from' : 'to'} shortlist`}
                             className={`p-1.5 rounded-md border transition-colors ${
@@ -689,7 +703,7 @@ export function VenturesMatrix({
                     >
                       <span className="inline-flex items-center gap-2">
                         <span>{v.title}</span>
-                        {!unlocked && <Lock className="w-3 h-3 text-[#9CA3AF]" />}
+                        {!unlocked && <Lock className="w-3 h-3 text-[#6B7280]" />}
                       </span>
                     </td>
                     <td

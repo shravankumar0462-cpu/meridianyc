@@ -197,8 +197,8 @@ export function CommunityTab({
                       : 'border-[#E5E7EB] bg-[#F6F7F9] text-[#6B7280]'
                   }`}
                 >
-                  <div className="text-[10px] font-mono font-semibold">D{i + 1}</div>
-                  <div className="text-[9px] font-mono mt-0.5">{reward}</div>
+                  <div className="text-[11px] font-mono font-semibold">D{i + 1}</div>
+                  <div className="text-[11px] font-mono mt-0.5 tabular-nums">{reward}</div>
                 </div>
               );
             })}
@@ -328,7 +328,7 @@ export function CommunityTab({
                   }`}
                 >
                   <div className="text-xs font-semibold">{c.label}</div>
-                  <div className="text-[10px] text-[#6B7280] mt-0.5 line-clamp-1">{c.description}</div>
+                  <div className="text-[11px] text-[#6B7280] mt-0.5 line-clamp-1">{c.description}</div>
                 </button>
               ))}
             </div>

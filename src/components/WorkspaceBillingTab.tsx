@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -7,7 +7,9 @@ import {
   Trash2,
   UserPlus,
   Loader2,
+  Receipt,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import {
   PLAN_CAPS,
   SAAS_PLANS,
@@ -18,6 +20,14 @@ import {
   type DemoRequestInput,
   type PlanTierId,
 } from '../utils/saas';
+import {
+  buildOrderReceiptHtml,
+  formatOrderDate,
+  loadBillingOrders,
+  type BillingOrderRecord,
+} from '../utils/orders';
+import { useCelebration } from './ParticleField';
+import { EASE_FLUID } from './MotionPrimitives';
 import type {
   StoredDeal,
   StoredWorkspaceSettings,
@@ -48,8 +58,14 @@ export function WorkspaceBillingTab({
   onConvertLeadToDeal,
   onDismissLead,
 }: Props) {
+  const { burst } = useCelebration();
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [convertingId, setConvertingId] = useState<string | null>(null);
+  const [orders, setOrders] = useState<BillingOrderRecord[]>(() => loadBillingOrders());
+
+  useEffect(() => {
+    setOrders(loadBillingOrders());
+  }, [settings]);
 
   const isFree = settings.planTier === 'free';
   const plan =
@@ -72,6 +88,7 @@ export function WorkspaceBillingTab({
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopiedInvite(true);
+      burst({ count: 16 });
       window.setTimeout(() => setCopiedInvite(false), 2000);
     } catch {
       // Ignore clipboard failures
@@ -89,6 +106,17 @@ export function WorkspaceBillingTab({
     const a = document.createElement('a');
     a.href = url;
     a.download = `meridian-${settings.orgSlug || 'workspace'}-quote.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadOrderReceipt = (order: BillingOrderRecord) => {
+    const html = buildOrderReceiptHtml(order);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `meridian-receipt-${order.orderRef}.html`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -118,15 +146,15 @@ export function WorkspaceBillingTab({
     <div className="space-y-6">
       {/* Row 1: Active Plan Summary & Usage Meters */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-5 rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-5 card-lift">
           <div className="space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-medium text-[#F26522] capitalize">
-                  {isFree ? 'Free preview · limited access' : `${settings.billingCycle} billing preference`}
+                  {isFree ? 'Free preview · Billing not connected' : `Saved plan blueprint · ${settings.billingCycle} (No charge)`}
                 </div>
                 <h2 className="text-2xl font-semibold text-[#111318] mt-0.5">
-                  {isFree ? 'Free Preview' : `Meridian ${plan.name}`}
+                  {isFree ? 'Free Tier' : `Meridian ${plan.name}`}
                 </h2>
               </div>
               <div className="text-right font-mono tabular-nums">
@@ -173,25 +201,25 @@ export function WorkspaceBillingTab({
                   settings.seatCount
                 )
               }
-              className="w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors"
+              className="btn-shimmer w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors"
             >
-              {isFree ? 'Activate Starter or Growth' : 'Change Plan or Adjust Seats'}
+              {isFree ? 'Configure Demo Plan Quote' : 'Adjust Plan Blueprint or Seats'}
             </button>
             <button
               type="button"
               onClick={handleDownloadQuote}
-              className="w-full h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center justify-center gap-1.5"
+              className="w-full h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Download Current Quote (HTML)
             </button>
             <p className="text-[11px] text-[#6B7280]">
-              Preview billing only — no external card processor is connected.
+              No live payment processor is connected. Ready for the owner to wire Stripe via <span className="font-mono">STRIPE_SECRET_KEY</span>.
             </p>
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 rounded-xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between gap-6 card-lift">
           <div>
             <h2 className="text-base font-semibold text-[#111318]">Plan usage</h2>
             <p className="text-xs text-[#6B7280] mt-0.5">
@@ -200,7 +228,7 @@ export function WorkspaceBillingTab({
           </div>
 
           <div className="space-y-5 flex-1 flex flex-col justify-center">
-            {usageMeters.map((m) => {
+            {usageMeters.map((m, idx) => {
               const pct =
                 m.limit === null ? Math.min(100, m.used * 12) : Math.min(100, (m.used / m.limit) * 100);
               const over = m.limit !== null && m.used > m.limit;
@@ -217,9 +245,11 @@ export function WorkspaceBillingTab({
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-[#ECEEF2] overflow-hidden">
-                    <div
-                      style={{ width: `${Math.max(m.used > 0 ? 4 : 0, pct)}%` }}
-                      className={`h-full rounded-full transition-all ${
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.max(m.used > 0 ? 4 : 0, pct)}%` }}
+                      transition={{ duration: 0.6, delay: idx * 0.08, ease: EASE_FLUID }}
+                      className={`h-full rounded-full ${
                         over ? 'bg-amber-600' : 'bg-[#F26522]'
                       }`}
                     />
@@ -243,7 +273,7 @@ export function WorkspaceBillingTab({
               <button
                 type="button"
                 onClick={() => void handleCopyInvite()}
-                className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
                 {copiedInvite ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedInvite ? 'Copied' : 'Copy Link'}
@@ -253,9 +283,114 @@ export function WorkspaceBillingTab({
         </div>
       </div>
 
-      {/* Row 2: Live CRM Funnel & Inbound Demo Requests */}
+      {/* Row 2: Orders & Receipts History */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-[#F26522]" />
+            <div>
+              <h2 className="text-base font-semibold text-[#111318]">
+                Saved quotes &amp; tier changes ({orders.length})
+              </h2>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                Internal demo quote references and downloadable HTML summaries — no real payments collected.
+              </p>
+            </div>
+          </div>
+          {orders.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  isFree ? 'growth' : (settings.planTier as PlanTierId),
+                  settings.billingCycle,
+                  settings.seatCount
+                )
+              }
+              className="text-xs font-medium text-[#F26522] hover:text-[#DC5416] inline-flex items-center gap-1 self-start sm:self-auto"
+            >
+              New quote
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {orders.length === 0 ? (
+          <div className="py-8 text-center space-y-2 border border-dashed border-[#D1D5DB] rounded-xl bg-[#F9FAFB] px-4">
+            <Receipt className="w-5 h-5 text-[#6B7280] mx-auto" />
+            <div className="text-xs font-medium text-[#374151]">No saved quotes yet</div>
+            <p className="text-[11px] text-[#6B7280] max-w-md mx-auto">
+              Use the 3-step plan configurator to generate a demo quote reference and downloadable HTML summary.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs min-w-[680px]">
+              <thead>
+                <tr className="border-b border-[#E5E7EB] text-[11px] text-[#6B7280]">
+                  <th className="py-2.5 pr-4 font-medium">Quote ID</th>
+                  <th className="py-2.5 pr-4 font-medium">Date</th>
+                  <th className="py-2.5 pr-4 font-medium">Plan &amp; Seats</th>
+                  <th className="py-2.5 pr-4 font-medium">Status</th>
+                  <th className="py-2.5 pr-4 font-medium">Method</th>
+                  <th className="py-2.5 pr-4 font-medium text-right">Est. Total</th>
+                  <th className="py-2.5 pl-4 font-medium text-right">Quote</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0F1F4]">
+                {orders.map((order) => (
+                  <tr key={order.orderRef} className="hover:bg-[#F9FAFB]/80 transition-colors">
+                    <td className="py-3 pr-4 font-mono font-semibold text-[#111318]">
+                      {order.orderRef}
+                    </td>
+                    <td className="py-3 pr-4 text-[#4B5563]">
+                      {formatOrderDate(order.createdAt)}
+                    </td>
+                    <td className="py-3 pr-4 text-[#111318]">
+                      <span className="font-medium capitalize">{order.planName}</span>
+                      <span className="text-[#6B7280] font-mono ml-1.5">
+                        {order.seatCount} {order.seatCount === 1 ? 'seat' : 'seats'} · {order.billingCycle}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span className="inline-flex items-center rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-mono font-medium text-amber-800">
+                        {order.status === 'Active' ? 'Demo Quote' : order.status}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4 text-[#4B5563]">
+                      {order.paymentMethod}
+                      {order.promoCode ? (
+                        <span className="ml-1 font-mono text-[11px] text-[#6B7280]">
+                          ({order.promoCode})
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="py-3 pr-4 font-mono tabular-nums font-semibold text-right text-[#111318]">
+                      {order.isCustom
+                        ? 'Custom'
+                        : `$${order.totalDueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                    </td>
+                    <td className="py-3 pl-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadOrderReceipt(order)}
+                        className="h-7 px-2.5 rounded-md border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-medium text-[#111318] inline-flex items-center gap-1 transition-colors"
+                      >
+                        <Download className="w-3 h-3" />
+                        HTML
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Row 3: Live CRM Funnel & Inbound Demo Requests */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+        <div className="lg:col-span-6 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-5 card-lift">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-[#111318]">Pipeline conversion funnel</h2>
@@ -293,7 +428,7 @@ export function WorkspaceBillingTab({
           </div>
 
           <div className="space-y-3.5">
-            {funnel.stages.map((st) => (
+            {funnel.stages.map((st, idx) => (
               <div key={st.stage} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#111318]">
@@ -305,8 +440,10 @@ export function WorkspaceBillingTab({
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-[#ECEEF2] overflow-hidden">
-                  <div
-                    style={{ width: `${Math.max(st.count > 0 ? 3 : 0, st.shareOfPipelinePct)}%` }}
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.max(st.count > 0 ? 3 : 0, st.shareOfPipelinePct)}%` }}
+                    transition={{ duration: 0.65, delay: idx * 0.08, ease: EASE_FLUID }}
                     className={`h-full rounded-full ${
                       st.stage === 'closed'
                         ? 'bg-emerald-600'
@@ -323,7 +460,7 @@ export function WorkspaceBillingTab({
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+        <div className="lg:col-span-6 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 card-lift">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-[#111318]">
@@ -337,10 +474,10 @@ export function WorkspaceBillingTab({
 
           {demoRequests.length === 0 ? (
             <div className="py-10 text-center space-y-2 border border-dashed border-[#D1D5DB] rounded-xl bg-[#F9FAFB] px-4">
-              <UserPlus className="w-5 h-5 text-[#9CA3AF] mx-auto" />
+              <UserPlus className="w-5 h-5 text-[#6B7280] mx-auto" />
               <div className="text-xs font-medium text-[#374151]">No pending requests yet</div>
               <p className="text-[11px] text-[#6B7280]">
-                Submit the "Request team onboarding" form on the Overview page to test lead-to-CRM conversion.
+                Submit the &ldquo;Request team onboarding&rdquo; form on the Overview page to test lead-to-CRM conversion.
               </p>
             </div>
           ) : (
@@ -367,9 +504,11 @@ export function WorkspaceBillingTab({
                           disabled={busy}
                           onClick={() => {
                             setConvertingId(lead.id);
-                            void onConvertLeadToDeal(lead).finally(() => setConvertingId(null));
+                            void onConvertLeadToDeal(lead)
+                              .then(() => burst({ count: 24 }))
+                              .finally(() => setConvertingId(null));
                           }}
-                          className="h-8 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                          className="btn-shimmer h-8 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           {busy ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -382,7 +521,7 @@ export function WorkspaceBillingTab({
                           type="button"
                           aria-label={`Dismiss request from ${lead.company}`}
                           onClick={() => onDismissLead(lead.id)}
-                          className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:text-red-700 hover:bg-red-50"
+                          className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:text-red-700 hover:bg-red-50 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

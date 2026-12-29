@@ -294,7 +294,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
                 />
               </div>
               <div className="p-2.5 space-y-0.5">
-                <div className="text-[10px] font-mono text-[#6B7280]">{item.num}</div>
+                <div className="text-[11px] font-mono text-[#6B7280]">{item.num}</div>
                 <div
                   className={`text-[11px] font-semibold truncate ${
                     active ? 'text-[#F26522]' : 'text-[#111318]'

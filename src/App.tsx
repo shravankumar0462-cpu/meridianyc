@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import type { User } from 'firebase/auth';
@@ -16,7 +16,12 @@ import { CommandPalette } from './components/CommandPalette';
 import { CheckoutModal } from './components/CheckoutModal';
 import { PaywallModal } from './components/PaywallModal';
 import { KipTourGuide } from './components/KipTourGuide';
-import { ScrollProgressBar } from './components/MotionPrimitives';
+import {
+  EASE_FLUID,
+  RouteProgressIndicator,
+  ScrollProgressBar,
+} from './components/MotionPrimitives';
+import { CelebrationProvider, ParticleField } from './components/ParticleField';
 import { useTheme } from './hooks/useTheme';
 import { computeStreakUpdate, type CommunityCategory, type CommunityPost } from './utils/community';
 import { ARENA_CATALOG_LOTS, ROADMAP_UPDATES, WEEKLY_DROPS } from './data/arena';
@@ -31,6 +36,7 @@ import {
   type SubmittedCommunityIdea,
 } from './utils/arena';
 import {
+  claimDailyStreakAtomic,
   commitArenaBid,
   commitArenaShield,
   commitArenaSteal,
@@ -415,19 +421,46 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const navigate = useCallback((view: ViewId) => {
-    if (view === 'ventures') {
-      setInitialDivision('all');
-    }
-    setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  const [routeTransitioning, setRouteTransitioning] = useState(false);
+  const routeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (routeTimerRef.current !== null) window.clearTimeout(routeTimerRef.current);
+    };
   }, []);
 
-  const handleJumpToDivision = useCallback((div: DivisionId) => {
-    setInitialDivision(div);
-    setActiveView('ventures');
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  const triggerRouteProgress = useCallback(() => {
+    setRouteTransitioning(true);
+    if (routeTimerRef.current !== null) window.clearTimeout(routeTimerRef.current);
+    routeTimerRef.current = window.setTimeout(() => {
+      setRouteTransitioning(false);
+    }, 280);
   }, []);
+
+  const navigate = useCallback(
+    (view: ViewId) => {
+      if (view === 'ventures') {
+        setInitialDivision('all');
+      }
+      if (view !== activeView) {
+        triggerRouteProgress();
+      }
+      setActiveView(view);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [activeView, triggerRouteProgress]
+  );
+
+  const handleJumpToDivision = useCallback(
+    (div: DivisionId) => {
+      setInitialDivision(div);
+      triggerRouteProgress();
+      setActiveView('ventures');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [triggerRouteProgress]
+  );
 
   const handleSignIn = async () => {
     setIsLoggingIn(true);
@@ -637,19 +670,10 @@ export default function App() {
       orgName: string;
       workEmail: string;
       paymentMethod: string;
+      orderRef?: string;
     }) => {
       setPreselectedPlan(selection.planTier);
       setSubscriptionTier(selection.planTier);
-      const tierCredits = getTierStartingCredits(selection.planTier);
-      setArenaCredits((prev) => {
-        const next = Math.max(prev, tierCredits);
-        try {
-          localStorage.setItem(ARENA_CREDITS_KEY, String(next));
-        } catch {
-          // Ignore storage errors
-        }
-        return next;
-      });
       try {
         localStorage.setItem(SUBSCRIPTION_TIER_KEY, selection.planTier);
       } catch {
@@ -669,8 +693,8 @@ export default function App() {
         await saveWorkspaceSettings(user.uid, nextSettings, Boolean(existing));
         void logUserActivity(user.uid, {
           area: 'settings',
-          action: 'Activated preview plan',
-          detail: `${selection.planTier} (${selection.billingCycle}, ${selection.seatCount} seats · ${selection.paymentMethod})`,
+          action: selection.orderRef ? 'Saved plan quote' : 'Updated workspace plan',
+          detail: `${selection.orderRef ? `${selection.orderRef} · ` : ''}${selection.planTier} (${selection.billingCycle}, ${selection.seatCount} seats · ${selection.paymentMethod})`,
         }).catch(() => {
           // Non-blocking audit write
         });
@@ -783,8 +807,7 @@ export default function App() {
       if (!lot) throw new Error('Track not found.');
       const actorName = user.displayName || user.email?.split('@')[0] || 'Founder';
       const handle = `@${actorName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'founder'}`;
-      await commitArenaBid({ uid: user.uid, actorName, handle, lot, amount });
-      const nextCredits = Math.max(0, arenaCredits - amount);
+      const { nextCredits } = await commitArenaBid({ uid: user.uid, actorName, handle, lot, amount });
       setArenaCredits(nextCredits);
       try {
         localStorage.setItem(ARENA_CREDITS_KEY, String(nextCredits));
@@ -802,13 +825,8 @@ export default function App() {
           return next;
         });
       }
-      await pushProfileSync({
-        credits: nextCredits,
-        deltaTracks: lot.isUserHolder ? 0 : 1,
-        deltaPortfolio: lot.isUserHolder ? amount - lot.currentBid : amount,
-      });
     },
-    [user, arenaLots, arenaCredits, subscriptionTier, pushProfileSync]
+    [user, arenaLots, subscriptionTier]
   );
 
   const handleStealTrack = useCallback(
@@ -818,9 +836,7 @@ export default function App() {
       if (!lot) throw new Error('Track not found.');
       const actorName = user.displayName || user.email?.split('@')[0] || 'Founder';
       const handle = `@${actorName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'founder'}`;
-      await commitArenaSteal({ uid: user.uid, actorName, handle, lot, amount });
-      const nextCredits = Math.max(0, arenaCredits - amount);
-      const nextSteals = stealsWon + 1;
+      const { nextCredits, nextSteals } = await commitArenaSteal({ uid: user.uid, actorName, handle, lot, amount });
       setArenaCredits(nextCredits);
       setStealsWon(nextSteals);
       try {
@@ -828,14 +844,8 @@ export default function App() {
       } catch {
         // Ignore storage error
       }
-      await pushProfileSync({
-        credits: nextCredits,
-        stealsWon: nextSteals,
-        deltaTracks: 1,
-        deltaPortfolio: amount,
-      });
     },
-    [user, arenaLots, arenaCredits, stealsWon, pushProfileSync]
+    [user, arenaLots]
   );
 
   const handleShieldTrack = useCallback(
@@ -844,23 +854,21 @@ export default function App() {
       const lot = arenaLots.find((l) => l.ventureNumber === ventureNumber);
       if (!lot) throw new Error('Track not found.');
       const actorName = user.displayName || user.email?.split('@')[0] || 'Founder';
-      await commitArenaShield({
+      const { nextCredits } = await commitArenaShield({
         uid: user.uid,
         actorName,
         lot,
         shieldUntilMs: Date.now() + SHIELD_DURATION_MS,
         costFc: SHIELD_COST_FC,
       });
-      const nextCredits = Math.max(0, arenaCredits - SHIELD_COST_FC);
       setArenaCredits(nextCredits);
       try {
         localStorage.setItem(ARENA_CREDITS_KEY, String(nextCredits));
       } catch {
         // Ignore storage error
       }
-      await pushProfileSync({ credits: nextCredits });
     },
-    [user, arenaLots, arenaCredits, pushProfileSync]
+    [user, arenaLots]
   );
 
   const handleToggleArenaUpvote = useCallback(
@@ -930,34 +938,26 @@ export default function App() {
 
   const handleClaimDailyStreak = useCallback(async () => {
     if (!user) return null;
-    const res = computeStreakUpdate({ streakDays, longestStreak, lastCheckInDay });
+    const actorName = user.displayName || user.email?.split('@')[0] || 'Founder';
+    const handle = `@${actorName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'founder'}`;
+    const res = await claimDailyStreakAtomic({
+      uid: user.uid,
+      actorName,
+      handle,
+      computeNext: (state) => computeStreakUpdate(state),
+    });
     if (res.alreadyCheckedIn) return null;
-    const nextCredits = Math.min(25000, arenaCredits + res.bonusCredits);
     setStreakDays(res.nextStreakDays);
     setLongestStreak(res.nextLongestStreak);
     setLastCheckInDay(res.lastCheckInDay);
-    setArenaCredits(nextCredits);
+    setArenaCredits(res.nextCredits);
     try {
-      localStorage.setItem(ARENA_CREDITS_KEY, String(nextCredits));
+      localStorage.setItem(ARENA_CREDITS_KEY, String(res.nextCredits));
     } catch {
       // Ignore storage errors
     }
-    await pushProfileSync({
-      credits: nextCredits,
-      streakDays: res.nextStreakDays,
-      longestStreak: res.nextLongestStreak,
-      lastCheckInDay: res.lastCheckInDay,
-    });
-    const actorName = user.displayName || user.email?.split('@')[0] || 'Founder';
-    await postArenaActivity({
-      actorId: user.uid,
-      actorName,
-      verb: 'checked in',
-      target: `Day ${res.nextStreakDays} streak`,
-      amountFc: res.bonusCredits,
-    });
     return { bonusCredits: res.bonusCredits, nextStreakDays: res.nextStreakDays };
-  }, [user, streakDays, longestStreak, lastCheckInDay, arenaCredits, pushProfileSync]);
+  }, [user]);
 
   const handleCreateCommunityPost = useCallback(
     async (post: {
@@ -1103,21 +1103,24 @@ export default function App() {
   }, []);
 
   return (
-    <ErrorBoundary>
-      <div className="relative min-h-screen bg-[#FAF9F7] dark:bg-[#0B0D12] text-[#111318] flex flex-col">
-        {/* Site-wide Real Architectural Background Texture */}
-        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-          <img
-            src="/src/assets/images/meridian_ambient_backdrop_1798392725265.jpg"
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center opacity-[0.20] dark:opacity-[0.17] scale-[1.02]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF9F7]/68 via-[#FAF9F7]/80 to-[#F6F5F2]/90 dark:from-[#0B0D12]/76 dark:via-[#0B0D12]/84 dark:to-[#0B0D12]/92" />
-        </div>
-        <div className="relative z-10 flex flex-col min-h-screen">
-        <ScrollProgressBar />
-        {/* Strict 3-zone Top Bar Contract */}
+    <CelebrationProvider>
+      <ErrorBoundary>
+        <div className="relative min-h-screen bg-[#FAF9F7] dark:bg-[#0B0D12] text-[#111318] flex flex-col">
+          {/* Site-wide Real Architectural Background Texture + Interactive Ambient Particles */}
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+            <img
+              src="/src/assets/images/meridian_ambient_backdrop_1798392725265.jpg"
+              alt=""
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center opacity-[0.20] dark:opacity-[0.17] scale-[1.02]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#FAF9F7]/68 via-[#FAF9F7]/80 to-[#F6F5F2]/90 dark:from-[#0B0D12]/76 dark:via-[#0B0D12]/84 dark:to-[#0B0D12]/92" />
+            <ParticleField variant="ambient" isDark={isDark} className="w-full h-full opacity-90" />
+          </div>
+          <div className="relative z-10 flex flex-col min-h-screen">
+          <ScrollProgressBar />
+          <RouteProgressIndicator active={routeTransitioning} />
+          {/* Strict 3-zone Top Bar Contract */}
         <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB]/90 bg-white/88 backdrop-blur-md">
           <div className="max-w-[1360px] mx-auto h-full px-5 sm:px-6 flex items-center justify-between gap-8">
             {/* Zone 1: Single text wordmark */}
@@ -1182,7 +1185,7 @@ export default function App() {
                   type="button"
                   onClick={() => void handleSignIn()}
                   disabled={isLoggingIn}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="btn-shimmer px-4 py-2 text-xs font-semibold text-white bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   {isLoggingIn ? 'Connecting...' : 'Sign in with Google'}
                 </button>
@@ -1241,10 +1244,10 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -2 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 10, scale: 0.996 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.996 }}
+              transition={{ duration: 0.24, ease: EASE_FLUID }}
             >
               {activeView === 'overview' && (
                 <OverviewDeck
@@ -1441,7 +1444,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleOpenCheckout('growth', 'annual', 5)}
-                    className="px-3.5 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white font-semibold transition-colors"
+                    className="btn-shimmer px-3.5 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white font-semibold transition-colors"
                   >
                     Configure Plan
                   </button>
@@ -1465,7 +1468,7 @@ export default function App() {
                   </li>
                   <li>
                     <button type="button" onClick={() => navigate('arena')} className="hover:text-[#111318]">
-                      Live Arena & Drops
+                      Arena & Drops
                     </button>
                   </li>
                   <li>
@@ -1577,8 +1580,8 @@ export default function App() {
               </div>
             </div>
             <div className="max-w-[1360px] mx-auto mt-10 pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#6B7280]">
-              <span>Meridian Workspace · Expanding Request-for-Startups library (updated weekly)</span>
-              <span>Preview environment · No live payment card processing</span>
+              <span>Meridian Workspace · Illustrative SaaS blueprint · No live billing connected</span>
+              <span>Plan quotes only · Ready for buyer to connect STRIPE_SECRET_KEY</span>
             </div>
           </footer>
         )}
@@ -1669,6 +1672,7 @@ export default function App() {
         )}
         </div>
       </div>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </CelebrationProvider>
   );
 }

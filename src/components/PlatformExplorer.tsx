@@ -327,7 +327,7 @@ export function PlatformExplorer({
                       <td className="py-3.5 px-5 font-medium text-[#111318]">{row.capability}</td>
                       <td className="py-3.5 px-5 text-[#6B7280]">
                         <span className="inline-flex items-start gap-2">
-                          <Minus className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0 mt-0.5" />
+                          <Minus className="w-3.5 h-3.5 text-[#6B7280] shrink-0 mt-0.5" />
                           <span>{row.manual}</span>
                         </span>
                       </td>

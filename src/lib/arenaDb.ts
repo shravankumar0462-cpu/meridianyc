@@ -371,24 +371,70 @@ export async function postArenaActivity(entry: {
   }
 }
 
+function buildDefaultProfilePayload(params: {
+  uid: string;
+  actorName: string;
+  handle: string;
+  credits: number;
+  tracksHeld: number;
+  portfolioValue: number;
+}) {
+  return {
+    uid: params.uid,
+    displayName: (params.actorName || 'Founder').trim().slice(0, 80),
+    handle: (params.handle || '@founder').trim().slice(0, 50),
+    studio: 'Meridian Workspace',
+    tierLabel: 'Free Preview' as const,
+    credits: Math.max(0, Math.min(25000, Math.round(params.credits))),
+    tracksHeld: Math.max(0, Math.min(100, Math.round(params.tracksHeld))),
+    portfolioValue: Math.max(0, Math.min(500000, Math.round(params.portfolioValue))),
+    stealsWon: 0,
+    ideasSubmitted: 0,
+    weeklyPoints: Math.max(0, Math.round(params.tracksHeld * 140)),
+    streakDays: 0,
+    longestStreak: 0,
+    updatedAt: serverTimestamp(),
+  };
+}
+
 export async function commitArenaBid(params: {
   uid: string;
   actorName: string;
   handle: string;
   lot: ArenaTrackLot;
   amount: number;
-}) {
+}): Promise<{ nextCredits: number }> {
   const lotId = `lot_${params.lot.ventureNumber}`;
   const ref = doc(db, 'arenaLots', lotId);
+  const profileRef = doc(db, 'arenaProfiles', params.uid);
+  let nextCredits = 0;
+
   await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
+    const [snap, profileSnap] = await Promise.all([tx.get(ref), tx.get(profileRef)]);
     const bidAmount = Math.round(params.amount);
+    if (!Number.isFinite(bidAmount) || bidAmount < 100) {
+      throw new Error('Minimum opening bid is 100 FC.');
+    }
+
+    const currentCredits = profileSnap.exists()
+      ? Math.max(0, Number(profileSnap.data().credits ?? 0))
+      : 500;
+    if (currentCredits < bidAmount) {
+      throw new Error(
+        `Insufficient Founder Credits. Balance is ${currentCredits.toLocaleString('en-US')} FC, need ${bidAmount.toLocaleString('en-US')} FC.`
+      );
+    }
+
     if (!snap.exists()) {
+      if (bidAmount > 500) {
+        throw new Error('Opening claim must be between 100 FC and 500 FC.');
+      }
+      nextCredits = currentCredits - bidAmount;
       tx.set(ref, {
         ventureNumber: params.lot.ventureNumber,
         title: params.lot.title.slice(0, 160),
         division: params.lot.division.slice(0, 80),
-        currentBid: Math.max(100, bidAmount),
+        currentBid: bidAmount,
         holderId: params.uid,
         holderName: params.actorName.slice(0, 80),
         holderHandle: params.handle.slice(0, 50),
@@ -397,18 +443,60 @@ export async function commitArenaBid(params: {
         stealsCount: 0,
         updatedAt: serverTimestamp(),
       });
+      if (!profileSnap.exists()) {
+        tx.set(
+          profileRef,
+          buildDefaultProfilePayload({
+            uid: params.uid,
+            actorName: params.actorName,
+            handle: params.handle,
+            credits: nextCredits,
+            tracksHeld: 1,
+            portfolioValue: bidAmount,
+          })
+        );
+      } else {
+        const pd = profileSnap.data();
+        const nextTracks = Math.min(100, Math.max(0, Number(pd.tracksHeld ?? 0)) + 1);
+        const nextPort = Math.min(500000, Math.max(0, Number(pd.portfolioValue ?? 0)) + bidAmount);
+        const nextPts = Math.min(500000, Math.max(0, Number(pd.weeklyPoints ?? 0)) + 140);
+        tx.update(profileRef, {
+          credits: nextCredits,
+          tracksHeld: nextTracks,
+          portfolioValue: nextPort,
+          weeklyPoints: nextPts,
+          updatedAt: serverTimestamp(),
+        });
+      }
     } else {
+      if (!profileSnap.exists()) {
+        throw new Error('Profile balance not initialized yet. Refresh and try again.');
+      }
       const data = snap.data();
       const existingBid = Number(data.currentBid ?? 0);
       if (bidAmount < existingBid + 50) {
         throw new Error(`Minimum bid is ${(existingBid + 50).toLocaleString('en-US')} FC (track was just updated).`);
       }
+      nextCredits = currentCredits - bidAmount;
+      const alreadyHolder = data.holderId === params.uid;
+      const pd = profileSnap.data();
+      const nextTracks = Math.min(100, Math.max(0, Number(pd.tracksHeld ?? 0)) + (alreadyHolder ? 0 : 1));
+      const portDelta = alreadyHolder ? Math.max(0, bidAmount - existingBid) : bidAmount;
+      const nextPort = Math.min(500000, Math.max(0, Number(pd.portfolioValue ?? 0)) + portDelta);
+      const nextPts = Math.min(500000, Math.max(0, Number(pd.weeklyPoints ?? 0)) + (alreadyHolder ? 20 : 140));
       tx.update(ref, {
         currentBid: bidAmount,
         holderId: params.uid,
         holderName: params.actorName.slice(0, 80),
         holderHandle: params.handle.slice(0, 50),
         bidsCount: Number(data.bidsCount ?? 0) + 1,
+        updatedAt: serverTimestamp(),
+      });
+      tx.update(profileRef, {
+        credits: nextCredits,
+        tracksHeld: nextTracks,
+        portfolioValue: nextPort,
+        weeklyPoints: nextPts,
         updatedAt: serverTimestamp(),
       });
     }
@@ -418,8 +506,9 @@ export async function commitArenaBid(params: {
     actorName: params.actorName,
     verb: 'bid on',
     target: `#${String(params.lot.ventureNumber).padStart(2, '0')} ${params.lot.title}`,
-    amountFc: params.amount,
+    amountFc: Math.round(params.amount),
   });
+  return { nextCredits };
 }
 
 export async function commitArenaSteal(params: {
@@ -428,13 +517,20 @@ export async function commitArenaSteal(params: {
   handle: string;
   lot: ArenaTrackLot;
   amount: number;
-}) {
+}): Promise<{ nextCredits: number; nextSteals: number }> {
   const lotId = `lot_${params.lot.ventureNumber}`;
   const ref = doc(db, 'arenaLots', lotId);
+  const profileRef = doc(db, 'arenaProfiles', params.uid);
+  let nextCredits = 0;
+  let nextSteals = 0;
+
   await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
+    const [snap, profileSnap] = await Promise.all([tx.get(ref), tx.get(profileRef)]);
     if (!snap.exists()) {
       throw new Error('This track is unclaimed — place a standard opening bid instead.');
+    }
+    if (!profileSnap.exists()) {
+      throw new Error('Claim an opening track or check in first to initialize your balance.');
     }
     const data = snap.data();
     const shieldUntilMs = Number(data.shieldUntilMs ?? 0);
@@ -445,16 +541,35 @@ export async function commitArenaSteal(params: {
       throw new Error('You already hold this track.');
     }
     const existingBid = Number(data.currentBid ?? 0);
-    if (params.amount < existingBid + 50) {
-      throw new Error('Track price changed — please refresh and try again.');
+    const stealAmount = Math.round(params.amount);
+    const minSteal = Math.max(existingBid + 50, Math.ceil((existingBid * 130) / 100));
+    if (stealAmount < minSteal) {
+      throw new Error(`Minimum steal price is ${minSteal.toLocaleString('en-US')} FC (+30% premium).`);
     }
+    const pd = profileSnap.data();
+    const currentCredits = Math.max(0, Number(pd.credits ?? 0));
+    if (currentCredits < stealAmount) {
+      throw new Error(
+        `Insufficient Founder Credits. Balance is ${currentCredits.toLocaleString('en-US')} FC, need ${stealAmount.toLocaleString('en-US')} FC.`
+      );
+    }
+    nextCredits = currentCredits - stealAmount;
+    nextSteals = Math.min(10000, Math.max(0, Number(pd.stealsWon ?? 0)) + 1);
     tx.update(ref, {
-      currentBid: Math.round(params.amount),
+      currentBid: stealAmount,
       holderId: params.uid,
       holderName: params.actorName.slice(0, 80),
       holderHandle: params.handle.slice(0, 50),
       stealsCount: Number(data.stealsCount ?? 0) + 1,
       shieldUntilMs: 0,
+      updatedAt: serverTimestamp(),
+    });
+    tx.update(profileRef, {
+      credits: nextCredits,
+      stealsWon: nextSteals,
+      tracksHeld: Math.min(100, Math.max(0, Number(pd.tracksHeld ?? 0)) + 1),
+      portfolioValue: Math.min(500000, Math.max(0, Number(pd.portfolioValue ?? 0)) + stealAmount),
+      weeklyPoints: Math.min(500000, Math.max(0, Number(pd.weeklyPoints ?? 0)) + 360),
       updatedAt: serverTimestamp(),
     });
   });
@@ -463,8 +578,9 @@ export async function commitArenaSteal(params: {
     actorName: params.actorName,
     verb: 'stole',
     target: `#${String(params.lot.ventureNumber).padStart(2, '0')} ${params.lot.title}`,
-    amountFc: params.amount,
+    amountFc: Math.round(params.amount),
   });
+  return { nextCredits, nextSteals };
 }
 
 export async function commitArenaShield(params: {
@@ -473,16 +589,35 @@ export async function commitArenaShield(params: {
   lot: ArenaTrackLot;
   shieldUntilMs: number;
   costFc: number;
-}) {
+}): Promise<{ nextCredits: number }> {
   const lotId = `lot_${params.lot.ventureNumber}`;
   const ref = doc(db, 'arenaLots', lotId);
+  const profileRef = doc(db, 'arenaProfiles', params.uid);
+  let nextCredits = 0;
+
   await runTransaction(db, async (tx) => {
-    const snap = await tx.get(ref);
+    const [snap, profileSnap] = await Promise.all([tx.get(ref), tx.get(profileRef)]);
     if (!snap.exists() || snap.data().holderId !== params.uid) {
       throw new Error('Only the current holder can shield this track.');
     }
+    if (!profileSnap.exists()) {
+      throw new Error('Profile balance not found. Refresh and try again.');
+    }
+    if (Number(snap.data().shieldUntilMs ?? 0) > Date.now()) {
+      throw new Error('This track already has an active 24h shield.');
+    }
+    const cost = 250;
+    const currentCredits = Math.max(0, Number(profileSnap.data().credits ?? 0));
+    if (currentCredits < cost) {
+      throw new Error(`Need ${cost} FC to activate a 24h shield.`);
+    }
+    nextCredits = currentCredits - cost;
     tx.update(ref, {
       shieldUntilMs: Math.round(params.shieldUntilMs),
+      updatedAt: serverTimestamp(),
+    });
+    tx.update(profileRef, {
+      credits: nextCredits,
       updatedAt: serverTimestamp(),
     });
   });
@@ -491,8 +626,120 @@ export async function commitArenaShield(params: {
     actorName: params.actorName,
     verb: 'shielded',
     target: `#${String(params.lot.ventureNumber).padStart(2, '0')} ${params.lot.title}`,
-    amountFc: params.costFc,
+    amountFc: 250,
   });
+  return { nextCredits };
+}
+
+export async function claimDailyStreakAtomic(params: {
+  uid: string;
+  actorName: string;
+  handle: string;
+  computeNext: (state: {
+    streakDays: number;
+    longestStreak: number;
+    lastCheckInDay: string | null;
+  }) => {
+    alreadyCheckedIn: boolean;
+    nextStreakDays: number;
+    nextLongestStreak: number;
+    lastCheckInDay: string;
+    bonusCredits: number;
+  };
+}): Promise<{
+  alreadyCheckedIn: boolean;
+  bonusCredits: number;
+  nextStreakDays: number;
+  nextLongestStreak: number;
+  lastCheckInDay: string;
+  nextCredits: number;
+}> {
+  const profileRef = doc(db, 'arenaProfiles', params.uid);
+  let result = {
+    alreadyCheckedIn: true,
+    bonusCredits: 0,
+    nextStreakDays: 0,
+    nextLongestStreak: 0,
+    lastCheckInDay: '',
+    nextCredits: 500,
+  };
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(profileRef);
+    const pd = snap.exists() ? snap.data() : null;
+    const state = {
+      streakDays: Math.max(0, Number(pd?.streakDays ?? 0)),
+      longestStreak: Math.max(0, Number(pd?.longestStreak ?? 0)),
+      lastCheckInDay: typeof pd?.lastCheckInDay === 'string' ? pd.lastCheckInDay : null,
+    };
+    const next = params.computeNext(state);
+    if (next.alreadyCheckedIn) {
+      result = {
+        ...next,
+        nextCredits: Math.max(0, Number(pd?.credits ?? 500)),
+      };
+      return;
+    }
+    if (!snap.exists()) {
+      const initialCredits = 500;
+      tx.set(profileRef, {
+        uid: params.uid,
+        displayName: (params.actorName || 'Founder').trim().slice(0, 80),
+        handle: (params.handle || '@founder').trim().slice(0, 50),
+        studio: 'Meridian Workspace',
+        tierLabel: 'Free Preview',
+        credits: initialCredits,
+        tracksHeld: 0,
+        portfolioValue: 0,
+        stealsWon: 0,
+        ideasSubmitted: 0,
+        weeklyPoints: 25,
+        streakDays: 1,
+        longestStreak: 1,
+        lastCheckInDay: next.lastCheckInDay,
+        updatedAt: serverTimestamp(),
+      });
+      result = {
+        alreadyCheckedIn: false,
+        bonusCredits: 0,
+        nextStreakDays: 1,
+        nextLongestStreak: 1,
+        lastCheckInDay: next.lastCheckInDay,
+        nextCredits: initialCredits,
+      };
+      return;
+    }
+    const currentCredits = Math.max(0, Number(pd?.credits ?? 0));
+    const cappedBonus = Math.min(200, Math.max(0, Math.round(next.bonusCredits)));
+    const nextCredits = Math.min(25000, currentCredits + cappedBonus);
+    tx.update(profileRef, {
+      credits: nextCredits,
+      streakDays: Math.min(3650, next.nextStreakDays),
+      longestStreak: Math.min(3650, next.nextLongestStreak),
+      lastCheckInDay: next.lastCheckInDay,
+      weeklyPoints: Math.min(500000, Math.max(0, Number(pd?.weeklyPoints ?? 0)) + 25),
+      updatedAt: serverTimestamp(),
+    });
+    result = {
+      alreadyCheckedIn: false,
+      bonusCredits: nextCredits - currentCredits,
+      nextStreakDays: next.nextStreakDays,
+      nextLongestStreak: next.nextLongestStreak,
+      lastCheckInDay: next.lastCheckInDay,
+      nextCredits,
+    };
+  });
+
+  if (!result.alreadyCheckedIn) {
+    await postArenaActivity({
+      actorId: params.uid,
+      actorName: params.actorName,
+      verb: 'checked in',
+      target: `Day ${result.nextStreakDays} streak`,
+      amountFc: result.bonusCredits,
+    });
+  }
+  return result;
 }
 
 export async function toggleArenaItemUpvote(params: {

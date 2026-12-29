@@ -138,7 +138,7 @@ export function FloatingExploreDock({
             className="pointer-events-auto rounded-2xl border border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-[0_12px_36px_rgba(17,19,24,0.14)] p-2.5 w-[200px] space-y-2"
           >
             <div className="flex items-center justify-between px-2 pt-0.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
                 Quick Explore
               </span>
               <button

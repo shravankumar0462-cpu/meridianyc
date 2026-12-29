@@ -215,15 +215,16 @@ export function buildStandalonePreviewHtml(
     <div class="muted">Exported ${new Date().toISOString().slice(0, 10)}</div>
   </header>
   <div class="kpis">
-    <div class="kpi"><div class="lbl">Active Ventures</div><div class="val">${summary.count}</div></div>
-    <div class="kpi"><div class="lbl">Combined Addressable Market</div><div class="val">$${(summary.totalTamBillions / 1000).toFixed(1)}T</div></div>
-    <div class="kpi"><div class="lbl">Capital Deployed</div><div class="val">$${summary.totalAllocatedMillions.toLocaleString()}M</div></div>
-    <div class="kpi"><div class="lbl">Projected 5-Year EV</div><div class="val">$${summary.projectedEvBillions.toLocaleString()}B</div></div>
+    <div class="kpi"><div class="lbl">Active Tracks</div><div class="val">${summary.count}</div></div>
+    <div class="kpi"><div class="lbl">Est. Combined TAM (Illustrative)</div><div class="val">$${(summary.totalTamBillions / 1000).toFixed(1)}T</div></div>
+    <div class="kpi"><div class="lbl">Capital Modelled (Editable)</div><div class="val">$${summary.totalAllocatedMillions.toLocaleString()}M</div></div>
+    <div class="kpi"><div class="lbl">Modelled 5-Yr EV (Illustrative)</div><div class="val">$${summary.projectedEvBillions.toLocaleString()}B</div></div>
   </div>
   <table>
     <thead><tr><th>#</th><th>Venture</th><th>Division</th><th>TAM</th><th>Capital</th><th>Stage</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
+  <p class="muted" style="margin-top:18px;font-size:12px;">Illustrative planning estimates only: Combined TAM sums individual track estimates (category overlaps exist). Modelled 5-Yr EV = 0.042 × Capital($M) + 0.0085 × TAM($B).</p>
 </div>
 </body>
 </html>`;

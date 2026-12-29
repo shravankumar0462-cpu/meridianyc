@@ -306,7 +306,7 @@ export function buildFounderFeedItems(input: {
       title: post.title,
       body: post.body,
       metaPrimary: post.tierLabel,
-      metaSecondary: post.trackCode ? `Track ${post.trackCode}` : 'Live Community',
+      metaSecondary: post.trackCode ? `Track ${post.trackCode}` : 'Community',
       image: media.img,
       imageAlt: media.alt,
       authorName: post.authorName,

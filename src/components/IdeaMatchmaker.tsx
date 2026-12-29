@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, Download, Lock, Share2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, Check, ChevronDown, Download, FileText, Lock, Share2 } from 'lucide-react';
 import { ALL_VENTURES, type VentureIdea } from '../data/ventures';
 import {
+  FOUNDER_FIT_FORMULA_SUMMARY,
   computeStartupMatch,
   hasTierAccess,
   type FeatureKey,
@@ -11,6 +12,11 @@ import {
   type SubscriptionTier,
   type TeamProfile,
 } from '../utils/entitlements';
+import {
+  downloadFounderProgressReport,
+  loadSavedPlaybookIds,
+  saveLastMatchInput,
+} from '../utils/founderReport';
 import { buildShareCardDataUrl } from '../utils/shareCard';
 
 interface Props {
@@ -53,11 +59,17 @@ export function IdeaMatchmaker({
   const [team, setTeam] = useState<TeamProfile>('small');
   const [goal, setGoal] = useState<GoalProfile>('fast-revenue');
   const [downloadedCard, setDownloadedCard] = useState(false);
+  const [downloadedReport, setDownloadedReport] = useState(false);
+  const [showFormula, setShowFormula] = useState(false);
 
   const match = useMemo(
     () => computeStartupMatch(ALL_VENTURES, { domain, team, goal }),
     [domain, team, goal]
   );
+
+  useEffect(() => {
+    saveLastMatchInput({ domain, team, goal });
+  }, [domain, team, goal]);
 
   const runnersUnlocked = hasTierAccess(tier, 'starter');
 
@@ -74,6 +86,16 @@ export function IdeaMatchmaker({
     a.click();
     setDownloadedCard(true);
     window.setTimeout(() => setDownloadedCard(false), 2400);
+  };
+
+  const handleDownloadReport = () => {
+    downloadFounderProgressReport({
+      match,
+      matchInput: { domain, team, goal },
+      completedTaskIds: loadSavedPlaybookIds(),
+    });
+    setDownloadedReport(true);
+    window.setTimeout(() => setDownloadedReport(false), 2400);
   };
 
   return (
@@ -239,8 +261,23 @@ export function IdeaMatchmaker({
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  <div className="text-xs font-semibold text-[#111318]">
-                    First 30-day validation playbook
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-xs font-semibold text-[#111318]">
+                      First 30-day validation playbook
+                    </div>
+                    <button
+                      type="button"
+                      aria-expanded={showFormula}
+                      onClick={() => setShowFormula((v) => !v)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F26522] hover:text-[#DC5416] transition-colors"
+                    >
+                      How {match.topMatch.fitScore}/100 is calculated
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                          showFormula ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
                   </div>
                   <ol className="space-y-1.5">
                     {match.topMatch.first30DayPlaybook.map((step, i) => (
@@ -252,6 +289,39 @@ export function IdeaMatchmaker({
                       </li>
                     ))}
                   </ol>
+
+                  <AnimatePresence initial={false}>
+                    {showFormula && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 space-y-2 text-[11px]">
+                          <div className="font-mono text-[#111318] font-medium">
+                            {FOUNDER_FIT_FORMULA_SUMMARY}
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-mono tabular-nums text-[#374151]">
+                            <span>Base: {match.topMatch.breakdown.base}</span>
+                            <span>Edge: {match.topMatch.breakdown.domainBonus >= 0 ? `+${match.topMatch.breakdown.domainBonus}` : match.topMatch.breakdown.domainBonus}</span>
+                            <span>Conv: {match.topMatch.breakdown.convictionBonus >= 0 ? `+${match.topMatch.breakdown.convictionBonus}` : match.topMatch.breakdown.convictionBonus}</span>
+                            <span>Goal: {match.topMatch.breakdown.goalBonus >= 0 ? `+${match.topMatch.breakdown.goalBonus}` : match.topMatch.breakdown.goalBonus}</span>
+                            <span>Team: {match.topMatch.breakdown.teamBonus >= 0 ? `+${match.topMatch.breakdown.teamBonus}` : match.topMatch.breakdown.teamBonus}</span>
+                          </div>
+                          <ul className="space-y-0.5 text-[#4B5563] list-disc pl-4">
+                            {match.topMatch.breakdown.reasons.map((r) => (
+                              <li key={r}>{r}</li>
+                            ))}
+                          </ul>
+                          <div className="text-[#6B7280] font-mono">
+                            Raw total: {match.topMatch.breakdown.rawScore} → Clamped to [72, 97] = <strong>{match.topMatch.fitScore}/100</strong>. Deterministic rubric — not an ML prediction.
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -295,6 +365,23 @@ export function IdeaMatchmaker({
                     <>
                       <Share2 className="w-3.5 h-3.5" />
                       Copy Share Link
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadReport}
+                  className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  {downloadedReport ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      Report Exported
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="w-3.5 h-3.5" />
+                      Founder Report (HTML)
                     </>
                   )}
                 </button>

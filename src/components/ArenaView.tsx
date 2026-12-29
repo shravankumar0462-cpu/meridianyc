@@ -55,6 +55,9 @@ import {
 import { DropDossierDrawer } from './DropDossierDrawer';
 import { CommunityTab } from './CommunityTab';
 import { ShareRankModal } from './ShareRankModal';
+import { ParticleField, useCelebration } from './ParticleField';
+import { CardGridSkeleton } from './PageSkeleton';
+import { SPRING_TACTILE } from './MotionPrimitives';
 import type { CommunityCategory, CommunityPost } from '../utils/community';
 
 export type ArenaTab = 'auctions' | 'drops' | 'leaderboard' | 'community';
@@ -166,6 +169,7 @@ export function ArenaView({
   onTriggerPaywall,
   onOpenUpgrade,
 }: Props) {
+  const { burst } = useCelebration();
   const [activeTab, setActiveTab] = useState<ArenaTab>(initialTab ?? 'auctions');
   useEffect(() => {
     if (initialTab) setActiveTab(initialTab);
@@ -312,6 +316,7 @@ export function ArenaView({
     setBusyKey(`bid-${lot.ventureNumber}`);
     try {
       await onPlaceBid(lot.ventureNumber, check.cost);
+      burst({ count: 26 });
       flashFeedback(
         'success',
         `${lot.currentBid <= 0 ? 'Claimed' : 'Bid placed on'} #${String(lot.ventureNumber).padStart(2, '0')} ${lot.title} for ${formatCredits(check.cost)}.`
@@ -340,6 +345,7 @@ export function ArenaView({
     setBusyKey(`steal-${lot.ventureNumber}`);
     try {
       await onStealTrack(lot.ventureNumber, check.cost);
+      burst({ count: 34 });
       flashFeedback(
         'success',
         `Stole #${String(lot.ventureNumber).padStart(2, '0')} ${lot.title} from ${lot.holderName} for ${formatCredits(check.cost)}.`
@@ -368,6 +374,7 @@ export function ArenaView({
     setBusyKey(`shield-${lot.ventureNumber}`);
     try {
       await onShieldTrack(lot.ventureNumber);
+      burst({ count: 20, palette: ['#38BDF8', '#0EA5E9', '#E0F2FE', '#FFFFFF'] });
       flashFeedback(
         'success',
         `Protected #${String(lot.ventureNumber).padStart(2, '0')} ${lot.title} for 24 hours (${SHIELD_COST_FC} FC).`
@@ -467,6 +474,7 @@ export function ArenaView({
       setIdeaTam('');
       setIdeaSummary('');
       setShowSubmitForm(false);
+      burst({ count: 28 });
       flashFeedback('success', `Published "${title}" live to the community board (+150 contributor pts).`);
     } catch (err) {
       setIdeaError(err instanceof Error ? err.message : 'Could not publish pitch.');
@@ -539,6 +547,7 @@ export function ArenaView({
             className="w-full h-full object-cover object-center opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0F1115]/92 via-[#0F1115]/78 to-[#0F1115]/48" />
+          <ParticleField variant="cosmic" isDark density={26} className="absolute inset-0 w-full h-full opacity-80" />
         </div>
 
         <div className="relative p-6 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -553,31 +562,31 @@ export function ArenaView({
             </div>
             <div className="space-y-2.5">
               <div className="text-xs font-mono text-[#FFA072]">
-                Meridian Arena · Live Firestore Sync · Hosted by Kip
+                Meridian Arena · Firestore Sync · Hosted by Kip
               </div>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
                 Bid, steal, and defend the best startup ideas every week.
               </h1>
               <p className="text-sm text-[#D1D5DB] leading-relaxed">
-                Real shared standings with zero seeded bots. Stake Founder Credits (no real money wagered), steal unshielded live claims, open full Weekly Drop dossiers, and run instant VC idea scoring.
+                Shared standings with zero seeded bots. Stake Founder Credits (no real money wagered), steal unshielded claims, open Weekly Drop dossiers, and run VC idea scoring.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 {!isAuthenticated ? (
                   <button
                     type="button"
                     onClick={() => void onSignIn()}
-                    className="h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    Sign in to Bid & Vote
+                    Sign in to Bid &amp; Vote
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 ) : tier === 'free' ? (
                   <button
                     type="button"
                     onClick={onOpenUpgrade}
-                    className="h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    Unlock Steals & 2,500 FC
+                    Unlock Steals &amp; 2,500 FC
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 ) : null}
@@ -595,26 +604,26 @@ export function ArenaView({
           {/* Right Live Stats Cluster */}
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:min-w-[330px] shrink-0">
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#9CA3AF] whitespace-nowrap">Next Weekly Drop</div>
+              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Next Weekly Drop</div>
               <div className="text-[13px] sm:text-lg font-mono font-semibold tabular-nums text-[#FFA072] mt-1 whitespace-nowrap">
                 {countdown.label}
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#9CA3AF] whitespace-nowrap">Your Credits</div>
+              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Your Credits</div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
                 {formatCredits(credits)}
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#9CA3AF] whitespace-nowrap">Live Rank</div>
+              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Current Rank</div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
                 {currentUserEntry ? `#${currentUserEntry.rank}` : '—'}
-                <span className="text-xs font-normal text-[#9CA3AF] ml-1">/ {leaderboard.length}</span>
+                <span className="text-xs font-normal text-[#D1D5DB] ml-1">/ {leaderboard.length}</span>
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#9CA3AF] whitespace-nowrap">
+              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">
                 {tier === 'free' ? 'Free Claims Left' : 'Tracks Held'}
               </div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
@@ -634,33 +643,41 @@ export function ArenaView({
         >
           {(
             [
-              { id: 'auctions', label: 'Live Bidding & Steals', shortLabel: 'Bids & Steals', icon: Gavel },
+              { id: 'auctions', label: 'Bidding & Steals', shortLabel: 'Bids & Steals', icon: Gavel },
               { id: 'drops', label: 'Weekly Drops & Updates', shortLabel: 'Drops', icon: Clock },
               { id: 'leaderboard', label: 'Leaderboards & Streaks', shortLabel: 'Leaders', icon: Trophy },
               { id: 'community', label: 'Community Hub', shortLabel: 'Community', icon: Users },
             ] as const
-          ).map(({ id, label, shortLabel, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === id}
-              onClick={() => setActiveTab(id)}
-              className={`h-9 px-2 sm:px-3.5 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-                activeTab === id
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">{shortLabel}</span>
-              <span className="hidden sm:inline">{label}</span>
-            </button>
-          ))}
+          ).map(({ id, label, shortLabel, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(id)}
+                className={`relative z-10 h-9 px-2 sm:px-3.5 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                  active ? 'text-[#111318]' : 'text-[#4B5563] hover:text-[#111318]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="arena-tab-pill"
+                    transition={SPRING_TACTILE}
+                    className="absolute inset-0 rounded-md bg-white shadow-xs -z-10"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">{shortLabel}</span>
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="text-xs text-[#6B7280] font-mono">
-          {getTierDisplayLabel(tier)} · Live multi-user Firestore sync (Founder Credits only)
+          {getTierDisplayLabel(tier)} · Account-synced Firestore board (Founder Credits only)
         </div>
       </div>
 
@@ -691,6 +708,9 @@ export function ArenaView({
 
       {/* TAB 1: LIVE BIDDING, STEALS & SHIELDS */}
       {activeTab === 'auctions' && (
+        lots.length === 0 ? (
+          <CardGridSkeleton count={6} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -875,7 +895,7 @@ export function ArenaView({
                                 }
                                 className={`h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                                   shielded
-                                    ? 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#9CA3AF] cursor-not-allowed'
+                                    ? 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] cursor-not-allowed'
                                     : canSteal
                                     ? 'bg-[#F26522] hover:bg-[#DC5416] text-white disabled:opacity-60'
                                     : 'border border-[#F26522]/40 bg-[#FFF4EE] hover:bg-[#FFE8DC] text-[#C2410C]'
@@ -905,12 +925,12 @@ export function ArenaView({
           <aside className="lg:col-span-4 space-y-4">
             <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <h2 className="text-sm font-semibold text-[#111318]">Live Arena Activity</h2>
+                <h2 className="text-sm font-semibold text-[#111318]">Recent Arena Activity</h2>
                 <span className="text-[11px] font-mono text-[#6B7280]">Firestore</span>
               </div>
               {activity.length === 0 ? (
                 <p className="text-xs text-[#6B7280] py-4 leading-relaxed">
-                  No Arena activity yet. Sign in and claim the first track to start the live feed.
+                  No Arena activity yet. Sign in and claim the first track to record the opening move.
                 </p>
               ) : (
                 <ul className="divide-y divide-[#F0F1F4]">
@@ -959,6 +979,7 @@ export function ArenaView({
             </div>
           </aside>
         </div>
+        )
       )}
 
       {/* TAB 2: WEEKLY DROPS, PITCH SUBMISSION & ROADMAP */}
@@ -1120,11 +1141,11 @@ export function ArenaView({
               <h3 className="text-lg font-semibold text-[#111318]">
                 Community pitches ({communityIdeas.length})
               </h3>
-              <span className="text-xs font-mono text-[#6B7280]">Live Firestore board</span>
+              <span className="text-xs font-mono text-[#6B7280]">Firestore board</span>
             </div>
             {communityIdeas.length === 0 ? (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 text-xs text-[#6B7280]">
-                No community pitches published yet. Starter and Growth members can publish the first pitch and run instant VC scoring on it.
+              <div className="rounded-xl border border-dashed border-[#D1D5DB] bg-[#F9FAFB] p-6 text-xs text-[#4B5563]">
+                No community pitches published yet. Starter and Growth members can publish the first pitch and run VC scoring on it.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

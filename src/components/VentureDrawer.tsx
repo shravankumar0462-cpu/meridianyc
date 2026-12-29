@@ -548,7 +548,7 @@ export function VentureDrawer({
                         >
                           <div className="text-xs font-semibold flex items-center justify-between">
                             <span>{node.name}</span>
-                            <span className={node.active ? 'text-[#C84A12]' : 'text-[#9CA3AF]'}>
+                            <span className={node.active ? 'text-[#C84A12]' : 'text-[#6B7280]'}>
                               {node.active ? 'On' : 'Off'}
                             </span>
                           </div>

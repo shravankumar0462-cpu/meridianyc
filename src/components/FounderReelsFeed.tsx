@@ -49,6 +49,7 @@ import {
   type LiveFeedNewsStory,
 } from '../utils/founderFeed';
 import { PostRepliesThread } from './PostRepliesThread';
+import { ParticleField, useCelebration } from './ParticleField';
 
 const SAVED_REELS_KEY = 'meridian_saved_reels_v1';
 const LOCAL_LIKES_KEY = 'meridian_local_reel_likes_v1';
@@ -138,6 +139,7 @@ export function FounderReelsFeed({
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const { burst } = useCelebration();
   const [savedIds, setSavedIds] = useState<string[]>(() =>
     typeof window === 'undefined' ? [] : loadStringArray(SAVED_REELS_KEY)
   );
@@ -621,6 +623,7 @@ export function FounderReelsFeed({
       setTopic('all');
       setSearchQuery('');
       setTab('community');
+      burst({ count: 24 });
       flashToast('Published live to Pulse & Community');
     } catch (err) {
       setComposerError(err instanceof Error ? err.message : 'Could not publish post.');
@@ -644,6 +647,7 @@ export function FounderReelsFeed({
         }}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080A0F]/88 via-[#080A0F]/68 to-[#080A0F]/94" />
+      <ParticleField variant="cosmic" isDark density={16} interactive={false} connectLines={false} className="absolute inset-0 w-full h-full opacity-55" />
 
       {/* Subtle accessible status toast */}
       <AnimatePresence>
@@ -1170,7 +1174,7 @@ export function FounderReelsFeed({
                             >
                               <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
                             </span>
-                            <span className="text-[10px] font-mono tabular-nums">
+                            <span className="text-[11px] font-mono tabular-nums">
                               {likeCount > 0 ? likeCount : 'Like'}
                             </span>
                           </button>
@@ -1191,7 +1195,7 @@ export function FounderReelsFeed({
                             <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 border border-white/20 hover:bg-black/65 backdrop-blur-md flex items-center justify-center transition-colors">
                               <MessageSquare className="w-4 h-4" />
                             </span>
-                            <span className="text-[10px] font-mono">
+                            <span className="text-[11px] font-mono">
                               {item.communityPost ? 'Reply' : 'Talk'}
                             </span>
                           </button>
@@ -1211,7 +1215,7 @@ export function FounderReelsFeed({
                             >
                               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
                             </span>
-                            <span className="text-[10px] font-mono">
+                            <span className="text-[11px] font-mono">
                               {isSaved ? 'Saved' : 'Save'}
                             </span>
                           </button>
@@ -1234,7 +1238,7 @@ export function FounderReelsFeed({
                                 <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#F26522] border border-[#0A0C10]" />
                               )}
                             </span>
-                            <span className="text-[10px] font-mono">
+                            <span className="text-[11px] font-mono">
                               {hasNote ? 'Noted' : 'Note'}
                             </span>
                           </button>
@@ -1259,7 +1263,7 @@ export function FounderReelsFeed({
                                   <Volume2 className="w-4 h-4" />
                                 )}
                               </span>
-                              <span className="text-[10px] font-mono">
+                              <span className="text-[11px] font-mono">
                                 {isSpeaking ? 'Stop' : 'Listen'}
                               </span>
                             </button>
@@ -1274,7 +1278,7 @@ export function FounderReelsFeed({
                             <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 border border-white/20 hover:bg-black/65 backdrop-blur-md flex items-center justify-center transition-colors">
                               <Share2 className="w-4 h-4" />
                             </span>
-                            <span className="text-[10px] font-mono">Share</span>
+                            <span className="text-[11px] font-mono">Share</span>
                           </button>
                         </div>
                       </div>
@@ -1298,7 +1302,7 @@ export function FounderReelsFeed({
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
-                <div className="text-[11px] font-mono text-white/65 tabular-nums py-1">
+                <div className="text-[11px] font-mono text-white/80 tabular-nums py-1">
                   {activeIdx + 1}/{items.length}
                 </div>
                 <button
@@ -1327,7 +1331,7 @@ export function FounderReelsFeed({
 
               {upNext.length > 0 && (
                 <aside className="hidden xl:flex flex-col w-[224px] gap-2.5 pl-2">
-                  <div className="text-[11px] font-mono text-white/55">Up Next</div>
+                  <div className="text-[11px] font-mono text-white/75">Up Next</div>
                   {upNext.map(({ item: nextItem, index: nextIndex }) => (
                     <button
                       key={`${nextItem.id}-${nextIndex}`}
@@ -1342,13 +1346,13 @@ export function FounderReelsFeed({
                         className="w-12 h-16 rounded-lg object-cover shrink-0 border border-white/15"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[10px] font-mono text-[#FFA072] truncate">
+                        <div className="text-[11px] font-mono text-[#FFA072] truncate">
                           {nextItem.kicker}
                         </div>
                         <div className="text-xs font-semibold text-white leading-snug line-clamp-2 group-hover:text-[#FFA072] transition-colors">
                           {nextItem.title}
                         </div>
-                        <div className="text-[10px] font-mono text-white/55 truncate">
+                        <div className="text-[11px] font-mono text-white/75 truncate">
                           {nextItem.metaPrimary}
                         </div>
                       </div>

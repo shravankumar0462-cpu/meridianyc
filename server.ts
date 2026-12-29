@@ -551,24 +551,53 @@ function sanitizeHttpsUrl(raw: unknown): string | null {
   }
 }
 
+const OFFICIAL_YC_FALLBACK_LINKS = [
+  { label: 'Official YC Request for Startups', url: 'https://www.ycombinator.com/rfs' },
+  { label: 'YC Startup Library', url: 'https://www.ycombinator.com/library' },
+  { label: 'YC Company Directory', url: 'https://www.ycombinator.com/companies' },
+  { label: 'Hacker News', url: 'https://news.ycombinator.com/' },
+];
+
+const OFF_TOPIC_NEWS_RE =
+  /\b(strike on|military|missile|airstrike|bombing|election|senate|congress|trump|biden|putin|ukraine|gaza|israel|iran|cuba|tariff|supreme court|indictment|ceasefire|war\b|politics)\b/i;
+
+function isRelevantNewsTitle(title: string, topic: NewsTopic): boolean {
+  if (title.length <= 6) return false;
+  if (OFF_TOPIC_NEWS_RE.test(title)) return false;
+  const t = title.toLowerCase();
+  if (topic === 'launches') {
+    return (
+      t.startsWith('launch hn') ||
+      t.startsWith('show hn') ||
+      /\b(yc|y combinator|startup|saas|ai agent|open source|api|developer|llm|devtools|platform|beta)\b/.test(t)
+    );
+  }
+  if (topic === 'yc') {
+    return /\b(yc|y combinator|request for startups|demo day|garry tan|paul graham|startup school|batch|founder)\b/.test(t);
+  }
+  return /\b(post-?mortem|startup|shutdown|lessons|failure|founder|outage|lessons learned|pivot|closed)\b/.test(t);
+}
+
 app.get('/api/news/yc', async (req, res) => {
+  const rawTopic = typeof req.query.topic === 'string' ? req.query.topic : 'launches';
+  const topic: NewsTopic =
+    rawTopic === 'yc' || rawTopic === 'lessons' ? rawTopic : 'launches';
+
+  const now = Date.now();
+  const cachedEntry = ycNewsCache.get(topic);
+  if (cachedEntry && now - cachedEntry.fetchedAt < 10 * 60_000 && cachedEntry.stories.length > 0) {
+    return res.json({
+      source: 'Hacker News (Official Y Combinator API)',
+      topic,
+      liveAvailable: true,
+      cached: true,
+      stale: false,
+      fetchedAt: new Date(cachedEntry.fetchedAt).toISOString(),
+      stories: cachedEntry.stories,
+    });
+  }
+
   try {
-    const rawTopic = typeof req.query.topic === 'string' ? req.query.topic : 'launches';
-    const topic: NewsTopic =
-      rawTopic === 'yc' || rawTopic === 'lessons' ? rawTopic : 'launches';
-
-    const now = Date.now();
-    const cachedEntry = ycNewsCache.get(topic);
-    if (cachedEntry && now - cachedEntry.fetchedAt < 10 * 60_000 && cachedEntry.stories.length > 0) {
-      return res.json({
-        source: 'Hacker News (Official Y Combinator API)',
-        topic,
-        cached: true,
-        fetchedAt: new Date(cachedEntry.fetchedAt).toISOString(),
-        stories: cachedEntry.stories,
-      });
-    }
-
     type HnHit = {
       objectID?: string;
       title?: string;
@@ -606,29 +635,25 @@ app.get('/api/news/yc', async (req, res) => {
       return merged;
     };
 
+    const twoYearsAgoSec = Math.floor((Date.now() - 730 * 86_400_000) / 1000);
+    const threeYearsAgoSec = Math.floor((Date.now() - 1095 * 86_400_000) / 1000);
     let combined: HnHit[] = [];
     if (topic === 'lessons') {
-      const twoYearsAgoSec = Math.floor((Date.now() - 730 * 86_400_000) / 1000);
       combined = await collectHits([
-        `https://hn.algolia.com/api/v1/search_by_date?query=postmortem&tags=story&hitsPerPage=8&numericFilters=points%3E15,created_at_i%3E${twoYearsAgoSec}`,
-        'https://hn.algolia.com/api/v1/search?query=startup%20postmortem&tags=story&hitsPerPage=8&numericFilters=points%3E25',
-        'https://hn.algolia.com/api/v1/search?query=startup%20lessons%20shutdown&tags=story&hitsPerPage=6&numericFilters=points%3E20',
+        `https://hn.algolia.com/api/v1/search_by_date?query=startup%20postmortem&tags=story&hitsPerPage=12&numericFilters=points%3E5,created_at_i%3E${threeYearsAgoSec}`,
+        `https://hn.algolia.com/api/v1/search?query=startup%20lessons%20shutdown&tags=story&hitsPerPage=12&numericFilters=points%3E15,created_at_i%3E${threeYearsAgoSec}`,
+        `https://hn.algolia.com/api/v1/search_by_date?query=postmortem&tags=story&hitsPerPage=10&numericFilters=points%3E15,created_at_i%3E${twoYearsAgoSec}`,
       ]);
     } else if (topic === 'yc') {
       combined = await collectHits([
-        'https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E20',
-        'https://hn.algolia.com/api/v1/search?query=Request%20for%20Startups&tags=story&hitsPerPage=6&numericFilters=points%3E10',
+        `https://hn.algolia.com/api/v1/search_by_date?query=Y%20Combinator&tags=story&hitsPerPage=14&numericFilters=points%3E10,created_at_i%3E${twoYearsAgoSec}`,
+        `https://hn.algolia.com/api/v1/search?query=Request%20for%20Startups&tags=story&hitsPerPage=10&numericFilters=points%3E5,created_at_i%3E${threeYearsAgoSec}`,
       ]);
     } else {
       combined = await collectHits([
-        'https://hn.algolia.com/api/v1/search_by_date?query=Launch%20HN&tags=story&hitsPerPage=8',
-        'https://hn.algolia.com/api/v1/search?query=Y%20Combinator&tags=story&hitsPerPage=8&numericFilters=points%3E15',
+        'https://hn.algolia.com/api/v1/search_by_date?query=%22Launch%20HN%22&tags=story&hitsPerPage=14',
+        'https://hn.algolia.com/api/v1/search_by_date?query=%22Show%20HN%22&tags=story&hitsPerPage=14&numericFilters=points%3E10',
       ]);
-    }
-
-    if (combined.length < 4) {
-      const frontHits = await fetchHnHits('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12');
-      combined = [...combined, ...frontHits];
     }
 
     const seenIds = new Set<string>();
@@ -637,8 +662,9 @@ app.get('/api/news/yc', async (req, res) => {
     for (const h of combined) {
       if (typeof h.objectID !== 'string' || typeof h.title !== 'string') continue;
       const cleanTitle = h.title.trim();
-      const normTitle = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (cleanTitle.length <= 4 || seenIds.has(h.objectID) || seenTitles.has(normTitle)) continue;
+      if (!isRelevantNewsTitle(cleanTitle, topic)) continue;
+      const normTitle = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
+      if (seenIds.has(h.objectID) || seenTitles.has(normTitle)) continue;
       seenIds.add(h.objectID);
       seenTitles.add(normTitle);
       const hnUrl = `https://news.ycombinator.com/item?id=${encodeURIComponent(h.objectID)}`;
@@ -657,25 +683,68 @@ app.get('/api/news/yc', async (req, res) => {
 
     if (stories.length > 0) {
       ycNewsCache.set(topic, { fetchedAt: now, stories });
+      return res.json({
+        source: 'Hacker News (Official Y Combinator API)',
+        topic,
+        liveAvailable: true,
+        cached: false,
+        stale: false,
+        fetchedAt: new Date(now).toISOString(),
+        stories,
+      });
     }
 
-    if (stories.length === 0) {
-      return res.status(502).json({
-        error: 'Live Hacker News / YC feed returned no stories right now. Use the official YC links below.',
+    // Serve last-known good stories if upstream temporarily returns empty
+    if (cachedEntry && cachedEntry.stories.length > 0) {
+      return res.json({
+        source: 'Hacker News (Cached Snapshot)',
+        topic,
+        liveAvailable: false,
+        cached: true,
+        stale: true,
+        message: 'Live updates are temporarily unavailable — showing the most recent cached snapshot.',
+        fetchedAt: new Date(cachedEntry.fetchedAt).toISOString(),
+        stories: cachedEntry.stories,
+        officialSources: OFFICIAL_YC_FALLBACK_LINKS,
       });
     }
 
     return res.json({
-      source: 'Hacker News (Official Y Combinator API)',
+      source: 'Official Y Combinator Sources',
       topic,
+      liveAvailable: false,
       cached: false,
+      stale: false,
+      message: 'Live Hacker News / YC updates are temporarily unavailable. Use the official Y Combinator resources below.',
       fetchedAt: new Date(now).toISOString(),
-      stories,
+      stories: [],
+      officialSources: OFFICIAL_YC_FALLBACK_LINKS,
     });
   } catch (err: unknown) {
     console.warn('YC News fetch skipped:', err instanceof Error ? err.message : err);
-    return res.status(503).json({
-      error: 'Could not reach the live Y Combinator / Hacker News feed from this environment. Official YC resources are linked below.',
+    if (cachedEntry && cachedEntry.stories.length > 0) {
+      return res.json({
+        source: 'Hacker News (Cached Snapshot)',
+        topic,
+        liveAvailable: false,
+        cached: true,
+        stale: true,
+        message: 'Live updates are temporarily unavailable — showing the most recent cached snapshot.',
+        fetchedAt: new Date(cachedEntry.fetchedAt).toISOString(),
+        stories: cachedEntry.stories,
+        officialSources: OFFICIAL_YC_FALLBACK_LINKS,
+      });
+    }
+    return res.json({
+      source: 'Official Y Combinator Sources',
+      topic,
+      liveAvailable: false,
+      cached: false,
+      stale: false,
+      message: 'Live Hacker News / YC updates are temporarily unavailable. Browse official Y Combinator resources below.',
+      fetchedAt: new Date(now).toISOString(),
+      stories: [],
+      officialSources: OFFICIAL_YC_FALLBACK_LINKS,
     });
   }
 });

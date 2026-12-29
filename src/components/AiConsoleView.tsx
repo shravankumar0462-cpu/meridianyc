@@ -23,6 +23,7 @@ import {
   type FeatureKey,
   type SubscriptionTier,
 } from '../utils/entitlements';
+import { ParticleField } from './ParticleField';
 
 type ChatMode = 'fast' | 'thinking' | 'search';
 type AspectRatioOption = '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '9:16' | '16:9' | '21:9';
@@ -558,14 +559,14 @@ export function AiConsoleView({
                         key={item.id}
                         type="button"
                         onClick={() => void sendMessage(item.prompt)}
-                        className="group text-left rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white hover:border-[#F26522]/55 p-3.5 transition-all shadow-[0_1px_2px_rgba(17,19,24,0.02)] hover:shadow-sm"
+                        className="card-lift group text-left rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white hover:border-[#F26522]/55 p-3.5 transition-all"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors">
                             <Icon className="w-3.5 h-3.5 text-[#F26522]" />
                             {item.label}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#F26522] group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#F26522] group-hover:translate-x-0.5 transition-all shrink-0" />
                         </div>
                         <p className="text-xs text-[#4B5563] leading-relaxed">
                           {item.prompt}
@@ -578,13 +579,19 @@ export function AiConsoleView({
             )}
             {loading && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3 text-xs text-[#4B5563]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#F26522]" />
-                  {mode === 'thinking'
-                    ? 'Working through your request…'
-                    : mode === 'search'
-                    ? 'Checking live web sources…'
-                    : 'Responding…'}
+                <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3.5 space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#4B5563]">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#F26522]" />
+                    {mode === 'thinking'
+                      ? 'Working through your request…'
+                      : mode === 'search'
+                      ? 'Checking live web sources…'
+                      : 'Responding…'}
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-2.5 w-11/12 rounded skeleton-shimmer" />
+                    <div className="h-2.5 w-3/4 rounded skeleton-shimmer" />
+                  </div>
                 </div>
               </div>
             )}
@@ -631,7 +638,7 @@ export function AiConsoleView({
                 }}
                 placeholder="Ask about capital allocation, robotics factories, compliance, or market data…"
                 aria-label="Message prompt"
-                className="flex-1 h-11 rounded-lg border border-[#D1D5DB] bg-white px-4 text-sm text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#F26522] focus:outline-none"
+                className="flex-1 h-11 rounded-lg border border-[#D1D5DB] bg-white px-4 text-sm text-[#111318] placeholder:text-[#6B7280] focus:border-[#F26522] focus:outline-none"
               />
               <button
                 type="button"
@@ -703,7 +710,7 @@ export function AiConsoleView({
               <button
                 type="button"
                 onClick={handleDownloadBlueprint}
-                className="w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="btn-shimmer w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 Export Blueprint PNG
@@ -724,10 +731,11 @@ export function AiConsoleView({
             )}
           </div>
 
-          <div className="lg:col-span-8 rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-6 flex items-center justify-center min-h-[420px]">
+          <div className="relative overflow-hidden lg:col-span-8 rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-6 flex items-center justify-center min-h-[420px]">
+            <ParticleField variant="cool" density={16} interactive={false} className="absolute inset-0 w-full h-full opacity-50" />
             <canvas
               ref={canvasRef}
-              className="max-w-full max-h-[560px] rounded-lg border border-[#D1D5DB] shadow-sm"
+              className="relative z-10 max-w-full max-h-[560px] rounded-lg border border-[#D1D5DB] shadow-sm"
               aria-label={`Generated blueprint schematic at ${aspectRatio} ${resolution}`}
             />
           </div>

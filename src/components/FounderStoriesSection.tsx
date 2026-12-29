@@ -235,7 +235,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                         {story.company}
                       </span>
                       {story.ycBatch && (
-                        <span className="text-[10px] font-mono text-[#F26522] whitespace-nowrap">
+                        <span className="text-[11px] font-mono text-[#F26522] whitespace-nowrap">
                           {story.ycBatch}
                         </span>
                       )}
@@ -280,7 +280,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                       >
                         {activeStory.outcome === 'success' ? 'SUCCESS STORY' : 'FAILURE POST-MORTEM'}
                       </span>
-                      <span className="text-[#9CA3AF]">·</span>
+                      <span className="text-[#6B7280]">·</span>
                       <span className="text-[#6B7280]">{activeStory.backingLabel}</span>
                     </div>
                     <h3 className="text-2xl font-semibold tracking-tight text-[#111318]">
@@ -381,7 +381,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                           <div className="font-semibold flex items-center justify-between gap-2">
                             <span>{opt.label}</span>
                             {showResult && opt.isActualOutcome && (
-                              <span className="font-mono text-[10px] shrink-0">
+                              <span className="font-mono text-[11px] shrink-0">
                                 ACTUAL CHOICE
                               </span>
                             )}

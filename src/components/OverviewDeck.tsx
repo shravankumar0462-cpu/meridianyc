@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   Download,
@@ -12,7 +12,7 @@ import { ALL_VENTURES, DIVISIONS, VENTURE_BY_NUMBER, type DivisionId } from '../
 import { calculatePortfolioSummary, buildStandalonePreviewHtml } from '../utils/economics';
 import {
   SAAS_PLANS,
-  computePlanPriceDisplay,
+  computeCheckoutQuote,
   computeStageBreakdown,
   computeRoiEstimate,
   validateDemoRequest,
@@ -35,7 +35,16 @@ import { StartupPlaybook } from './StartupPlaybook';
 import { FounderStoriesSection } from './FounderStoriesSection';
 import { YcNewsAndAutomations } from './YcNewsAndAutomations';
 import { FloatingExploreDock } from './FloatingExploreDock';
-import { AnimatedMetric, RevealSection } from './MotionPrimitives';
+import {
+  AnimatedMetric,
+  EASE_FLUID,
+  RevealSection,
+  SPRING_TACTILE,
+  SpotlightCard,
+  StaggerGrid,
+  StaggerItem,
+} from './MotionPrimitives';
+import { ParticleField, useCelebration } from './ParticleField';
 import { ARENA_CATALOG_LOTS } from '../data/arena';
 import type { ArenaCompetitor, ArenaTrackLot } from '../utils/arena';
 import type { CommunityPost } from '../utils/community';
@@ -142,9 +151,12 @@ export function OverviewDeck({
   onOpenCommandPalette,
   onExportCsv,
 }: Props) {
+  const { burst } = useCelebration();
   const activeArenaLots = arenaLots && arenaLots.length > 0 ? arenaLots : ARENA_CATALOG_LOTS;
   const pulsePreviewCards = buildHomepagePulsePreview(ALL_VENTURES, FOUNDER_STORIES);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
+  const [planPreviewSeats, setPlanPreviewSeats] = useState(5);
+  const [showFullComparison, setShowFullComparison] = useState(false);
   const [roiTeamSize, setRoiTeamSize] = useState(8);
   const [roiHours, setRoiHours] = useState(6);
   const [roiRate, setRoiRate] = useState(110);
@@ -189,6 +201,7 @@ export function OverviewDeck({
     };
     onSubmitDemoRequest?.(record);
     setDemoSubmitted(record);
+    burst({ count: 28 });
     setDemoName('');
     setDemoEmail('');
     setDemoCompany('');
@@ -282,6 +295,7 @@ export function OverviewDeck({
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0F1115]/90 via-[#0F1115]/70 to-[#0F1115]/42" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0F1115]/80 via-transparent to-[#0F1115]/28" />
+          <ParticleField variant="cosmic" isDark density={30} className="absolute inset-0 w-full h-full opacity-80" />
         </div>
 
         <div className="relative max-w-[1360px] mx-auto px-6 pt-16 pb-24 sm:pt-20 sm:pb-28 lg:pt-22 lg:pb-28">
@@ -307,7 +321,7 @@ export function OverviewDeck({
                   onClick={() => {
                     document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap w-full sm:w-auto"
+                  className="btn-shimmer h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap w-full sm:w-auto"
                 >
                   Find My Startup Match
                   <ArrowRight className="w-4 h-4" />
@@ -316,22 +330,11 @@ export function OverviewDeck({
                   <button
                     type="button"
                     onClick={() => {
-                      if (onOpenCheckout) {
-                        onOpenCheckout('starter', billingCycle, 3);
-                      } else {
-                        document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' });
-                      }
+                      document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' });
                     }}
                     className="h-11 px-3 sm:px-5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/35 backdrop-blur-sm text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    {tier === 'free' ? (
-                      <>
-                        <span className="sm:hidden">Full Library · $39</span>
-                        <span className="hidden sm:inline">Unlock Full Library · $39/mo</span>
-                      </>
-                    ) : (
-                      'Manage Plan'
-                    )}
+                    {tier === 'free' ? 'Explore Plans' : 'Manage Plan'}
                   </button>
                   <button
                     type="button"
@@ -398,28 +401,92 @@ export function OverviewDeck({
             <div className="text-xs text-[#6B7280] mt-1">Fresh YC tracks every Monday</div>
           </div>
           <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
-            <div className="text-xs font-medium text-[#6B7280]">Combined Market Size</div>
+            <div className="text-xs font-medium text-[#6B7280]">Est. Combined TAM (Illustrative)</div>
             <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
               <AnimatedMetric value={summary.totalTamBillions / 1000} prefix="$" suffix="T" decimals={1} />
             </div>
-            <div className="text-xs text-[#6B7280] mt-1">Estimated annual TAM</div>
+            <div className="text-xs text-[#6B7280] mt-1">Sum of track estimates; overlaps exist</div>
           </div>
           <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
-            <div className="text-xs font-medium text-[#6B7280]">Capital Modelled</div>
+            <div className="text-xs font-medium text-[#6B7280]">Capital Modelled (Editable)</div>
             <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
               <AnimatedMetric value={summary.totalAllocatedMillions} prefix="$" suffix="M" formatLocale />
             </div>
-            <div className="text-xs text-[#6B7280] mt-1">Editable per track</div>
+            <div className="text-xs text-[#6B7280] mt-1">Illustrative sum of track sliders</div>
           </div>
           <div className="bg-white p-5 sm:p-6 hover:bg-[#FAFAFB] dark:hover:bg-[#1C2231] transition-colors">
-            <div className="text-xs font-medium text-[#6B7280]">Projected 5-Year EV</div>
+            <div className="text-xs font-medium text-[#6B7280]">Modelled 5-Yr EV (Illustrative)</div>
             <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#F26522] mt-1">
               <AnimatedMetric value={summary.projectedEvBillions} prefix="$" suffix="B" formatLocale />
             </div>
             <div className="text-xs text-[#6B7280] mt-1">
-              Avg conviction {summary.avgConviction}%
+              0.042×Cap + 0.0085×TAM · Weighted score {summary.avgConviction}%
             </div>
           </div>
+        </div>
+        <p className="text-[11px] text-[#6B7280] mt-2.5 text-center sm:text-left">
+          All market size, EV, and conviction figures are illustrative planning estimates computed client-side from editable track parameters — not audited market forecasts.
+        </p>
+
+        {/* 6-Step Founder Workflow Strip */}
+        <div
+          aria-label="6-Step Founder Workflow"
+          className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"
+        >
+          {[
+            {
+              step: 'Step 1',
+              title: 'Discover',
+              desc: 'Browse startup theses',
+              onClick: () => document.getElementById('pulse-preview')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+            {
+              step: 'Step 2',
+              title: 'Match',
+              desc: 'Founder Fit Engine',
+              onClick: () => document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+            {
+              step: 'Step 3',
+              title: 'Validate',
+              desc: '30-day action plan',
+              onClick: () => document.getElementById('matchmaker')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+            {
+              step: 'Step 4',
+              title: 'Execute',
+              desc: '18-milestone guide',
+              onClick: () => document.getElementById('playbook')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+            {
+              step: 'Step 5',
+              title: 'Share',
+              desc: 'Export founder report',
+              onClick: () => document.getElementById('playbook')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+            {
+              step: 'Step 6',
+              title: 'Grow',
+              desc: 'Arena & community hub',
+              onClick: () => document.getElementById('arena-teaser')?.scrollIntoView({ behavior: 'smooth' }),
+            },
+          ].map((item) => (
+            <button
+              key={item.step}
+              type="button"
+              onClick={item.onClick}
+              className="group rounded-xl border border-[#E5E7EB] bg-white hover:border-[#F26522]/60 px-3.5 py-3 text-left transition-colors min-w-0"
+            >
+              <div className="text-[11px] font-mono font-semibold text-[#F26522]">
+                {item.step}
+              </div>
+              <div className="text-sm font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors mt-0.5 flex items-center justify-between gap-1">
+                <span>{item.title}</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </div>
+              <div className="text-[11px] text-[#6B7280] mt-0.5 truncate">{item.desc}</div>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -436,61 +503,63 @@ export function OverviewDeck({
 
       {/* Vertical 3:4 Founder Pulse Preview Strip (TikTok for Founders entry point) */}
       <RevealSection>
-        <section id="pulse-preview" className="scroll-mt-20 max-w-[1360px] mx-auto px-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <section id="pulse-preview" className="relative scroll-mt-20 max-w-[1360px] mx-auto px-6 space-y-5 overflow-hidden rounded-3xl py-4">
+          <ParticleField variant="ember" density={16} interactive={false} connectLines={false} className="absolute inset-0 w-full h-full opacity-45" />
+          <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
               <div className="text-[11px] font-mono font-semibold tracking-wide text-[#F26522]">
                 Founder Pulse
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-                Scroll startups, future tech & real founder lessons
+                Scroll startups, future tech &amp; real founder lessons
               </h2>
             </div>
             <button
               type="button"
               onClick={() => (onOpenPulseTab ? onOpenPulseTab('for-you') : onNavigate('pulse'))}
-              className="h-9 px-4 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-colors"
+              className="btn-shimmer h-9 px-4 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-colors"
             >
               Open Full Feed
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <StaggerGrid className="relative grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5" stagger={0.07}>
             {pulsePreviewCards.map((card) => (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() =>
-                  onOpenPulseTab ? onOpenPulseTab(card.targetTab) : onNavigate('pulse')
-                }
-                className="group relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#111318] text-left shadow-[0_12px_32px_rgba(17,19,24,0.10)] focus:outline-none focus:ring-2 focus:ring-[#F26522]"
-              >
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/32 to-black/68" />
-                <div className="relative h-full p-4 sm:p-5 flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
-                    <span className="text-[#FFA072] font-semibold">{card.label}</span>
-                    <span className="text-white/90 tabular-nums">{card.stat}</span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="text-sm sm:text-base font-semibold leading-snug text-white line-clamp-2 [text-wrap:balance]">
-                      {card.title}
+              <StaggerItem key={card.id}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenPulseTab ? onOpenPulseTab(card.targetTab) : onNavigate('pulse')
+                  }
+                  className="group relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#111318] text-left shadow-[0_12px_32px_rgba(17,19,24,0.10)] focus:outline-none focus:ring-2 focus:ring-[#F26522] transition-transform duration-300 hover:-translate-y-1"
+                >
+                  <img
+                    src={card.image}
+                    alt={card.alt}
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/32 to-black/68" />
+                  <div className="relative h-full p-4 sm:p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                      <span className="text-[#FFA072] font-semibold">{card.label}</span>
+                      <span className="text-white/90 tabular-nums">{card.stat}</span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85 group-hover:text-[#FFA072] transition-colors">
-                      Watch reel
-                      <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <div className="space-y-1.5">
+                      <div className="text-sm sm:text-base font-semibold leading-snug text-white line-clamp-2 [text-wrap:balance]">
+                        {card.title}
+                      </div>
+                      <div className="inline-flex items-center gap-1 text-[11px] font-medium text-white/85 group-hover:text-[#FFA072] transition-colors">
+                        Watch reel
+                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </button>
+                </button>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
       </RevealSection>
 
@@ -606,6 +675,7 @@ export function OverviewDeck({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-white/78 dark:bg-[#0B0D12]/82 backdrop-blur-xs"
         />
+        <ParticleField variant="gold" density={20} interactive={false} className="absolute inset-0 w-full h-full opacity-55" />
         <div className="relative max-w-[1360px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-6 space-y-6">
@@ -699,13 +769,13 @@ export function OverviewDeck({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4">
-                    <div className="text-xs text-[#6B7280]">Estimated annual value</div>
+                    <div className="text-xs text-[#6B7280]">Illustrative Annual Value</div>
                     <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#F26522] mt-1">
                       ${roi.annualValueUsd.toLocaleString('en-US')}
                     </div>
                   </div>
                   <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4">
-                    <div className="text-xs text-[#6B7280]">Hours recovered / yr</div>
+                    <div className="text-xs text-[#6B7280]">Est. Hours Recovered / yr</div>
                     <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[#111318] mt-1">
                       {roi.hoursSavedPerYear.toLocaleString('en-US')}
                     </div>
@@ -713,9 +783,7 @@ export function OverviewDeck({
                 </div>
 
                 <p className="text-xs text-[#6B7280] leading-relaxed">
-                  Based on {roiTeamSize} {roiTeamSize === 1 ? 'person' : 'people'} recovering{' '}
-                  {roi.hoursSavedPerMonth.toLocaleString('en-US')} hours/month at ${roiRate}/hr.
-                  Actual results depend on your team workflows.
+                  Illustrative formula: <span className="font-mono text-[#374151]">{roiTeamSize} seats × {roiHours} hrs/wk × 35% × 52 wks × ${roiRate}/hr</span> ({roi.hoursSavedPerMonth.toLocaleString('en-US')} hrs/mo). Not a guaranteed saving; actual outcomes depend on team workflows.
                 </p>
               </div>
 
@@ -728,7 +796,7 @@ export function OverviewDeck({
                     onNavigate('workspace');
                   }
                 }}
-                className="w-full h-11 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="btn-shimmer w-full h-11 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 Configure {roi.recommendedPlan.charAt(0).toUpperCase() + roi.recommendedPlan.slice(1)} for {roiTeamSize}{' '}
                 {roiTeamSize === 1 ? 'seat' : 'seats'}
@@ -739,136 +807,232 @@ export function OverviewDeck({
         </div>
       </section>
 
-      {/* Plans & Concrete Operating Limits Comparison Table */}
+      {/* Interactive 3-Card Plans & Operating Limits Section */}
       <section id="plans" className="scroll-mt-20 max-w-[1360px] mx-auto px-6 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
-              Plans & limits
-            </h2>
-            <p className="text-sm text-[#4B5563] mt-1.5">
-              Straightforward capacity limits by tier. Use code{' '}
-              <span className="font-mono font-semibold text-[#111318]">YC20</span> inside the configurator for 20% off your first quote.
-            </p>
-          </div>
+        <RevealSection>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono font-semibold tracking-wide text-[#F26522]">
+                Illustrative SaaS Plan Blueprint · Billing Not Connected
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+                Ready-to-wire plan tiers &amp; quote generator
+              </h2>
+              <p className="text-sm text-[#4B5563]">
+                No live billing connected — configures workspace tier preferences and exports internal quotes, ready for buyer Stripe integration (<span className="font-mono text-[#111318]">STRIPE_SECRET_KEY</span>). Promo sample: <span className="font-mono font-semibold text-[#111318]">YC20</span>.
+              </p>
+            </div>
 
-          <div
-            role="group"
-            aria-label="Billing cycle"
-            className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-1 self-start md:self-auto"
-          >
-            <button
-              type="button"
-              onClick={() => setBillingCycle('monthly')}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                billingCycle === 'monthly'
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingCycle('annual')}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                billingCycle === 'annual'
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
-              }`}
-            >
-              Annual · Save 20%
-            </button>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Inline Seat Preview Slider */}
+              <label className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-xs">
+                <span className="text-[#4B5563] whitespace-nowrap">Seats:</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={50}
+                  value={planPreviewSeats}
+                  onChange={(e) => setPlanPreviewSeats(Number(e.target.value))}
+                  aria-label="Preview seat count"
+                  className="w-24 sm:w-28 accent-[#F26522]"
+                />
+                <span className="font-mono font-semibold tabular-nums text-[#111318] w-6 text-right">
+                  {planPreviewSeats}
+                </span>
+              </label>
 
-        <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">
-          <table className="w-full text-left border-collapse min-w-[680px]">
-            <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB]">
-                <th className="py-5 px-6 text-xs font-medium text-[#6B7280] w-[28%]">
-                  Plan comparison
-                </th>
-                {SAAS_PLANS.map((plan) => {
-                  const pricing = computePlanPriceDisplay(plan, billingCycle);
-                  const featured = plan.id === 'growth';
+              {/* Spring-animated Billing Cycle Switcher */}
+              <div
+                role="group"
+                aria-label="Billing cycle"
+                className="relative inline-flex items-center rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-1"
+              >
+                {(['monthly', 'annual'] as const).map((cycleOption) => {
+                  const active = billingCycle === cycleOption;
                   return (
-                    <th key={plan.id} className="py-5 px-6 align-top w-[24%]">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-semibold text-[#111318]">{plan.name}</span>
-                        {featured && (
-                          <span className="text-[11px] font-medium text-[#F26522]">Popular</span>
-                        )}
-                      </div>
-                      <div className="text-xs font-normal text-[#6B7280] mt-0.5">
-                        {plan.audience}
-                      </div>
-                      <div className="mt-3 text-2xl font-semibold font-mono tabular-nums text-[#111318]">
-                        {pricing.amountLabel}
-                      </div>
-                      <div className="text-[11px] font-normal text-[#6B7280]">
-                        {pricing.cadenceLabel}
-                      </div>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB] text-xs">
-              {[
-                { label: 'Team seats', pick: (p: (typeof SAAS_PLANS)[number]) => p.seatsIncluded },
-                { label: 'Workflow automations', pick: (p: (typeof SAAS_PLANS)[number]) => p.automationsLimit },
-                { label: 'Linked Google Forms', pick: (p: (typeof SAAS_PLANS)[number]) => p.formsLimit },
-                { label: 'Strategy memos & research', pick: (p: (typeof SAAS_PLANS)[number]) => p.aiQuota },
-                { label: 'Sync & data exports', pick: (p: (typeof SAAS_PLANS)[number]) => p.storageAndSync },
-              ].map((row) => (
-                <tr key={row.label} className="hover:bg-[#F9FAFB]/70">
-                  <td className="py-3.5 px-6 font-medium text-[#374151]">{row.label}</td>
-                  {SAAS_PLANS.map((plan) => (
-                    <td
-                      key={plan.id}
-                      className="py-3.5 px-6 text-[#111318] font-mono tabular-nums"
+                    <button
+                      key={cycleOption}
+                      type="button"
+                      onClick={() => setBillingCycle(cycleOption)}
+                      className={`relative z-10 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                        active ? 'text-[#111318]' : 'text-[#4B5563] hover:text-[#111318]'
+                      }`}
                     >
-                      {row.pick(plan)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              <tr className="bg-[#F9FAFB]">
-                <td className="py-4 px-6 text-[#6B7280]">Configure & quote</td>
-                {SAAS_PLANS.map((plan) => {
-                  const featured = plan.id === 'growth';
-                  const defaultSeats = plan.id === 'starter' ? 3 : plan.id === 'growth' ? 10 : 50;
-                  return (
-                    <td key={plan.id} className="py-4 px-6">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (onOpenCheckout) {
-                            onOpenCheckout(plan.id, billingCycle, defaultSeats);
-                          } else {
-                            onNavigate('workspace');
-                          }
-                        }}
-                        className={`w-full h-10 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                          featured
-                            ? 'bg-[#F26522] hover:bg-[#DC5416] text-white'
-                            : 'border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[#111318]'
-                        }`}
-                      >
-                        {plan.id === 'enterprise' ? 'Request Custom Quote' : `Choose ${plan.name}`}
-                      </button>
-                    </td>
+                      {active && (
+                        <motion.span
+                          layoutId="overview-billing-pill"
+                          transition={SPRING_TACTILE}
+                          className="absolute inset-0 rounded-lg bg-white shadow-xs -z-10"
+                        />
+                      )}
+                      {cycleOption === 'monthly' ? 'Monthly' : 'Annual · Save 20%'}
+                    </button>
                   );
                 })}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </div>
+            </div>
+          </div>
+        </RevealSection>
 
-        <p className="text-xs text-[#6B7280]">
-          Preview billing: plan selection saves your preference and produces an approval-ready HTML quote. No real payment processor is connected.
-        </p>
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch" stagger={0.08}>
+          {SAAS_PLANS.map((plan) => {
+            const featured = plan.id === 'growth';
+            const seatCount = plan.id === 'enterprise' ? Math.max(25, planPreviewSeats) : planPreviewSeats;
+            const quote = computeCheckoutQuote({
+              planId: plan.id,
+              cycle: billingCycle,
+              seats: seatCount,
+            });
+            return (
+              <StaggerItem key={plan.id} className="h-full">
+                <SpotlightCard
+                  accent={featured ? 'rgba(242, 101, 34, 0.16)' : 'rgba(17, 19, 24, 0.08)'}
+                  className={`h-full rounded-2xl border p-6 sm:p-7 bg-white transition-colors ${
+                    featured
+                      ? 'border-[#F26522]/70 shadow-[0_14px_40px_rgba(242,101,34,0.12)] animate-ring-subtle'
+                      : 'border-[#E5E7EB] shadow-[0_4px_20px_rgba(17,19,24,0.04)]'
+                  }`}
+                  contentClassName="flex flex-col justify-between gap-7"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-lg font-semibold text-[#111318]">{plan.name}</h3>
+                        <p className="text-xs text-[#6B7280] mt-0.5">{plan.audience}</p>
+                      </div>
+                      {featured && (
+                        <span className="text-[11px] font-mono font-semibold text-[#F26522] shrink-0">
+                          Most Popular
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="pt-1 border-b border-[#E5E7EB] pb-4">
+                      {quote.isCustom ? (
+                        <div className="text-3xl font-semibold font-mono text-[#111318]">
+                          Custom
+                        </div>
+                      ) : (
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums text-[#111318]">
+                            <AnimatedMetric value={quote.effectiveMonthlyUsd} prefix="$" formatLocale />
+                          </span>
+                          <span className="text-xs text-[#6B7280]">/mo</span>
+                        </div>
+                      )}
+                      <div className="text-[11px] text-[#6B7280] mt-1 font-mono tabular-nums">
+                        {quote.isCustom
+                          ? `Annual SLA for ${seatCount}+ seats`
+                          : `${seatCount} ${seatCount === 1 ? 'seat' : 'seats'} · billed $${quote.totalDueUsd.toLocaleString('en-US', { maximumFractionDigits: 0 })} ${billingCycle === 'annual' ? 'yearly' : 'monthly'}`}
+                      </div>
+                    </div>
+
+                    <ul className="space-y-2.5 text-xs text-[#374151]">
+                      {[
+                        plan.seatsIncluded,
+                        plan.automationsLimit,
+                        plan.formsLimit,
+                        plan.aiQuota,
+                        plan.storageAndSync,
+                      ].map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#F26522] shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onOpenCheckout) {
+                        onOpenCheckout(plan.id, billingCycle, seatCount);
+                      } else {
+                        onNavigate('workspace');
+                      }
+                    }}
+                    className={`w-full h-11 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                      featured
+                        ? 'btn-shimmer bg-[#F26522] hover:bg-[#DC5416] text-white'
+                        : 'border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[#111318]'
+                    }`}
+                  >
+                    {plan.id === 'enterprise' ? 'Request Custom Quote' : `Configure ${plan.name}`}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </SpotlightCard>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+
+        {/* Collapsible full comparison matrix */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p className="text-xs text-[#6B7280]">
+              Saving a plan stores a non-billing demo quote reference and exports an internal HTML quote summary. No live card payments are processed until the owner connects <span className="font-mono">STRIPE_SECRET_KEY</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowFullComparison((v) => !v)}
+              aria-expanded={showFullComparison}
+              className="text-xs font-medium text-[#111318] hover:text-[#F26522] inline-flex items-center gap-1 self-start sm:self-auto whitespace-nowrap transition-colors"
+            >
+              {showFullComparison ? 'Hide full comparison' : 'Compare all limits'}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  showFullComparison ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+
+          <AnimatePresence initial={false}>
+            {showFullComparison && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.28, ease: EASE_FLUID }}
+                className="overflow-hidden"
+              >
+                <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white mt-2">
+                  <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+                    <thead>
+                      <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB]">
+                        <th className="py-3.5 px-5 font-medium text-[#6B7280]">Capability</th>
+                        {SAAS_PLANS.map((p) => (
+                          <th key={p.id} className="py-3.5 px-5 font-semibold text-[#111318]">
+                            {p.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5E7EB]">
+                      {[
+                        { label: 'Team seats', pick: (p: (typeof SAAS_PLANS)[number]) => p.seatsIncluded },
+                        { label: 'Workflow automations', pick: (p: (typeof SAAS_PLANS)[number]) => p.automationsLimit },
+                        { label: 'Linked Google Forms', pick: (p: (typeof SAAS_PLANS)[number]) => p.formsLimit },
+                        { label: 'Strategy memos & research', pick: (p: (typeof SAAS_PLANS)[number]) => p.aiQuota },
+                        { label: 'Sync & data exports', pick: (p: (typeof SAAS_PLANS)[number]) => p.storageAndSync },
+                      ].map((row) => (
+                        <tr key={row.label} className="hover:bg-[#F9FAFB]/70">
+                          <td className="py-3 px-5 font-medium text-[#374151]">{row.label}</td>
+                          {SAAS_PLANS.map((plan) => (
+                            <td key={plan.id} className="py-3 px-5 font-mono tabular-nums text-[#111318]">
+                              {row.pick(plan)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </section>
 
       {/* Book a Demo / Customer Onboarding Request Section */}
@@ -1040,11 +1204,21 @@ export function OverviewDeck({
                     }`}
                   />
                 </button>
-                {expanded && (
-                  <p className="pb-5 text-sm text-[#4B5563] leading-relaxed max-w-2xl">
-                    {item.a}
-                  </p>
-                )}
+                <AnimatePresence initial={false}>
+                  {expanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_FLUID }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-5 text-sm text-[#4B5563] leading-relaxed max-w-2xl">
+                        {item.a}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -1052,48 +1226,51 @@ export function OverviewDeck({
       </section>
 
       {/* High-Contrast Closing Conversion Band with Editorial Architecture Backdrop */}
-      <section className="max-w-[1360px] mx-auto px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-[#1F2430] bg-[#111318] px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_20px_50px_rgba(17,19,24,0.16)]">
-          <img
-            src="/src/assets/images/founder_reels_summit_bg_1798392724627.jpg"
-            alt="Architectural glass and steel headquarters overlooking San Francisco skyline at twilight"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/92 via-[#0B0D12]/80 to-[#0B0D12]/62" />
-          <div className="relative space-y-2.5 max-w-xl">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-              Build across a growing YC startup library.
-            </h2>
-            <p className="text-sm text-[#E5E7EB] leading-relaxed">
-              Scroll Founder Pulse for live launches and startup theses, configure seats for an approval quote, or sign in with Google to run your CRM and intake forms.
-            </p>
+      <RevealSection direction="scale">
+        <section className="max-w-[1360px] mx-auto px-6">
+          <div className="relative overflow-hidden rounded-2xl border border-[#1F2430] bg-[#111318] px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_20px_50px_rgba(17,19,24,0.16)]">
+            <img
+              src="/src/assets/images/founder_reels_summit_bg_1798392724627.jpg"
+              alt="Architectural glass and steel headquarters overlooking San Francisco skyline at twilight"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/92 via-[#0B0D12]/80 to-[#0B0D12]/62" />
+            <ParticleField variant="cosmic" isDark density={22} className="absolute inset-0 w-full h-full opacity-75" />
+            <div className="relative space-y-2.5 max-w-xl">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+                Build across a growing YC startup library.
+              </h2>
+              <p className="text-sm text-[#E5E7EB] leading-relaxed">
+                Scroll Founder Pulse for curated startup theses, run the Fit Engine &amp; 18-milestone Operating Guide, or sign in with Google to run your CRM pipeline and export workspace backups.
+              </p>
+            </div>
+            <div className="relative flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenCheckout) {
+                    onOpenCheckout('growth', billingCycle, roiTeamSize);
+                  } else {
+                    onNavigate('workspace');
+                  }
+                }}
+                className="btn-shimmer h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+              >
+                Configure Your Plan
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('pulse')}
+                className="h-11 px-5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-sm font-semibold transition-colors whitespace-nowrap"
+              >
+                Open Founder Pulse
+              </button>
+            </div>
           </div>
-          <div className="relative flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenCheckout) {
-                  onOpenCheckout('growth', billingCycle, roiTeamSize);
-                } else {
-                  onNavigate('workspace');
-                }
-              }}
-              className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-            >
-              Configure Your Plan
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('pulse')}
-              className="h-11 px-5 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-sm font-semibold transition-colors whitespace-nowrap"
-            >
-              Open Founder Pulse
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </RevealSection>
 
       <FloatingExploreDock
         streakDays={streakDays}

@@ -341,9 +341,88 @@ html.dark .skeleton-shimmer {
   animation-play-state: paused;
 }
 
+/* Tactile shine sweep for primary CTAs */
+@keyframes meridian-btn-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.26),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: meridian-btn-sweep 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-shimmer:active {
+  transform: scale(0.975);
+}
+
+/* Gentle vertical float for showcase anchors */
+@keyframes meridian-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+  animation: meridian-float 6s ease-in-out infinite;
+}
+
+/* Soft ember border pulse for highlighted CTA cards */
+@keyframes meridian-ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 101, 34, 0.16); }
+  50% { box-shadow: 0 0 0 6px rgba(242, 101, 34, 0); }
+}
+
+.animate-ring-subtle {
+  animation: meridian-ring-pulse 3.2s ease-out infinite;
+}
+
+/* Fluid hover lift for cards */
+.card-lift {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(17, 19, 24, 0.08);
+}
+
+html.dark .card-lift:hover {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reel-ken-burns {
+  .reel-ken-burns,
+  .animate-float-slow,
+  .animate-ring-subtle,
+  .btn-shimmer:hover::after {
     animation: none;
-    transform: scale(1);
+    transform: none;
+  }
+  .card-lift:hover {
+    transform: none;
   }
 }

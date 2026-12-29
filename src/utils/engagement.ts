@@ -29,7 +29,7 @@ export const TOUR_STOPS: TourStop[] = [
     label: 'Matchmaker',
     title: 'Score your fit in 60 seconds',
     body: 'Pick your edge, team size, and 90-day goal right here to get a scored startup match, 30-day validation plan, and a downloadable share card. Unlocking the full expanding match library is part of Starter.',
-    actionLabel: 'Next: Live Arena',
+    actionLabel: 'Next: Arena',
     tierHint: 'Top 1 free · Full library on Starter',
   },
   {
@@ -78,21 +78,21 @@ export const VIEW_GUIDE_HINTS: Record<GuideViewId, { heading: string; tip: strin
     ctaSection: 'founder-stories',
   },
   arena: {
-    heading: 'Inside Live Arena',
-    tip: 'Sign in with Google to claim any open 100 FC track live. Open any Weekly Drop card to view its full buyer profile, playbook, and instant AI score.',
+    heading: 'Inside the Arena',
+    tip: 'Sign in with Google to claim any open 100 FC track. Open any Weekly Drop card to view its full buyer profile, playbook, and AI score.',
     ctaLabel: 'Browse Full Library',
     ctaView: 'ventures',
   },
   pulse: {
     heading: 'Inside Founder Pulse',
-    tip: 'Scroll vertically through live founder updates, verified case studies, YC startup theses, and live Launch HN stories. Bookmark reels into your swipe file.',
-    ctaLabel: 'Open Live Arena',
+    tip: 'Scroll vertically through founder updates, verified case studies, YC startup theses, and Launch HN stories. Bookmark reels into your swipe file.',
+    ctaLabel: 'Open Arena',
     ctaView: 'arena',
   },
   ventures: {
     heading: 'Inside Directory',
     tip: 'Tracks #01–#06 are open on Free Preview. Click any track to edit capital allocation, conviction score, and track it straight into your CRM pipeline.',
-    ctaLabel: 'Open Live Arena',
+    ctaLabel: 'Open Arena',
     ctaView: 'arena',
   },
   orbital: {
@@ -138,7 +138,7 @@ export const KIP_QUICK_ANSWERS: KipQuickAnswer[] = [
     id: 'how-steals',
     question: 'How do Arena steals work?',
     answer: 'Unclaimed tracks open at 100 FC. Once someone holds a track without an active 24h shield, Starter+ studios can steal it instantly for a +35% premium. Everything syncs live in Firestore with zero bots.',
-    ctaLabel: 'Open Live Arena',
+    ctaLabel: 'Open Arena',
     ctaView: 'arena',
   },
   {

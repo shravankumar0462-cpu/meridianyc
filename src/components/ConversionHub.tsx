@@ -336,22 +336,22 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                   <div className="text-3xl font-bold tracking-tight capitalize mt-1">
                     Meridian {bundle.recommendedTier}
                   </div>
-                  <div className="text-xs text-[#9CA3AF] mt-1">
+                  <div className="text-xs text-[#CBD5E1] mt-1">
                     Includes up to {bundle.seatsIncluded} seats · {billingCycle === 'annual' ? 'billed annually' : 'billed monthly'}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-white/6 border border-white/12 p-4">
-                    <div className="text-[11px] text-[#9CA3AF]">Your plan rate</div>
+                    <div className="text-[11px] text-[#CBD5E1]">Your plan rate</div>
                     <div className="text-2xl font-bold font-mono tabular-nums text-white mt-1">
                       ${effectiveBundlePrice}
-                      <span className="text-xs font-normal text-[#9CA3AF]">/mo</span>
+                      <span className="text-xs font-normal text-[#CBD5E1]">/mo</span>
                     </div>
                   </div>
                   <div className="rounded-xl bg-white/6 border border-white/12 p-4">
-                    <div className="text-[11px] text-[#9CA3AF]">Separate tools est.</div>
-                    <div className="text-2xl font-bold font-mono tabular-nums text-[#9CA3AF] line-through mt-1">
+                    <div className="text-[11px] text-[#CBD5E1]">Separate tools est.</div>
+                    <div className="text-2xl font-bold font-mono tabular-nums text-[#CBD5E1] line-through mt-1">
                       ${bundle.standaloneValueMonthly}
                       <span className="text-xs font-normal">/mo</span>
                     </div>
@@ -372,8 +372,8 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                   </div>
                 )}
 
-                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                  Preview billing only — selecting a plan saves your configuration and exports a quote with code <span className="font-mono text-white">YC20</span> for 20% off. No card charged.
+                <p className="text-[11px] text-[#CBD5E1] leading-relaxed">
+                  No live billing connected — selecting a plan saves your demo configuration and exports a quote with code <span className="font-mono text-white">YC20</span> for 20% off. No card charged.
                 </p>
               </div>
 

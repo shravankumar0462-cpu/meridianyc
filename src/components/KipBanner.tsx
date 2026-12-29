@@ -64,7 +64,7 @@ export function KipBanner({ onOpenArena, onOpenPulse, onJumpSection }: Props) {
             onClick={onOpenArena}
             className="h-9 px-3.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
-            Live Arena
+            Arena
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

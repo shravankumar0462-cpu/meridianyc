@@ -463,7 +463,7 @@ service cloud.firestore {
         && isValidTimestamp(data.createdAt);
     }
 
-    // Live Shared Arena Lots (public catalog state; verified users claim/bid/steal/shield)
+    // Live Shared Arena Lots (public catalog state; verified users claim/bid/steal/shield atomically with arenaProfiles)
     match /arenaLots/{lotId} {
       allow get: if isValidId(lotId);
       allow list: if request.query.limit != null && request.query.limit <= 60;
@@ -471,10 +471,25 @@ service cloud.firestore {
         && isValidId(lotId)
         && isValidArenaLot(incoming())
         && incoming().holderId == request.auth.uid
+        && incoming().currentBid >= 100
+        && incoming().currentBid <= 500
         && incoming().bidsCount == 1
         && incoming().stealsCount == 0
         && incoming().shieldUntilMs == 0
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          (
+            !exists(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits == 500 - incoming().currentBid
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits >= 0
+          )
+          || (
+            exists(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits == get(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits - incoming().currentBid
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits >= 0
+          )
+        );
       allow update: if isVerifiedUser()
         && isValidId(lotId)
         && isValidArenaLot(incoming())
@@ -482,53 +497,67 @@ service cloud.firestore {
         && incoming().title == existing().title
         && incoming().division == existing().division
         && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid))
         && (
-          // Action: Standard outbid (+50 FC minimum)
+          // Action: Standard outbid (+50 FC minimum, atomic balance deduction)
           (
             incoming().holderId == request.auth.uid
             && incoming().currentBid >= existing().currentBid + 50
             && incoming().bidsCount == existing().bidsCount + 1
             && incoming().stealsCount == existing().stealsCount
             && incoming().shieldUntilMs == existing().shieldUntilMs
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits == get(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits - incoming().currentBid
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits >= 0
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'currentBid', 'holderId', 'holderName', 'holderHandle', 'bidsCount', 'updatedAt'
             ])
           )
-          // Action: Instant Steal (requires unshielded track + minimum +30% premium rounded safety)
+          // Action: Instant Steal (requires unshielded track + minimum +30% premium AND +50 FC, atomic balance deduction)
           || (
             incoming().holderId == request.auth.uid
             && existing().holderId != request.auth.uid
             && existing().shieldUntilMs <= request.time.toMillis()
             && incoming().currentBid >= existing().currentBid + 50
+            && (incoming().currentBid - existing().currentBid) * 100 >= existing().currentBid * 30
             && incoming().stealsCount == existing().stealsCount + 1
             && incoming().bidsCount == existing().bidsCount
             && incoming().shieldUntilMs == 0
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits == get(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits - incoming().currentBid
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits >= 0
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'currentBid', 'holderId', 'holderName', 'holderHandle', 'stealsCount', 'shieldUntilMs', 'updatedAt'
             ])
           )
-          // Action: Activate 24h Shield (holder only, max 24h window)
+          // Action: Activate 24h Shield (holder only, cannot double-shield active track, costs 250 FC atomically)
           || (
             existing().holderId == request.auth.uid
+            && existing().shieldUntilMs <= request.time.toMillis()
             && incoming().holderId == existing().holderId
             && incoming().currentBid == existing().currentBid
             && incoming().bidsCount == existing().bidsCount
             && incoming().stealsCount == existing().stealsCount
             && incoming().shieldUntilMs > request.time.toMillis()
             && incoming().shieldUntilMs <= request.time.toMillis() + 86460000
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits == get(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits - 250
+            && getAfter(/databases/$(database)/documents/arenaProfiles/$(request.auth.uid)).data.credits >= 0
             && incoming().diff(existing()).affectedKeys().hasOnly(['shieldUntilMs', 'updatedAt'])
           )
         );
       allow delete: if false;
     }
 
-    // Public Zero-PII Arena Leaderboard Profiles
+    // Public Zero-PII Arena Leaderboard Profiles (credits strictly bounded against self-inflation)
     match /arenaProfiles/{userId} {
       allow get: if isValidId(userId);
       allow list: if request.query.limit != null && request.query.limit <= 60;
       allow create: if isVerifiedOwner(userId)
         && isValidId(userId)
         && isValidArenaProfile(incoming(), userId)
+        && incoming().credits >= 0
+        && incoming().credits <= 500
+        && incoming().stealsWon == 0
+        && incoming().tracksHeld <= 1
+        && (!('streakDays' in incoming()) || incoming().streakDays <= 1)
         && incoming().updatedAt == request.time;
       allow update: if isVerifiedOwner(userId)
         && isValidId(userId)
@@ -540,7 +569,19 @@ service cloud.firestore {
           'tracksHeld', 'portfolioValue', 'stealsWon', 'ideasSubmitted',
           'weeklyPoints', 'streakDays', 'longestStreak', 'lastCheckInDay',
           'updatedAt'
-        ]);
+        ])
+        && (
+          // Action: Spend or non-credit profile sync (credits can never increase)
+          incoming().credits <= existing().credits
+          // Action: Daily streak check-in (strictly requires new calendar day, max +200 FC bonus, +1 streak max)
+          || (
+            'lastCheckInDay' in incoming()
+            && (!('lastCheckInDay' in existing()) || incoming().lastCheckInDay > existing().lastCheckInDay)
+            && incoming().credits > existing().credits
+            && incoming().credits <= existing().credits + 200
+            && (!('streakDays' in incoming()) || !('streakDays' in existing()) || incoming().streakDays <= existing().streakDays + 1)
+          )
+        );
       allow delete: if false;
     }
 

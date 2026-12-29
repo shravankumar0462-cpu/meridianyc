@@ -214,7 +214,7 @@ export function CommandPalette({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to any startup track, news feed, playbook, or export..."
                 aria-label="Command palette search"
-                className="flex-1 bg-transparent text-sm text-[#111318] placeholder:text-[#9CA3AF] focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-[#111318] placeholder:text-[#6B7280] focus:outline-none"
               />
               <button
                 type="button"
@@ -251,7 +251,7 @@ export function CommandPalette({
                         <div className="text-xs text-[#6B7280] truncate">{item.subtitle}</div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 text-[11px] text-[#9CA3AF]">
+                    <div className="flex items-center gap-2 shrink-0 text-[11px] text-[#6B7280]">
                       <span className="hidden sm:inline">{item.group}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>

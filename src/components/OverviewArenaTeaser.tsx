@@ -57,13 +57,13 @@ export function OverviewArenaTeaser({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="text-xs font-mono text-[#F26522]">
-            Live Arena · Next weekly drop in {countdown.label}
+            Arena · Next weekly drop in {countdown.label}
           </div>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
             Compete for the hottest startup tracks
           </h2>
           <p className="text-sm text-[#4B5563] max-w-2xl">
-            Every bid, steal, shield, and upvote syncs live across every signed-in studio. Claim an open track, open Monday drop dossiers, and climb the real leaderboard.
+            Every bid, steal, shield, and upvote saves to Firestore for signed-in accounts. Claim an open track, open Monday drop dossiers, and climb the leaderboard.
           </p>
         </div>
         <button
@@ -84,10 +84,10 @@ export function OverviewArenaTeaser({
               <div className="text-sm font-semibold text-[#111318] inline-flex items-center gap-2">
                 <Gavel className="w-4 h-4 text-[#F26522]" />
                 {topLots.some((l) => l.currentBid > 0)
-                  ? 'Highest-value live claims'
+                  ? 'Highest-value claims'
                   : 'Open tracks ready to claim'}
               </div>
-              <span className="text-[11px] font-mono text-[#6B7280]">Live sync</span>
+              <span className="text-[11px] font-mono text-[#6B7280]">Firestore board</span>
             </div>
 
             <div className="divide-y divide-[#F0F1F4]">
@@ -115,7 +115,7 @@ export function OverviewArenaTeaser({
                         <div className="text-sm font-semibold text-[#111318]">
                           {isUnclaimed ? `${nextMin} FC` : formatCredits(lot.currentBid)}
                         </div>
-                        <div className="text-[10px] text-[#6B7280]">
+                        <div className="text-[11px] text-[#6B7280]">
                           {isUnclaimed
                             ? 'Opening bid'
                             : `${lot.stealsCount} ${lot.stealsCount === 1 ? 'steal' : 'steals'}`}
@@ -176,14 +176,14 @@ export function OverviewArenaTeaser({
                 <Trophy className="w-4 h-4 text-[#F26522]" />
                 Top studios this week
               </div>
-              <span className="text-[11px] font-mono text-[#6B7280]">Live Top 3</span>
+              <span className="text-[11px] font-mono text-[#6B7280]">Leaderboard</span>
             </div>
 
             {topLeaders.length === 0 ? (
-              <div className="py-6 text-center space-y-2">
-                <p className="text-sm font-medium text-[#111318]">Rank #01 is wide open</p>
-                <p className="text-xs text-[#6B7280] leading-relaxed max-w-xs mx-auto">
-                  No bots or seeded accounts. Sign in and claim any open track to take the top live spot.
+              <div className="rounded-lg border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-5 space-y-2">
+                <p className="text-sm font-semibold text-[#111318]">Claim the opening #01 spot</p>
+                <p className="text-xs text-[#4B5563] leading-relaxed">
+                  No seeded bots or placeholder studios. Sign in and place a 100 FC opening claim on any track to appear here.
                 </p>
               </div>
             ) : (
@@ -222,10 +222,12 @@ export function OverviewArenaTeaser({
                     · {checkedInToday ? 'Checked in today' : '+50 FC waiting'}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[#6B7280]">
-                  <MessageSquare className="w-3 h-3 text-[#F26522]" />
-                  {communityPosts.length} {communityPosts.length === 1 ? 'post' : 'posts'}
-                </span>
+                {communityPosts.length > 0 && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[#6B7280]">
+                    <MessageSquare className="w-3 h-3 text-[#F26522]" />
+                    {communityPosts.length} {communityPosts.length === 1 ? 'post' : 'posts'}
+                  </span>
+                )}
               </div>
               {latestPost ? (
                 <p className="text-xs text-[#4B5563] truncate">
@@ -233,8 +235,8 @@ export function OverviewArenaTeaser({
                   {latestPost.title}
                 </p>
               ) : (
-                <p className="text-xs text-[#6B7280]">
-                  Live Community Hub is ready — start the first founder thread or share a win.
+                <p className="text-xs text-[#4B5563]">
+                  Start the first founder thread — share a milestone, feedback ask, or launch update.
                 </p>
               )}
             </div>

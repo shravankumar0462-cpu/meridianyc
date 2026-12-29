@@ -13,6 +13,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { canAccessFeature, type FeatureKey, type SubscriptionTier } from '../utils/entitlements';
+import { PageSkeleton } from './PageSkeleton';
 
 type CameraPresetKey = 'overview' | 'station' | 'swarm' | 'launch' | 'ocean';
 
@@ -270,6 +271,7 @@ export function OrbitalScene({
   const [playing, setPlaying] = useState(true);
   const [showLinks, setShowLinks] = useState(true);
   const [dockOpen, setDockOpen] = useState(true);
+  const [sceneReady, setSceneReady] = useState(false);
   const [webglError, setWebglError] = useState<string | null>(null);
 
   const controlsStateRef = useRef({
@@ -352,6 +354,7 @@ export function OrbitalScene({
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
+    const readyTimer = window.setTimeout(() => setSceneReady(true), 220);
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -999,6 +1002,7 @@ export function OrbitalScene({
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       window.removeEventListener('resize', onResize);
+      window.clearTimeout(readyTimer);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       controls.dispose();
@@ -1030,6 +1034,12 @@ export function OrbitalScene({
   return (
     <div className="relative w-full h-[calc(100vh-64px)] min-h-[560px] bg-[#070A10] overflow-hidden">
       <div ref={mountRef} className="w-full h-full" />
+
+      {!sceneReady && !webglError && (
+        <div className="absolute inset-0 z-20 transition-opacity duration-300">
+          <PageSkeleton view="orbital" />
+        </div>
+      )}
 
       {webglError && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#070A10] p-6">

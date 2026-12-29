@@ -23,6 +23,7 @@ import {
   X,
   Lock,
   ArrowRight,
+  Pencil,
 } from 'lucide-react';
 import {
   getTierDisplayLabel,
@@ -33,10 +34,12 @@ import {
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { AutomationsTab, ActivityTab, OrgSettingsTab } from './WorkspaceAdminTabs';
 import { WorkspaceBillingTab } from './WorkspaceBillingTab';
+import { PageSkeleton } from './PageSkeleton';
 import {
   getAccessToken,
   fetchUserDeals,
   createUserDeal,
+  updateUserDeal,
   updateUserDealStage,
   deleteUserDeal,
   fetchUserDecisions,
@@ -191,6 +194,8 @@ export function WorkspaceView({
   const [dealNotes, setDealNotes] = useState('');
   const [dealBriefId, setDealBriefId] = useState<string | null>(null);
   const [dealBriefs, setDealBriefs] = useState<Record<string, string>>({});
+  const [editingDeal, setEditingDeal] = useState<StoredDeal | null>(null);
+  const [savingDealEdit, setSavingDealEdit] = useState(false);
 
   const [decTitle, setDecTitle] = useState('');
   const [decSummary, setDecSummary] = useState('');
@@ -462,6 +467,34 @@ export function WorkspaceView({
     }
   };
 
+  const handleSaveDealEdit = async () => {
+    if (!user || !editingDeal || !editingDeal.company.trim()) return;
+    setSavingDealEdit(true);
+    setError(null);
+    try {
+      const valueNum = Math.max(0, Number(editingDeal.valueMillions) || 0);
+      await updateUserDeal(user.uid, editingDeal.id, {
+        company: editingDeal.company.trim(),
+        contactName: editingDeal.contactName.trim() || 'Executive Contact',
+        ventureNumber: editingDeal.ventureNumber,
+        stage: editingDeal.stage,
+        valueMillions: valueNum,
+        notes: editingDeal.notes.trim(),
+      });
+      await logUserActivity(user.uid, {
+        area: 'crm',
+        action: 'Updated CRM Deal',
+        detail: `${editingDeal.company.trim()} ($${valueNum}M, ${editingDeal.stage})`,
+      });
+      setEditingDeal(null);
+      await loadWorkspaceData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update deal.');
+    } finally {
+      setSavingDealEdit(false);
+    }
+  };
+
   const handleSeedStarterDeals = async () => {
     if (!user) return;
     setLoading(true);
@@ -622,14 +655,7 @@ export function WorkspaceView({
   };
 
   if (isCheckingAuth) {
-    return (
-      <div className="max-w-[960px] mx-auto px-6 py-24 flex items-center justify-center">
-        <div className="inline-flex items-center gap-3 text-sm text-[#4B5563]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#F26522]" />
-          Checking workspace session…
-        </div>
-      </div>
-    );
+    return <PageSkeleton view="workspace" />;
   }
 
   // Signed-out connect screen (zero fake Workspace data before sign-in)
@@ -681,6 +707,16 @@ export function WorkspaceView({
         </div>
       </div>
     );
+  }
+
+  if (
+    loading &&
+    deals.length === 0 &&
+    decisions.length === 0 &&
+    formsRegistry.length === 0 &&
+    automations.length === 0
+  ) {
+    return <PageSkeleton view="workspace" />;
   }
 
   return (
@@ -829,7 +865,7 @@ export function WorkspaceView({
               Unlock your full Meridian Workspace
             </h2>
             <p className="text-sm text-[#4B5563] leading-relaxed">
-              Live Google Forms intake, CRM deal pipeline, team decisions, workflow automations, and JSON backups are reserved for Starter ($39/mo) and Growth ($159/mo) subscribers.
+              Google Forms intake (optional OAuth), CRM deal pipeline, team decisions, workflow automations, and JSON backups are configured under the Starter ($39/mo) and Growth ($159/mo) demo plan tiers. No live billing is connected.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto text-left">
@@ -841,7 +877,7 @@ export function WorkspaceView({
               <div key={item.title} className="rounded-xl border border-[#E5E7EB] bg-white p-4 opacity-80">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#111318]">
                   <span>{item.title}</span>
-                  <Lock className="w-3 h-3 text-[#9CA3AF]" />
+                  <Lock className="w-3 h-3 text-[#6B7280]" />
                 </div>
                 <p className="text-xs text-[#6B7280] mt-1">{item.desc}</p>
               </div>
@@ -853,7 +889,7 @@ export function WorkspaceView({
               onClick={() => onOpenCheckout?.('starter', 'annual', 3)}
               className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
-              Activate Starter ($39/mo)
+              Configure Starter Demo Plan
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -861,11 +897,11 @@ export function WorkspaceView({
               onClick={() => onOpenCheckout?.('growth', 'annual', 10)}
               className="h-11 px-5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-[#111318] text-sm font-semibold transition-colors"
             >
-              Activate Growth ($159/mo)
+              Configure Growth Demo Plan
             </button>
           </div>
           <p className="text-[11px] text-[#6B7280]">
-            Preview environment: activating a plan unlocks Workspace immediately with no real card charged.
+            No live payment processor is connected in this release. Configuring a plan saves your workspace tier preference and exports a demo quote — no card is charged.
           </p>
         </div>
       )}
@@ -876,10 +912,10 @@ export function WorkspaceView({
             <div className="rounded-xl border border-[#F26522]/30 bg-[#FFF7F3] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold text-[#111318]">
-                  Google Forms access is optional and not yet connected for this session
+                  Google Forms access is optional and requires OAuth consent + Forms API permissions
                 </div>
                 <p className="text-xs text-[#4B5563] mt-0.5">
-                  Your Meridian account is signed in. Authorize Google Forms only when you want to create live forms or fetch response counts.
+                  Your Meridian account is signed in. Authorize Google Forms only if the Google Forms API is enabled on your OAuth project and you want to create live forms or fetch response counts.
                 </p>
               </div>
               {onConnectGoogleForms && (
@@ -1302,7 +1338,7 @@ export function WorkspaceView({
                                       )
                                       .then(loadWorkspaceData);
                                   }}
-                                  className="rounded border border-[#D1D5DB] bg-white px-1.5 py-1 text-[10px] text-[#111318] disabled:opacity-50"
+                                  className="rounded border border-[#D1D5DB] bg-white px-1.5 py-1 text-[11px] text-[#111318] disabled:opacity-50"
                                 >
                                   <option value="prospect">Prospect</option>
                                   <option value="diligence">Diligence</option>
@@ -1310,6 +1346,17 @@ export function WorkspaceView({
                                   <option value="closed">Closed</option>
                                 </select>
                                 <div className="flex items-center gap-1">
+                                  {d.stage !== 'closed' && (
+                                    <button
+                                      type="button"
+                                      title="Edit deal"
+                                      aria-label={`Edit deal ${d.company}`}
+                                      onClick={() => setEditingDeal({ ...d })}
+                                      className="p-1 rounded text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6]"
+                                    >
+                                      <Pencil className="w-3 h-3" />
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     title="Draft deal brief"
@@ -1382,6 +1429,17 @@ export function WorkspaceView({
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
+                              {d.stage !== 'closed' && (
+                                <button
+                                  type="button"
+                                  aria-label={`Edit deal ${d.company}`}
+                                  onClick={() => setEditingDeal({ ...d })}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  Edit
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 disabled={dealBriefId === d.id}
@@ -1686,6 +1744,112 @@ export function WorkspaceView({
           }}
           onExportBackup={handleExportWorkspaceJson}
         />
+      )}
+
+      {/* Edit Deal Modal */}
+      {editingDeal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111318]/45 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit deal ${editingDeal.company}`}
+          onClick={() => setEditingDeal(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md w-full rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-[#111318]">Edit CRM Deal</h3>
+              <button
+                type="button"
+                aria-label="Close edit deal dialog"
+                onClick={() => setEditingDeal(null)}
+                className="p-1 rounded-md text-[#6B7280] hover:text-[#111318]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <label className="block font-medium text-[#374151]">
+                Organization name
+                <input
+                  type="text"
+                  value={editingDeal.company}
+                  onChange={(e) => setEditingDeal({ ...editingDeal, company: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                />
+              </label>
+              <label className="block font-medium text-[#374151]">
+                Contact name
+                <input
+                  type="text"
+                  value={editingDeal.contactName}
+                  onChange={(e) => setEditingDeal({ ...editingDeal, contactName: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block font-medium text-[#374151]">
+                  Value ($M)
+                  <input
+                    type="number"
+                    min={0}
+                    value={editingDeal.valueMillions}
+                    onChange={(e) =>
+                      setEditingDeal({ ...editingDeal, valueMillions: Number(e.target.value) || 0 })
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-mono text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  />
+                </label>
+                <label className="block font-medium text-[#374151]">
+                  Stage
+                  <select
+                    value={editingDeal.stage}
+                    onChange={(e) =>
+                      setEditingDeal({
+                        ...editingDeal,
+                        stage: e.target.value as StoredDeal['stage'],
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs text-[#111318]"
+                  >
+                    <option value="prospect">Prospect</option>
+                    <option value="diligence">Diligence</option>
+                    <option value="negotiation">Negotiation</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </label>
+              </div>
+              <label className="block font-medium text-[#374151]">
+                Notes
+                <textarea
+                  rows={3}
+                  value={editingDeal.notes}
+                  onChange={(e) => setEditingDeal({ ...editingDeal, notes: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                />
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingDeal(null)}
+                className="px-4 py-2 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#111318] hover:bg-[#F3F4F6]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingDealEdit || !editingDeal.company.trim()}
+                onClick={() => void handleSaveDealEdit()}
+                className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-xs font-semibold text-white"
+              >
+                {savingDealEdit ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Custom Confirmation Modal */}
