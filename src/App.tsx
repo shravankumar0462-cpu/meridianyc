@@ -1,10 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Moon, Sun } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardCheck,
+  Compass,
+  FileBarChart2,
+  FlaskConical,
+  Home,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  Target,
+  X,
+} from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OverviewDeck } from './components/OverviewDeck';
-import { VenturesMatrix } from './components/VenturesMatrix';
+import { ActionDashboard } from './components/ActionDashboard';
+import { ResearchLibraryView } from './components/ResearchLibraryView';
 import { VentureDrawer } from './components/VentureDrawer';
 import { OrbitalScene } from './components/OrbitalScene';
 import { AiConsoleView } from './components/AiConsoleView';
@@ -12,16 +28,37 @@ import { ArenaView, type ArenaTab } from './components/ArenaView';
 import { FounderReelsFeed } from './components/FounderReelsFeed';
 import { type FounderFeedTab } from './utils/founderFeed';
 import { WorkspaceView, type WorkspaceSection } from './components/WorkspaceView';
+import { ValidationWorkspaceView } from './components/ValidationWorkspaceView';
+import { TeamMentorPanel } from './components/TeamMentorPanel';
+import { IdeaMatchmaker } from './components/IdeaMatchmaker';
+import { StartupPlaybook } from './components/StartupPlaybook';
+import { ExperimentTrackerView } from './components/ExperimentTrackerView';
+import { DecisionJournalView } from './components/DecisionJournalView';
+import { ReportsView } from './components/ReportsView';
+import { PublicReportViewer } from './components/PublicReportViewer';
+import {
+  buildPublicExampleReportPayload,
+  decodeSharePayloadFromHash,
+  type ShareableReportPayload,
+} from './utils/shareableReport';
 import { CommandPalette } from './components/CommandPalette';
 import { CheckoutModal } from './components/CheckoutModal';
 import { PaywallModal } from './components/PaywallModal';
-import { KipTourGuide } from './components/KipTourGuide';
+import { EDITORIAL_MEDIA } from './utils/editorialMedia';
+import {
+  DISCOVER_SUB_TABS,
+  PRIMARY_NAV_ITEMS,
+  resolveRoute,
+  type AnyRouteId,
+  type DiscoverSubTab,
+  type PrimaryNavId,
+} from './utils/navigation';
 import {
   EASE_FLUID,
   RouteProgressIndicator,
   ScrollProgressBar,
 } from './components/MotionPrimitives';
-import { CelebrationProvider, ParticleField } from './components/ParticleField';
+import { CelebrationProvider } from './components/ParticleField';
 import { useTheme } from './hooks/useTheme';
 import { computeStreakUpdate, type CommunityCategory, type CommunityPost } from './utils/community';
 import { ARENA_CATALOG_LOTS, ROADMAP_UPDATES, WEEKLY_DROPS } from './data/arena';
@@ -78,6 +115,7 @@ import {
   googleSignIn,
   connectGoogleForms,
   getAccessToken,
+  getAuthHeaders,
   signOutUser,
   fetchUserVentureStates,
   saveUserVentureState,
@@ -98,7 +136,16 @@ import {
   type PlanTierId,
 } from './utils/saas';
 
-type ViewId = 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace';
+const NAV_ICONS: Record<PrimaryNavId, typeof Home> = {
+  overview: Home,
+  discover: Compass,
+  'founder-fit': Target,
+  validate: ClipboardCheck,
+  experiments: FlaskConical,
+  decisions: BookOpen,
+  reports: FileBarChart2,
+  settings: Settings,
+};
 
 const LOCAL_STORAGE_KEY = 'meridian_venture_states_v1';
 const WATCHLIST_STORAGE_KEY = 'meridian_watchlist_v1';
@@ -111,34 +158,21 @@ const ARENA_CREDITS_KEY = 'meridian_arena_credits_v1';
 const ARENA_FREE_BIDS_KEY = 'meridian_arena_free_bids_v1';
 const ALL_ARENA_VOTE_IDS = [...WEEKLY_DROPS.map((d) => d.id), ...ROADMAP_UPDATES.map((r) => r.id)];
 
-const NAV_ITEMS: Array<{ id: ViewId; label: string; mobileLabel: string }> = [
-  { id: 'overview', label: 'Overview', mobileLabel: 'Overview' },
-  { id: 'arena', label: 'Arena', mobileLabel: 'Arena' },
-  { id: 'pulse', label: 'Pulse', mobileLabel: 'Pulse' },
-  { id: 'ventures', label: 'Directory', mobileLabel: 'Directory' },
-  { id: 'workspace', label: 'Workspace', mobileLabel: 'Workspace' },
-];
-
 export default function App() {
-  const [activeView, setActiveView] = useState<ViewId>(() => {
+  const initialRoute = useMemo(() => {
     try {
-      const v = new URLSearchParams(window.location.search).get('view');
-      if (
-        v === 'overview' ||
-        v === 'arena' ||
-        v === 'pulse' ||
-        v === 'ventures' ||
-        v === 'orbital' ||
-        v === 'ai' ||
-        v === 'workspace'
-      ) {
-        return v;
-      }
+      return resolveRoute(new URLSearchParams(window.location.search).get('view'));
     } catch {
-      // Ignore URL parse error
+      return resolveRoute(null);
     }
-    return 'overview';
-  });
+  }, []);
+  const [activeView, setActiveView] = useState<PrimaryNavId>(initialRoute.primary);
+  const [discoverTab, setDiscoverTab] = useState<DiscoverSubTab>(
+    initialRoute.discoverTab ?? 'library'
+  );
+  const [experimentsTab, setExperimentsTab] = useState<'tracker' | 'milestones' | 'rules'>('tracker');
+  const [decisionsTab, setDecisionsTab] = useState<'journal' | 'cloud'>('journal');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [arenaInitialTab, setArenaInitialTab] = useState<ArenaTab>('auctions');
   const [pulseInitialTab, setPulseInitialTab] = useState<FounderFeedTab>(() => {
     try {
@@ -160,7 +194,15 @@ export default function App() {
     return 'for-you';
   });
   const [initialDivision, setInitialDivision] = useState<DivisionId | 'all'>('all');
-  const [workspaceSection, setWorkspaceSection] = useState<WorkspaceSection>('forms');
+  const [workspaceSection, setWorkspaceSection] = useState<WorkspaceSection>(
+    initialRoute.workspaceTab ?? 'forms'
+  );
+  const [validateTab, setValidateTab] = useState<'workspace' | 'team' | 'forms' | 'crm'>('workspace');
+  const [validateVentureNumber, setValidateVentureNumber] = useState<number | null>(null);
+  const [activePublicReport, setActivePublicReport] = useState<ShareableReportPayload | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return decodeSharePayloadFromHash(window.location.hash);
+  });
   const [preselectedPlan, setPreselectedPlan] = useState<PlanTierId | undefined>(undefined);
   const [settingsVersion, setSettingsVersion] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -272,31 +314,38 @@ export default function App() {
         setUser(signedInUser);
         setFormsConnected(Boolean(getAccessToken()));
         setIsCheckingAuth(false);
-        void fetchWorkspaceSettings(signedInUser.uid)
-          .then((cfg) => {
-            if (cfg && (cfg.planTier === 'starter' || cfg.planTier === 'growth' || cfg.planTier === 'enterprise' || cfg.planTier === 'free')) {
-              setSubscriptionTier(cfg.planTier);
-              try {
-                localStorage.setItem(SUBSCRIPTION_TIER_KEY, cfg.planTier);
-              } catch {
-                // Ignore storage errors
+        if (signedInUser.emailVerified) {
+          void fetchWorkspaceSettings(signedInUser.uid)
+            .then((cfg) => {
+              if (cfg && (cfg.planTier === 'starter' || cfg.planTier === 'growth' || cfg.planTier === 'enterprise' || cfg.planTier === 'free')) {
+                setSubscriptionTier(cfg.planTier);
+                try {
+                  localStorage.setItem(SUBSCRIPTION_TIER_KEY, cfg.planTier);
+                } catch {
+                  // Ignore storage errors
+                }
               }
-            }
-          })
-          .catch(() => {
-            // Keep local tier on transient read failure
-          });
-        void fetchUserVentureStates(signedInUser.uid)
-          .then((list) => {
-            const map: Record<number, StoredVentureState> = {};
-            for (const item of list) {
-              map[item.ventureNumber] = item;
-            }
-            setUserStates(map);
-          })
-          .catch(() => {
-            // Keep existing local states on transient read failure
-          });
+            })
+            .catch(() => {
+              // Keep local tier on transient read failure
+            });
+          void fetchUserVentureStates(signedInUser.uid)
+            .then((list) => {
+              const map: Record<number, StoredVentureState> = {};
+              for (const item of list) {
+                map[item.ventureNumber] = item;
+              }
+              setUserStates(map);
+            })
+            .catch(() => {
+              // Keep existing local states on transient read failure
+            });
+          void fetchUserDropAlerts(signedInUser.uid)
+            .then((alerts) => setDropAlerts(alerts))
+            .catch(() => {
+              // Non-blocking
+            });
+        }
         void fetchMyArenaProfile(signedInUser.uid)
           .then((prof) => {
             if (prof) {
@@ -310,16 +359,12 @@ export default function App() {
           .catch(() => {
             // Keep defaults on transient failure
           });
-        void fetchUserDropAlerts(signedInUser.uid)
-          .then((alerts) => setDropAlerts(alerts))
-          .catch(() => {
-            // Non-blocking
-          });
       },
       () => {
         setUser(null);
         setFormsConnected(false);
         setIsCheckingAuth(false);
+        setUserStates({});
         setVotedArenaIds([]);
         setVotedIdeaIds([]);
         setLikedPostIds([]);
@@ -421,6 +466,19 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Listen for #shared=<base64url> links so visitors open shared reports with no sign-in
+  useEffect(() => {
+    const onHashChange = () => {
+      const decoded = decodeSharePayloadFromHash(window.location.hash);
+      if (decoded) {
+        setActivePublicReport(decoded);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const [routeTransitioning, setRouteTransitioning] = useState(false);
   const routeTimerRef = useRef<number | null>(null);
 
@@ -439,34 +497,53 @@ export default function App() {
   }, []);
 
   const navigate = useCallback(
-    (view: ViewId) => {
-      if (view === 'ventures') {
+    (view: AnyRouteId) => {
+      const resolved = resolveRoute(view);
+      if (view === 'ventures' || view === 'discover') {
         setInitialDivision('all');
       }
-      if (view !== activeView) {
+      if (resolved.discoverTab) {
+        setDiscoverTab(resolved.discoverTab);
+      }
+      if (resolved.workspaceTab) {
+        setWorkspaceSection(resolved.workspaceTab);
+      }
+      if (resolved.primary !== activeView) {
         triggerRouteProgress();
       }
-      setActiveView(view);
+      setActiveView(resolved.primary);
+      setMobileMenuOpen(false);
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
     [activeView, triggerRouteProgress]
   );
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleJumpToDivision = useCallback(
     (div: DivisionId) => {
       setInitialDivision(div);
+      setDiscoverTab('library');
       triggerRouteProgress();
-      setActiveView('ventures');
+      setActiveView('discover');
+      setMobileMenuOpen(false);
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
     [triggerRouteProgress]
   );
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (rememberMe = true) => {
     setIsLoggingIn(true);
     setAuthNotice(null);
     try {
-      const res = await googleSignIn();
+      const res = await googleSignIn(rememberMe);
       setUser(res.user);
       setFormsConnected(Boolean(res.accessToken ?? getAccessToken()));
       setAuthNoticeTone('success');
@@ -474,15 +551,17 @@ export default function App() {
       window.setTimeout(() => {
         setAuthNotice((prev) => (prev && prev.startsWith('Signed in as ') ? null : prev));
       }, 3500);
-      try {
-        const list = await fetchUserVentureStates(res.user.uid);
-        const map: Record<number, StoredVentureState> = {};
-        for (const item of list) {
-          map[item.ventureNumber] = item;
+      if (res.user.emailVerified) {
+        try {
+          const list = await fetchUserVentureStates(res.user.uid);
+          const map: Record<number, StoredVentureState> = {};
+          for (const item of list) {
+            map[item.ventureNumber] = item;
+          }
+          setUserStates(map);
+        } catch {
+          // Keep local states if initial cloud fetch encounters a transient error
         }
-        setUserStates(map);
-      } catch {
-        // Keep local states if initial cloud fetch encounters a transient error
       }
     } catch (err) {
       setAuthNoticeTone('error');
@@ -518,7 +597,27 @@ export default function App() {
     await signOutUser();
     setUser(null);
     setFormsConnected(false);
+    setUserStates({});
+    setVotedArenaIds([]);
+    setVotedIdeaIds([]);
+    setLikedPostIds([]);
+    setDropAlerts({});
     setAuthNotice(null);
+  };
+
+  const handleAccountDeleted = () => {
+    setUser(null);
+    setFormsConnected(false);
+    setUserStates({});
+    setWatchlist([]);
+    setDemoRequests([]);
+    setVotedArenaIds([]);
+    setVotedIdeaIds([]);
+    setLikedPostIds([]);
+    setDropAlerts({});
+    setSubscriptionTier('free');
+    setAuthNoticeTone('success');
+    setAuthNotice('Your account and saved workspace data have been permanently deleted.');
   };
 
   const handleSaveVentureState = async (payload: Omit<StoredVentureState, 'id'>) => {
@@ -998,9 +1097,10 @@ export default function App() {
 
   const handleScoreIdea = useCallback(
     async (idea: SubmittedCommunityIdea): Promise<{ score: number; verdict: string }> => {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/gemini/score-idea', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           title: idea.title,
           division: idea.division,
@@ -1011,7 +1111,10 @@ export default function App() {
       if (!res.ok) {
         throw new Error(data?.error || 'Live scoring failed. Please try again.');
       }
-      const score = Number(data.score ?? 72);
+      if (typeof data.score !== 'number' || !Number.isFinite(data.score)) {
+        throw new Error('Scoring response did not include a valid numeric score.');
+      }
+      const score = Math.max(1, Math.min(100, Math.round(data.score)));
       const verdict = String(data.verdict ?? '');
       if (user && idea.authorId === user.uid) {
         await saveCommunityIdeaAiScore(idea.id, score, verdict).catch(() => {
@@ -1073,7 +1176,7 @@ export default function App() {
       if (!user) {
         setSelectedVenture(null);
         setWorkspaceSection('crm');
-        setActiveView('workspace');
+        setActiveView('validate');
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         return;
       }
@@ -1102,486 +1205,1081 @@ export default function App() {
     }, 80);
   }, []);
 
+  if (activePublicReport) {
+    return (
+      <PublicReportViewer
+        payload={activePublicReport}
+        onClose={() => {
+          setActivePublicReport(null);
+          if (window.location.hash.startsWith('#shared=')) {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
+
   return (
     <CelebrationProvider>
       <ErrorBoundary>
-        <div className="relative min-h-screen bg-[#FAF9F7] dark:bg-[#0B0D12] text-[#111318] flex flex-col">
-          {/* Site-wide Real Architectural Background Texture + Interactive Ambient Particles */}
-          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-            <img
-              src="/src/assets/images/meridian_ambient_backdrop_1798392725265.jpg"
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center opacity-[0.20] dark:opacity-[0.17] scale-[1.02]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#FAF9F7]/68 via-[#FAF9F7]/80 to-[#F6F5F2]/90 dark:from-[#0B0D12]/76 dark:via-[#0B0D12]/84 dark:to-[#0B0D12]/92" />
-            <ParticleField variant="ambient" isDark={isDark} className="w-full h-full opacity-90" />
-          </div>
-          <div className="relative z-10 flex flex-col min-h-screen">
+        <div className="relative min-h-screen bg-[#F7F6F1] dark:bg-[#0E1513] text-[#172321] flex flex-col">
+          <div className="relative z-10 flex min-h-screen">
           <ScrollProgressBar />
           <RouteProgressIndicator active={routeTransitioning} />
-          {/* Strict 3-zone Top Bar Contract */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#E5E7EB]/90 bg-white/88 backdrop-blur-md">
-          <div className="max-w-[1360px] mx-auto h-full px-5 sm:px-6 flex items-center justify-between gap-8">
-            {/* Zone 1: Single text wordmark */}
-            <button
-              type="button"
-              onClick={() => navigate('overview')}
-              className="text-lg font-bold tracking-tight text-[#111318] whitespace-nowrap shrink-0 font-display"
-            >
-              Meridian
-            </button>
 
-            {/* Zone 2: 5 clean single-line navigation links */}
+          {/* Desktop Persistent Left Sidebar */}
+          <aside className="hidden lg:flex flex-col w-[244px] shrink-0 sticky top-0 h-screen border-r border-[#DCE2DC] bg-white z-30">
+            <div className="h-16 px-5 flex items-center border-b border-[#DCE2DC]/80 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('overview')}
+                className="text-lg font-bold tracking-tight text-[#172321] whitespace-nowrap font-display"
+              >
+                Meridian
+              </button>
+            </div>
+
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-7 text-sm font-medium"
+              className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5"
             >
-              {NAV_ITEMS.map((item) => {
+              {PRIMARY_NAV_ITEMS.map((item) => {
                 const active = activeView === item.id;
+                const Icon = NAV_ICONS[item.id];
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => navigate(item.id)}
-                    className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                      active ? 'text-[#111318]' : 'text-[#5B616E] hover:text-[#111318]'
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium text-left transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#EAF3F0] dark:bg-[#213430] text-[#172321]'
+                        : 'text-[#43504C] hover:bg-[#F2F3ED] dark:hover:bg-[#1C2A26] hover:text-[#172321]'
                     }`}
                   >
-                    {item.label}
                     {active && (
                       <motion.span
-                        layoutId="nav-underline"
-                        className="absolute left-0 right-0 -bottom-[21px] h-[2px] bg-[#F26522]"
-                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        layoutId="sidebar-active-bar"
+                        transition={{ duration: 0.18, ease: EASE_FLUID }}
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#24786A]"
                       />
                     )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active ? 'text-[#24786A]' : 'text-[#68736F]'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
             </nav>
 
-            {/* Zone 3: Theme Toggle + 1 primary action */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111318] inline-flex items-center justify-center transition-colors shrink-0"
-              >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-              {user ? (
+            <div className="p-3 border-t border-[#DCE2DC]/80 space-y-2 shrink-0">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => navigate('workspace')}
-                  className="px-4 py-2 text-xs font-semibold text-[#111318] bg-[#F3F4F6] border border-[#E5E7EB] hover:bg-[#E5E7EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => setCommandOpen(true)}
+                  className="flex-1 h-9 px-3 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] hover:bg-[#EAECE5] text-xs text-[#43504C] inline-flex items-center justify-between gap-2 transition-colors"
                 >
-                  Open Workspace
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Search className="w-3.5 h-3.5 shrink-0" />
+                    Quick jump
+                  </span>
+                  <kbd className="text-[10px] font-mono text-[#68736F]">⌘K</kbd>
                 </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#43504C] hover:text-[#172321] inline-flex items-center justify-center transition-colors shrink-0"
+                >
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              </div>
+
+              {user ? (
+                <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED]">
+                  <span className="text-[11px] font-medium text-[#364440] truncate">
+                    {user.email || user.displayName || 'Signed in'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    aria-label="Sign out"
+                    title="Sign out"
+                    className="text-[#68736F] hover:text-[#172321] shrink-0"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => void handleSignIn()}
                   disabled={isLoggingIn}
-                  className="btn-shimmer px-4 py-2 text-xs font-semibold text-white bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="btn-shimmer w-full h-9 px-3 text-xs font-semibold text-white bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
                 >
                   {isLoggingIn ? 'Connecting...' : 'Sign in with Google'}
                 </button>
               )}
             </div>
-          </div>
-        </header>
+          </aside>
 
-        {/* Mobile navigation strip */}
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden grid grid-cols-5 gap-1 px-2.5 py-2 border-b border-[#E5E7EB] bg-[#F6F7F9]"
-        >
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => navigate(item.id)}
-              className={`px-1 py-1.5 rounded-md text-[11px] font-medium text-center whitespace-nowrap transition-colors ${
-                activeView === item.id
-                  ? 'bg-[#F26522] text-white'
-                  : 'text-[#4B5563] hover:text-[#111318]'
-              }`}
-            >
-              {item.mobileLabel}
-            </button>
-          ))}
-        </nav>
+          {/* Mobile Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <>
+                <motion.div
+                  key="mobile-drawer-scrim"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="lg:hidden fixed inset-0 z-40 bg-[#0E1513]/50"
+                />
+                <motion.aside
+                  key="mobile-drawer-panel"
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ duration: 0.22, ease: EASE_FLUID }}
+                  aria-label="Mobile navigation menu"
+                  className="lg:hidden fixed inset-y-0 left-0 z-50 w-[268px] max-w-[85vw] flex flex-col border-r border-[#DCE2DC] bg-white shadow-2xl"
+                >
+                  <div className="h-14 px-4 flex items-center justify-between border-b border-[#DCE2DC]">
+                    <button
+                      type="button"
+                      onClick={() => navigate('overview')}
+                      className="text-base font-bold tracking-tight text-[#172321] font-display"
+                    >
+                      Meridian
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-label="Close navigation menu"
+                      className="h-8 w-8 rounded-lg border border-[#DCE2DC] inline-flex items-center justify-center text-[#43504C]"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+                    {PRIMARY_NAV_ITEMS.map((item) => {
+                      const active = activeView === item.id;
+                      const Icon = NAV_ICONS[item.id];
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => navigate(item.id)}
+                          aria-current={active ? 'page' : undefined}
+                          className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium text-left transition-colors ${
+                            active
+                              ? 'bg-[#EAF3F0] dark:bg-[#213430] text-[#172321]'
+                              : 'text-[#43504C] hover:bg-[#F2F3ED] hover:text-[#172321]'
+                          }`}
+                        >
+                          <Icon
+                            className={`w-4 h-4 shrink-0 ${
+                              active ? 'text-[#24786A]' : 'text-[#68736F]'
+                            }`}
+                          />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                  <div className="p-3 border-t border-[#DCE2DC] space-y-2">
+                    {user ? (
+                      <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED]">
+                        <span className="text-[11px] font-medium text-[#364440] truncate">
+                          {user.email || 'Signed in'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            void handleSignOut();
+                          }}
+                          className="text-[11px] font-semibold text-[#24786A]"
+                        >
+                          Sign out
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          void handleSignIn();
+                        }}
+                        disabled={isLoggingIn}
+                        className="w-full h-9 px-3 text-xs font-semibold text-white bg-[#24786A] hover:bg-[#1C6055] rounded-lg"
+                      >
+                        {isLoggingIn ? 'Connecting...' : 'Sign in with Google'}
+                      </button>
+                    )}
+                  </div>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>
 
-        {/* Global sign-in / OAuth status banner (visible on every view, including Overview) */}
-        {authNotice && (
-          <div
-            role={authNoticeTone === 'error' ? 'alert' : 'status'}
-            className={`border-b px-5 py-2.5 text-xs ${
-              authNoticeTone === 'error'
-                ? 'border-red-200 bg-red-50 text-red-900'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-            }`}
-          >
-            <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-4">
-              <span className="leading-snug">{authNotice}</span>
-              <button
-                type="button"
-                onClick={() => setAuthNotice(null)}
-                aria-label="Dismiss notification"
-                className="font-medium underline underline-offset-2 shrink-0 hover:opacity-75"
+          {/* Right Content Column */}
+          <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+            {/* Mobile Compact Top Header */}
+            <header className="lg:hidden sticky top-0 z-30 h-14 px-4 border-b border-[#DCE2DC] bg-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open navigation menu"
+                  className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white inline-flex items-center justify-center text-[#172321] shrink-0"
+                >
+                  <Menu className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('overview')}
+                  className="text-base font-bold tracking-tight text-[#172321] whitespace-nowrap font-display"
+                >
+                  Meridian
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white text-[#43504C] inline-flex items-center justify-center"
+                >
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate('validate')}
+                    className="h-9 px-3 text-xs font-semibold text-[#172321] bg-[#EAECE5] border border-[#DCE2DC] rounded-lg whitespace-nowrap"
+                  >
+                    Validate
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void handleSignIn()}
+                    disabled={isLoggingIn}
+                    className="h-9 px-3 text-xs font-semibold text-white bg-[#24786A] hover:bg-[#1C6055] rounded-lg whitespace-nowrap"
+                  >
+                    {isLoggingIn ? '...' : 'Sign in'}
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {/* Global sign-in / OAuth status banner */}
+            {authNotice && (
+              <div
+                role={authNoticeTone === 'error' ? 'alert' : 'status'}
+                className={`border-b px-5 py-2.5 text-xs ${
+                  authNoticeTone === 'error'
+                    ? 'border-red-200 bg-red-50 text-red-900'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                }`}
               >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        )}
+                <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-4">
+                  <span className="leading-snug">{authNotice}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAuthNotice(null)}
+                    aria-label="Dismiss notification"
+                    className="font-medium underline underline-offset-2 shrink-0 hover:opacity-75"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
 
-        {/* Main Viewport */}
-        <main className="flex-1">
+            {/* Main Viewport */}
+            <main className="flex-1 min-w-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}
-              initial={{ opacity: 0, y: 10, scale: 0.996 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.996 }}
-              transition={{ duration: 0.24, ease: EASE_FLUID }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: EASE_FLUID }}
             >
               {activeView === 'overview' && (
-                <OverviewDeck
-                  userStates={userStates}
+                <div className="space-y-6">
+                  <ActionDashboard
+                    user={user}
+                    watchlist={watchlist}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    onOpenVenture={(v) => {
+                      if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
+                        setSelectedVenture(v);
+                      } else {
+                        handleTriggerPaywall('all-ventures', v.number);
+                      }
+                    }}
+                    onNavigate={navigate}
+                    onSignIn={handleSignIn}
+                  />
+                  <OverviewDeck
+                    userStates={userStates}
+                    isAuthenticated={Boolean(user)}
+                    tier={subscriptionTier}
+                    arenaLots={arenaLots}
+                    arenaProfiles={arenaProfiles}
+                    streakDays={streakDays}
+                    lastCheckInDay={lastCheckInDay}
+                    savedOpportunitiesCount={watchlist.length}
+                    communityPosts={communityPosts}
+                    onNavigate={navigate}
+                    onOpenArenaTab={(tab) => {
+                      setArenaInitialTab(tab);
+                      navigate('arena');
+                    }}
+                    onOpenPulseTab={(tab) => {
+                      setPulseInitialTab(tab);
+                      navigate('pulse');
+                    }}
+                    onOpenTeamMentor={() => {
+                      setValidateTab('team');
+                      navigate('validate');
+                    }}
+                    onOpenExampleReport={() => {
+                      setActivePublicReport(buildPublicExampleReportPayload());
+                      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                    }}
+                    onJumpToDivision={handleJumpToDivision}
+                    onOpenVenture={(v) => {
+                      if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
+                        setSelectedVenture(v);
+                      } else {
+                        handleTriggerPaywall('all-ventures', v.number);
+                      }
+                    }}
+                    onOpenCheckout={handleOpenCheckout}
+                    onTriggerPaywall={handleTriggerPaywall}
+                    onShareReferral={handleShareReferral}
+                    referralCopied={referralCopied}
+                    onSubmitDemoRequest={handleSubmitDemoRequest}
+                    onOpenCommandPalette={() => setCommandOpen(true)}
+                    onExportCsv={handleExportCsv}
+                  />
+                </div>
+              )}
+              {activeView === 'discover' && (
+                <div className="flex flex-col">
+                  <div className="border-b border-[#DCE2DC] bg-white px-5 sm:px-6 py-3 sticky top-14 lg:top-0 z-20">
+                    <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="text-xs font-semibold text-[#172321]">
+                        Discover opportunities
+                      </div>
+                      <div
+                        role="tablist"
+                        aria-label="Discovery sections"
+                        className="flex items-center gap-1 p-1 rounded-lg bg-[#F2F3ED] border border-[#DCE2DC] overflow-x-auto"
+                      >
+                        {DISCOVER_SUB_TABS.map((sub) => {
+                          const active = discoverTab === sub.id;
+                          return (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => {
+                                setDiscoverTab(sub.id);
+                                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                              }}
+                              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                                active
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              {sub.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {discoverTab === 'library' && (
+                    <ResearchLibraryView
+                      initialDivision={initialDivision}
+                      watchlist={watchlist}
+                      onToggleWatchlist={handleToggleWatchlist}
+                      onOpenVenture={(v) => setSelectedVenture(v)}
+                      onOpenCommandPalette={() => setCommandOpen(true)}
+                      tier={subscriptionTier}
+                      bonusUnlocked={bonusUnlocked}
+                      onTriggerPaywall={handleTriggerPaywall}
+                    />
+                  )}
+                  {discoverTab === 'pulse' && (
+                    <FounderReelsFeed
+                      initialTab={pulseInitialTab}
+                      isAuthenticated={Boolean(user)}
+                      currentUserId={user?.uid ?? null}
+                      userName={user?.displayName || user?.email?.split('@')[0] || 'Founder'}
+                      userHandle={`@${(user?.displayName || user?.email?.split('@')[0] || 'founder')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]/g, '')
+                        .slice(0, 14) || 'founder'}`}
+                      communityPosts={communityPosts}
+                      likedPostIds={likedPostIds}
+                      onSignIn={handleSignIn}
+                      onCreatePost={handleCreateCommunityPost}
+                      onToggleLikePost={handleToggleLikePost}
+                      onOpenVenture={(v) => {
+                        if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
+                          setSelectedVenture(v);
+                        } else {
+                          handleTriggerPaywall('all-ventures', v.number);
+                        }
+                      }}
+                      onOpenArenaTab={(tab) => {
+                        setArenaInitialTab(tab);
+                        setDiscoverTab('arena');
+                      }}
+                    />
+                  )}
+                  {discoverTab === 'arena' && (
+                    <ArenaView
+                      initialTab={arenaInitialTab}
+                      tier={subscriptionTier}
+                      isAuthenticated={Boolean(user)}
+                      currentUserId={user?.uid ?? null}
+                      userEmail={user?.email ?? null}
+                      userName={user?.displayName || user?.email?.split('@')[0] || null}
+                      lots={arenaLots}
+                      profiles={arenaProfiles}
+                      credits={arenaCredits}
+                      freeBidsUsed={freeBidsUsed}
+                      stealsWon={stealsWon}
+                      activity={arenaActivity}
+                      voteCounts={voteCounts}
+                      votedArenaIds={votedArenaIds}
+                      votedIdeaIds={votedIdeaIds}
+                      dropAlerts={dropAlerts}
+                      communityIdeas={communityIdeas}
+                      streakDays={streakDays}
+                      longestStreak={longestStreak}
+                      lastCheckInDay={lastCheckInDay}
+                      communityPosts={communityPosts}
+                      likedPostIds={likedPostIds}
+                      onSignIn={handleSignIn}
+                      onClaimDailyStreak={handleClaimDailyStreak}
+                      onCreatePost={handleCreateCommunityPost}
+                      onToggleLikePost={handleToggleLikePost}
+                      onDeletePost={handleDeleteCommunityPost}
+                      onPlaceBid={handlePlaceBid}
+                      onStealTrack={handleStealTrack}
+                      onShieldTrack={handleShieldTrack}
+                      onToggleArenaUpvote={handleToggleArenaUpvote}
+                      onToggleIdeaUpvote={handleToggleIdeaUpvote}
+                      onSaveDropAlert={handleSaveDropAlert}
+                      onRemoveDropAlert={handleRemoveDropAlert}
+                      onSubmitIdea={handleSubmitCommunityIdea}
+                      onScoreIdea={handleScoreIdea}
+                      onDeleteIdea={handleDeleteIdea}
+                      onOpenVentureByNumber={(num) => {
+                        const match = VENTURE_BY_NUMBER.get(num);
+                        if (!match) return;
+                        if (isVentureUnlocked(subscriptionTier, match.number, bonusUnlocked)) {
+                          setSelectedVenture(match);
+                        } else {
+                          handleTriggerPaywall('all-ventures', match.number);
+                        }
+                      }}
+                      onOpenAdvisor={() => setDiscoverTab('advisor')}
+                      onTriggerPaywall={handleTriggerPaywall}
+                      onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
+                    />
+                  )}
+                  {discoverTab === 'orbital' && (
+                    <OrbitalScene
+                      tier={subscriptionTier}
+                      onTriggerPaywall={handleTriggerPaywall}
+                      onOpenVentureByNumber={(num) => {
+                        const match = VENTURE_BY_NUMBER.get(num);
+                        if (!match) return;
+                        if (isVentureUnlocked(subscriptionTier, match.number, bonusUnlocked)) {
+                          setSelectedVenture(match);
+                        } else {
+                          handleTriggerPaywall('all-ventures', match.number);
+                        }
+                      }}
+                    />
+                  )}
+                  {discoverTab === 'advisor' && (
+                    <AiConsoleView
+                      tier={subscriptionTier}
+                      aiPromptsUsed={aiPromptsUsed}
+                      onIncrementAiPrompt={handleIncrementAiPrompt}
+                      onTriggerPaywall={handleTriggerPaywall}
+                    />
+                  )}
+                </div>
+              )}
+
+              {activeView === 'founder-fit' && (
+                <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-8 sm:py-10 space-y-6">
+                  <div className="rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                      <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-2">
+                        <p className="text-xs font-medium text-[#8A562B]">Founder fit</p>
+                        <h1 className="text-3xl sm:text-4xl text-[#172321]">
+                          Match your strengths to a focused opportunity
+                        </h1>
+                        <p className="text-sm text-[#43504C] max-w-xl leading-relaxed">
+                          Provide your interests, skills, available resources, and preferred business types. Meridian explains each factor, shows normalized weights, highlights what is uncertain, and lets you adjust your priorities.
+                        </p>
+                      </div>
+                      <div className="lg:col-span-5 relative min-h-[180px] border-t lg:border-t-0 lg:border-l border-[#DCE2DC] bg-[#EAECE5]">
+                        <img
+                          src={EDITORIAL_MEDIA.workflowEvaluate.src}
+                          alt={EDITORIAL_MEDIA.workflowEvaluate.alt}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <IdeaMatchmaker
+                    tier={subscriptionTier}
+                    onOpenVenture={(v) => {
+                      if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
+                        setSelectedVenture(v);
+                      } else {
+                        handleTriggerPaywall('all-ventures', v.number);
+                      }
+                    }}
+                    onTriggerPaywall={handleTriggerPaywall}
+                    onShareReferral={handleShareReferral}
+                    referralCopied={referralCopied}
+                    savedIds={watchlist}
+                    onToggleSaved={handleToggleWatchlist}
+                    compactHeader
+                    onOpenValidationWorkspace={(num) => {
+                      setValidateVentureNumber(num);
+                      setValidateTab('workspace');
+                      navigate('validate');
+                    }}
+                  />
+                </div>
+              )}
+
+              {activeView === 'validate' && (
+                <div className="space-y-6">
+                  <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
+                    <div className="rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                        <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                          <div className="space-y-2">
+                            <p className="text-xs font-medium text-[#8A562B]">Validate an idea</p>
+                            <h1 className="text-3xl sm:text-4xl text-[#172321]">
+                              Validation workspace
+                            </h1>
+                            <p className="text-sm text-[#43504C] max-w-xl leading-relaxed">
+                              Structure every idea across problem, market, competitors, discovery questions, willingness to pay, risks, experiments, and a sourced decision.
+                            </p>
+                          </div>
+                          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F3ED] border border-[#DCE2DC] self-start overflow-x-auto max-w-full">
+                            <button
+                              type="button"
+                              onClick={() => setValidateTab('workspace')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                validateTab === 'workspace'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Idea workspace
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setValidateTab('team')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                validateTab === 'team'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Team &amp; mentor
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setValidateTab('forms');
+                                setWorkspaceSection('forms');
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                validateTab === 'forms'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Google Forms
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setValidateTab('crm');
+                                setWorkspaceSection('crm');
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                validateTab === 'crm'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              CRM pipeline
+                            </button>
+                          </div>
+                        </div>
+                        <div className="lg:col-span-4 relative min-h-[180px] border-t lg:border-t-0 lg:border-l border-[#DCE2DC] bg-[#EAECE5]">
+                          <img
+                            src={EDITORIAL_MEDIA.workflowDiscover.src}
+                            alt={EDITORIAL_MEDIA.workflowDiscover.alt}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {validateTab === 'workspace' ? (
+                    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
+                      <ValidationWorkspaceView
+                        initialVentureNumber={validateVentureNumber}
+                        savedIds={watchlist}
+                        onOpenVentureBrief={(num) => {
+                          const found = ALL_VENTURES.find((v) => v.number === num);
+                          if (!found) return;
+                          if (isVentureUnlocked(subscriptionTier, found.number, bonusUnlocked)) {
+                            setSelectedVenture(found);
+                          } else {
+                            handleTriggerPaywall('all-ventures', found.number);
+                          }
+                        }}
+                      />
+                    </div>
+                  ) : validateTab === 'team' ? (
+                    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
+                      <TeamMentorPanel />
+                    </div>
+                  ) : (
+                    <WorkspaceView
+                      user={user}
+                      isCheckingAuth={isCheckingAuth}
+                      isLoggingIn={isLoggingIn}
+                      authNotice={authNotice}
+                      formsConnected={formsConnected}
+                      isConnectingForms={isConnectingForms}
+                      onConnectGoogleForms={handleConnectGoogleForms}
+                      onSignIn={handleSignIn}
+                      onSignOut={handleSignOut}
+                    onAccountDeleted={handleAccountDeleted}
+                      onAccountDeleted={handleAccountDeleted}
+                      onAccountDeleted={handleAccountDeleted}
+                      onAccountDeleted={handleAccountDeleted}
+                      initialSection={validateTab === 'crm' ? 'crm' : 'forms'}
+                      allowedSections={['forms', 'crm']}
+                      heading={validateTab === 'crm' ? 'CRM pipeline' : 'Google Forms intake'}
+                      subtitle={
+                        validateTab === 'crm'
+                          ? 'Manage buyer discovery conversations and pilot progression inside your signed-in account.'
+                          : 'Create real Google Forms intake surveys directly in your Google Drive.'
+                      }
+                      signedOutEyebrow="Validate an idea · Google Forms & CRM"
+                      signedOutHeading="Sign in to run buyer validation"
+                      signedOutDescription="Connect your Google account to save private customer discovery leads and optionally create intake forms directly in your Google Drive."
+                      hideChecklist
+                      preselectedPlan={preselectedPlan}
+                      settingsVersion={settingsVersion}
+                      demoRequests={demoRequests}
+                      onDismissDemoRequest={handleDismissDemoRequest}
+                      onOpenCheckout={handleOpenCheckout}
+                      tier={subscriptionTier}
+                      onTriggerPaywall={handleTriggerPaywall}
+                    />
+                  )}
+                </div>
+              )}
+
+              {activeView === 'experiments' && (
+                <div className="space-y-6">
+                  <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
+                    <div className="rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                        <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                          <div className="space-y-2">
+                            <p className="text-xs font-medium text-[#8A562B]">Experiments</p>
+                            <h1 className="text-3xl sm:text-4xl text-[#172321]">
+                              Turn assumptions into dated tests
+                            </h1>
+                            <p className="text-sm text-[#43504C] max-w-xl leading-relaxed">
+                              Create experiments, assign due dates, record dated field observations, and mark outcomes — alongside your 18 execution milestones and workflow rules.
+                            </p>
+                          </div>
+                          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F3ED] border border-[#DCE2DC] self-start overflow-x-auto max-w-full">
+                            <button
+                              type="button"
+                              onClick={() => setExperimentsTab('tracker')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                experimentsTab === 'tracker'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Tracker
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setExperimentsTab('milestones')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                experimentsTab === 'milestones'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Milestones (18)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setExperimentsTab('rules')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                experimentsTab === 'rules'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Workflow rules
+                            </button>
+                          </div>
+                        </div>
+                        <div className="lg:col-span-4 relative min-h-[180px] border-t lg:border-t-0 lg:border-l border-[#DCE2DC] bg-[#EAECE5]">
+                          <img
+                            src={EDITORIAL_MEDIA.experimentsTable.src}
+                            alt={EDITORIAL_MEDIA.experimentsTable.alt}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {experimentsTab === 'tracker' && (
+                      <div className="pb-16">
+                        <ExperimentTrackerView />
+                      </div>
+                    )}
+
+                    {experimentsTab === 'milestones' && (
+                      <div className="pb-16">
+                        <StartupPlaybook
+                          onAction={(target) => {
+                            if (target === 'matchmaker') navigate('founder-fit');
+                            else if (target === 'workspace') navigate('validate');
+                            else if (target === 'arena') navigate('arena');
+                            else if (target === 'advisor') navigate('ai');
+                            else if (target === 'readiness') navigate('reports');
+                            else navigate('discover');
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {experimentsTab === 'rules' && (
+                    <WorkspaceView
+                      user={user}
+                      isCheckingAuth={isCheckingAuth}
+                      isLoggingIn={isLoggingIn}
+                      authNotice={authNotice}
+                      formsConnected={formsConnected}
+                      isConnectingForms={isConnectingForms}
+                      onConnectGoogleForms={handleConnectGoogleForms}
+                      onSignIn={handleSignIn}
+                      onSignOut={handleSignOut}
+                      initialSection="automations"
+                      allowedSections={['automations']}
+                      heading="Workflow rules"
+                      subtitle="Save repeatable prompts and experiment triggers attached to your private account."
+                      signedOutEyebrow="Experiments · Workflow rules"
+                      signedOutHeading="Sign in to save workflow rules"
+                      signedOutDescription="Use your Google account to create, toggle, and run saved validation workflow rules."
+                      hideChecklist
+                      preselectedPlan={preselectedPlan}
+                      settingsVersion={settingsVersion}
+                      demoRequests={demoRequests}
+                      onDismissDemoRequest={handleDismissDemoRequest}
+                      onOpenCheckout={handleOpenCheckout}
+                      tier={subscriptionTier}
+                      onTriggerPaywall={handleTriggerPaywall}
+                    />
+                  )}
+                </div>
+              )}
+
+              {activeView === 'decisions' && (
+                <div className="space-y-6">
+                  <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
+                    <div className="rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                        <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                          <div className="space-y-2">
+                            <p className="text-xs font-medium text-[#8A562B]">Decision journal</p>
+                            <h1 className="text-3xl sm:text-4xl text-[#172321]">
+                              Preserve why decisions changed
+                            </h1>
+                            <p className="text-sm text-[#43504C] max-w-xl leading-relaxed">
+                              Keep every original assumption, available evidence, what changed, verdict, reasoning, and next review date — with immutable snapshots as your thinking evolves.
+                            </p>
+                          </div>
+                          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F2F3ED] border border-[#DCE2DC] self-start overflow-x-auto max-w-full">
+                            <button
+                              type="button"
+                              onClick={() => setDecisionsTab('journal')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                decisionsTab === 'journal'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Journal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDecisionsTab('cloud')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                                decisionsTab === 'cloud'
+                                  ? 'bg-white text-[#172321] shadow-xs'
+                                  : 'text-[#43504C] hover:text-[#172321]'
+                              }`}
+                            >
+                              Cloud &amp; activity log
+                            </button>
+                          </div>
+                        </div>
+                        <div className="lg:col-span-4 relative min-h-[180px] border-t lg:border-t-0 lg:border-l border-[#DCE2DC] bg-[#EAECE5]">
+                          <img
+                            src={EDITORIAL_MEDIA.decisionLedger.src}
+                            alt={EDITORIAL_MEDIA.decisionLedger.alt}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {decisionsTab === 'journal' && (
+                      <div className="pb-16">
+                        <DecisionJournalView />
+                      </div>
+                    )}
+                  </div>
+
+                  {decisionsTab === 'cloud' && (
+                    <WorkspaceView
+                      user={user}
+                      isCheckingAuth={isCheckingAuth}
+                      isLoggingIn={isLoggingIn}
+                      authNotice={authNotice}
+                      formsConnected={formsConnected}
+                      isConnectingForms={isConnectingForms}
+                      onConnectGoogleForms={handleConnectGoogleForms}
+                      onSignIn={handleSignIn}
+                      onSignOut={handleSignOut}
+                      initialSection="decisions"
+                      allowedSections={['decisions', 'activity']}
+                      heading="Cloud decisions & activity log"
+                      subtitle="Sync account-isolated decisions and review the append-only activity log when signed in."
+                      signedOutEyebrow="Decision journal · Cloud sync"
+                      signedOutHeading="Sign in for cloud-synced decisions"
+                      signedOutDescription="Every cloud decision entry and activity event is isolated to your Google account so your team can audit changes across devices."
+                      hideChecklist
+                      preselectedPlan={preselectedPlan}
+                      settingsVersion={settingsVersion}
+                      demoRequests={demoRequests}
+                      onDismissDemoRequest={handleDismissDemoRequest}
+                      onOpenCheckout={handleOpenCheckout}
+                      tier={subscriptionTier}
+                      onTriggerPaywall={handleTriggerPaywall}
+                    />
+                  )}
+                </div>
+              )}
+
+              {activeView === 'reports' && (
+                <ReportsView
                   isAuthenticated={Boolean(user)}
-                  tier={subscriptionTier}
-                  arenaLots={arenaLots}
-                  arenaProfiles={arenaProfiles}
-                  streakDays={streakDays}
-                  lastCheckInDay={lastCheckInDay}
-                  communityPosts={communityPosts}
                   onNavigate={navigate}
-                  onOpenArenaTab={(tab) => {
-                    setArenaInitialTab(tab);
-                    navigate('arena');
-                  }}
-                  onOpenPulseTab={(tab) => {
-                    setPulseInitialTab(tab);
-                    navigate('pulse');
-                  }}
-                  onJumpToDivision={handleJumpToDivision}
-                  onOpenVenture={(v) => {
-                    if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
-                      setSelectedVenture(v);
-                    } else {
-                      handleTriggerPaywall('all-ventures', v.number);
-                    }
-                  }}
-                  onOpenCheckout={handleOpenCheckout}
-                  onTriggerPaywall={handleTriggerPaywall}
-                  onShareReferral={handleShareReferral}
-                  referralCopied={referralCopied}
-                  onSubmitDemoRequest={handleSubmitDemoRequest}
-                  onOpenCommandPalette={() => setCommandOpen(true)}
                   onExportCsv={handleExportCsv}
-                />
-              )}
-              {activeView === 'arena' && (
-                <ArenaView
-                  initialTab={arenaInitialTab}
-                  tier={subscriptionTier}
-                  isAuthenticated={Boolean(user)}
-                  currentUserId={user?.uid ?? null}
-                  userEmail={user?.email ?? null}
-                  userName={user?.displayName || user?.email?.split('@')[0] || null}
-                  lots={arenaLots}
-                  profiles={arenaProfiles}
-                  credits={arenaCredits}
-                  freeBidsUsed={freeBidsUsed}
-                  stealsWon={stealsWon}
-                  activity={arenaActivity}
-                  voteCounts={voteCounts}
-                  votedArenaIds={votedArenaIds}
-                  votedIdeaIds={votedIdeaIds}
-                  dropAlerts={dropAlerts}
-                  communityIdeas={communityIdeas}
-                  streakDays={streakDays}
-                  longestStreak={longestStreak}
-                  lastCheckInDay={lastCheckInDay}
-                  communityPosts={communityPosts}
-                  likedPostIds={likedPostIds}
-                  onSignIn={handleSignIn}
-                  onClaimDailyStreak={handleClaimDailyStreak}
-                  onCreatePost={handleCreateCommunityPost}
-                  onToggleLikePost={handleToggleLikePost}
-                  onDeletePost={handleDeleteCommunityPost}
-                  onPlaceBid={handlePlaceBid}
-                  onStealTrack={handleStealTrack}
-                  onShieldTrack={handleShieldTrack}
-                  onToggleArenaUpvote={handleToggleArenaUpvote}
-                  onToggleIdeaUpvote={handleToggleIdeaUpvote}
-                  onSaveDropAlert={handleSaveDropAlert}
-                  onRemoveDropAlert={handleRemoveDropAlert}
-                  onSubmitIdea={handleSubmitCommunityIdea}
-                  onScoreIdea={handleScoreIdea}
-                  onDeleteIdea={handleDeleteIdea}
-                  onOpenVentureByNumber={(num) => {
-                    const match = VENTURE_BY_NUMBER.get(num);
-                    if (!match) return;
-                    if (isVentureUnlocked(subscriptionTier, match.number, bonusUnlocked)) {
-                      setSelectedVenture(match);
-                    } else {
-                      handleTriggerPaywall('all-ventures', match.number);
-                    }
-                  }}
-                  onOpenAdvisor={() => navigate('ai')}
-                  onTriggerPaywall={handleTriggerPaywall}
-                  onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
-                />
-              )}
-              {activeView === 'pulse' && (
-                <FounderReelsFeed
-                  initialTab={pulseInitialTab}
-                  isAuthenticated={Boolean(user)}
-                  currentUserId={user?.uid ?? null}
-                  userName={user?.displayName || user?.email?.split('@')[0] || 'Founder'}
-                  userHandle={`@${(user?.displayName || user?.email?.split('@')[0] || 'founder')
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]/g, '')
-                    .slice(0, 14) || 'founder'}`}
-                  communityPosts={communityPosts}
-                  likedPostIds={likedPostIds}
-                  onSignIn={handleSignIn}
-                  onCreatePost={handleCreateCommunityPost}
-                  onToggleLikePost={handleToggleLikePost}
-                  onOpenVenture={(v) => {
-                    if (isVentureUnlocked(subscriptionTier, v.number, bonusUnlocked)) {
-                      setSelectedVenture(v);
-                    } else {
-                      handleTriggerPaywall('all-ventures', v.number);
-                    }
-                  }}
-                  onOpenArenaTab={(tab) => {
-                    setArenaInitialTab(tab);
-                    navigate('arena');
+                  onExportHtml={handleExportHtml}
+                  onOpenPublicReport={(payload) => {
+                    setActivePublicReport(payload);
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
                 />
               )}
-              {activeView === 'ventures' && (
-                <VenturesMatrix
-                  userStates={userStates}
-                  initialDivision={initialDivision}
-                  watchlist={watchlist}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onOpenVenture={(v) => setSelectedVenture(v)}
-                  onOpenCommandPalette={() => setCommandOpen(true)}
-                  onResetLocal={handleResetLocalStates}
-                  isAuthenticated={Boolean(user)}
-                  tier={subscriptionTier}
-                  bonusUnlocked={bonusUnlocked}
-                  onTriggerPaywall={handleTriggerPaywall}
-                />
-              )}
-              {activeView === 'orbital' && (
-                <OrbitalScene
-                  tier={subscriptionTier}
-                  onTriggerPaywall={handleTriggerPaywall}
-                  onOpenVentureByNumber={(num) => {
-                    const match = VENTURE_BY_NUMBER.get(num);
-                    if (!match) return;
-                    if (isVentureUnlocked(subscriptionTier, match.number, bonusUnlocked)) {
-                      setSelectedVenture(match);
-                    } else {
-                      handleTriggerPaywall('all-ventures', match.number);
-                    }
-                  }}
-                />
-              )}
-              {activeView === 'ai' && (
-                <AiConsoleView
-                  tier={subscriptionTier}
-                  aiPromptsUsed={aiPromptsUsed}
-                  onIncrementAiPrompt={handleIncrementAiPrompt}
-                  onTriggerPaywall={handleTriggerPaywall}
-                />
-              )}
-              {activeView === 'workspace' && (
-                <WorkspaceView
-                  user={user}
-                  isCheckingAuth={isCheckingAuth}
-                  isLoggingIn={isLoggingIn}
-                  authNotice={authNotice}
-                  formsConnected={formsConnected}
-                  isConnectingForms={isConnectingForms}
-                  onConnectGoogleForms={handleConnectGoogleForms}
-                  onSignIn={handleSignIn}
-                  onSignOut={handleSignOut}
-                  initialSection={workspaceSection}
-                  preselectedPlan={preselectedPlan}
-                  settingsVersion={settingsVersion}
-                  demoRequests={demoRequests}
-                  onDismissDemoRequest={handleDismissDemoRequest}
-                  onOpenCheckout={handleOpenCheckout}
-                  tier={subscriptionTier}
-                  onTriggerPaywall={handleTriggerPaywall}
-                />
+
+              {activeView === 'settings' && (
+                <div className="space-y-6 pb-16">
+                  <WorkspaceView
+                    user={user}
+                    isCheckingAuth={isCheckingAuth}
+                    isLoggingIn={isLoggingIn}
+                    authNotice={authNotice}
+                    formsConnected={formsConnected}
+                    isConnectingForms={isConnectingForms}
+                    onConnectGoogleForms={handleConnectGoogleForms}
+                    onSignIn={handleSignIn}
+                    onSignOut={handleSignOut}
+                    initialSection={workspaceSection === 'billing' ? 'billing' : 'settings'}
+                    allowedSections={['settings', 'billing']}
+                    heading="Settings and billing"
+                    subtitle="Manage organization preferences, JSON backups, and non-billing plan quote blueprints."
+                    signedOutEyebrow="Settings and billing"
+                    signedOutHeading="Sign in to manage workspace settings"
+                    signedOutDescription="Organization settings, backups, and saved plan preferences belong to your Google account. No live credit card billing is connected."
+                    hideChecklist
+                    preselectedPlan={preselectedPlan}
+                    settingsVersion={settingsVersion}
+                    demoRequests={demoRequests}
+                    onDismissDemoRequest={handleDismissDemoRequest}
+                    onOpenCheckout={handleOpenCheckout}
+                    tier={subscriptionTier}
+                    onTriggerPaywall={handleTriggerPaywall}
+                  />
+                  <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+                    <div className="rounded-2xl border border-[#DCE2DC] bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1 max-w-2xl">
+                        <p className="text-xs font-medium text-[#8A562B]">
+                          Small teams &amp; institutional programs
+                        </p>
+                        <h3 className="text-xl text-[#172321]">
+                          Team roster, review threads &amp; mentor rubrics
+                        </h3>
+                        <p className="text-xs text-[#43504C] leading-relaxed">
+                          Manage collaborators, cohort office-hour briefs, and portable Markdown review packets inside Validate an idea. Local-first preview scope; live multi-seat cloud sync is planned.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setValidateTab('team');
+                          navigate('validate');
+                        }}
+                        className="h-10 px-4 rounded-xl bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Open Team &amp; Mentor
+                      </button>
+                    </div>
+                  </div>
+                </div>
               )}
             </motion.div>
           </AnimatePresence>
         </main>
 
-        {/* Clean 4-column SaaS Footer */}
-        {activeView !== 'orbital' && activeView !== 'pulse' && (
-          <footer className="border-t border-[#E5E7EB] bg-[#F6F7F9]/90 backdrop-blur-sm py-14 px-6 text-xs text-[#4B5563]">
-            <div className="max-w-[1360px] mx-auto grid grid-cols-2 md:grid-cols-5 gap-8">
+        {/* Clean Meridian Footer */}
+        {!(activeView === 'discover' && (discoverTab === 'orbital' || discoverTab === 'pulse')) && (
+          <footer className="border-t border-[#DCE2DC] bg-[#F2F3ED] py-12 px-6 text-xs text-[#43504C]">
+            <div className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
               <div className="col-span-2 space-y-3 pr-4">
-                <div className="text-lg font-bold tracking-tight text-[#111318] font-display">
+                <div className="text-base font-bold tracking-tight text-[#172321] font-display">
                   Meridian
                 </div>
-                <p className="text-xs text-[#6B7280] leading-relaxed max-w-sm">
-                  Official Y Combinator Request-for-Startups tracks and weekly researched ideas organized in one workspace for research, unit economics, intake forms, and CRM pipelines.
+                <p className="text-xs text-[#68736F] leading-relaxed max-w-sm">
+                  Structured startup research, evidence labeling, interactive validation tools, and execution workflows for founders and small teams. Independent workspace — not affiliated with Y Combinator.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => handleOpenCheckout('growth', 'annual', 5)}
-                    className="btn-shimmer px-3.5 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white font-semibold transition-colors"
+                    onClick={() => navigate('validate')}
+                    className="btn-shimmer px-3.5 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white font-semibold transition-colors"
                   >
-                    Configure Plan
+                    Validate an idea
                   </button>
                   <button
                     type="button"
-                    onClick={() => scrollToOverviewSection('demo')}
-                    className="px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-[#111318] font-medium transition-colors"
+                    onClick={() => scrollToOverviewSection('decision-walkthrough')}
+                    className="px-3.5 py-2 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-[#172321] font-medium transition-colors"
                   >
-                    Request Onboarding
+                    How Decisions Work
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <div className="font-semibold text-[#111318]">Product</div>
+                <div className="font-semibold text-[#172321]">Workspace</div>
                 <ul className="space-y-2">
                   <li>
-                    <button type="button" onClick={() => navigate('pulse')} className="hover:text-[#111318]">
-                      Founder Pulse Feed
+                    <button type="button" onClick={() => navigate('discover')} className="hover:text-[#172321]">
+                      Discover opportunities
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigate('arena')} className="hover:text-[#111318]">
-                      Arena & Drops
+                    <button type="button" onClick={() => navigate('founder-fit')} className="hover:text-[#172321]">
+                      Founder fit
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigate('ventures')} className="hover:text-[#111318]">
-                      Startup Library
+                    <button type="button" onClick={() => navigate('experiments')} className="hover:text-[#172321]">
+                      Experiments
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigate('orbital')} className="hover:text-[#111318]">
-                      3D Spatial Model
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={() => navigate('ai')} className="hover:text-[#111318]">
-                      Strategy Advisor
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={() => setCommandOpen(true)} className="hover:text-[#111318]">
-                      Quick Jump (⌘K)
+                    <button type="button" onClick={() => navigate('decisions')} className="hover:text-[#172321]">
+                      Decision journal
                     </button>
                   </li>
                 </ul>
               </div>
 
               <div className="space-y-2.5">
-                <div className="font-semibold text-[#111318]">Workspace</div>
+                <div className="font-semibold text-[#172321]">Resources</div>
                 <ul className="space-y-2">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWorkspaceSection('forms');
-                        navigate('workspace');
-                      }}
-                      className="hover:text-[#111318]"
-                    >
-                      Google Forms Sync
+                    <button type="button" onClick={() => navigate('reports')} className="hover:text-[#172321]">
+                      Reports
                     </button>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWorkspaceSection('crm');
-                        navigate('workspace');
-                      }}
-                      className="hover:text-[#111318]"
-                    >
-                      CRM Pipeline
+                    <button type="button" onClick={() => scrollToOverviewSection('evidence-standard')} className="hover:text-[#172321]">
+                      Evidence standard
                     </button>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWorkspaceSection('billing');
-                        navigate('workspace');
-                      }}
-                      className="hover:text-[#111318]"
-                    >
-                      Billing & Usage
+                    <button type="button" onClick={() => navigate('settings')} className="hover:text-[#172321]">
+                      Settings and billing
                     </button>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWorkspaceSection('automations');
-                        navigate('workspace');
-                      }}
-                      className="hover:text-[#111318]"
-                    >
-                      Workflow Rules
-                    </button>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="space-y-2.5">
-                <div className="font-semibold text-[#111318]">Resources</div>
-                <ul className="space-y-2">
-                  <li>
-                    <button type="button" onClick={() => scrollToOverviewSection('roi')} className="hover:text-[#111318]">
-                      ROI Calculator
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={() => scrollToOverviewSection('plans')} className="hover:text-[#111318]">
-                      Plans & Limits
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={() => scrollToOverviewSection('faq')} className="hover:text-[#111318]">
+                    <button type="button" onClick={() => scrollToOverviewSection('faq')} className="hover:text-[#172321]">
                       FAQ
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={handleExportCsv} className="hover:text-[#111318]">
-                      Export CSV
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={handleExportHtml} className="hover:text-[#111318]">
-                      Export HTML Preview
                     </button>
                   </li>
                 </ul>
               </div>
             </div>
-            <div className="max-w-[1360px] mx-auto mt-10 pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#6B7280]">
-              <span>Meridian Workspace · Illustrative SaaS blueprint · No live billing connected</span>
-              <span>Plan quotes only · Ready for buyer to connect STRIPE_SECRET_KEY</span>
+            <div className="max-w-[1200px] mx-auto mt-8 pt-6 border-t border-[#DCE2DC] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#68736F]">
+              <span>Meridian · Independent product · No live billing connected</span>
+              <span>Plan quotes only · No credit card collected</span>
             </div>
           </footer>
         )}
@@ -1655,21 +2353,7 @@ export default function App() {
           }}
         />
 
-        {/* Global Floating Interactive Kip Tour Guide */}
-        {activeView !== 'pulse' && (
-          <KipTourGuide
-            activeView={activeView}
-            tier={subscriptionTier}
-            onNavigateView={(view, sectionId) => {
-              if (sectionId && view === 'overview') {
-                scrollToOverviewSection(sectionId);
-              } else {
-                navigate(view);
-              }
-            }}
-            onOpenUpgrade={() => handleOpenCheckout('starter', 'annual', 3)}
-          />
-        )}
+          </div>
         </div>
       </div>
       </ErrorBoundary>

@@ -572,19 +572,19 @@ export function buildInvoiceQuoteHtml(
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Meridian Order Quote — ${escapeHtml(quoteRef)}</title>
 <style>
-  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#F6F7F9; color:#111318; line-height:1.5; padding:40px 20px; }
-  .sheet { max-width:720px; margin:0 auto; background:#FFFFFF; border:1px solid #E5E7EB; border-radius:12px; padding:40px; }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; border-bottom:1px solid #E5E7EB; padding-bottom:24px; margin-bottom:24px; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#F2F3ED; color:#172321; line-height:1.5; padding:40px 20px; }
+  .sheet { max-width:720px; margin:0 auto; background:#FFFFFF; border:1px solid #DCE2DC; border-radius:12px; padding:40px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; border-bottom:1px solid #DCE2DC; padding-bottom:24px; margin-bottom:24px; }
   .brand { font-size:20px; font-weight:700; letter-spacing:-0.02em; }
-  .accent { color:#F26522; }
-  .muted { color:#6B7280; font-size:12px; }
+  .accent { color:#24786A; }
+  .muted { color:#68736F; font-size:12px; }
   .meta { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; font-size:13px; }
   table { width:100%; border-collapse:collapse; margin-bottom:24px; }
-  th, td { text-align:left; padding:12px 0; border-bottom:1px solid #E5E7EB; font-size:13px; }
-  th { color:#6B7280; font-weight:600; font-size:12px; }
+  th, td { text-align:left; padding:12px 0; border-bottom:1px solid #DCE2DC; font-size:13px; }
+  th { color:#68736F; font-weight:600; font-size:12px; }
   .num { text-align:right; font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums; }
   .total td { font-size:16px; font-weight:700; border-bottom:none; padding-top:16px; }
-  .note { background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; padding:14px; font-size:12px; color:#4B5563; }
+  .note { background:#F2F3ED; border:1px solid #DCE2DC; border-radius:8px; padding:14px; font-size:12px; color:#43504C; }
 </style>
 </head>
 <body>
@@ -652,7 +652,32 @@ export function formatAuthError(error: unknown, hostname?: string): string {
     return `This domain${hostLabel} is not yet allowlisted in Firebase Authentication. Add it under Authentication → Settings → Authorized domains in the Firebase Console.`;
   }
   if (combined.includes('auth/operation-not-allowed')) {
-    return 'Google sign-in is not enabled in the Firebase project yet. Enable Google under Authentication → Sign-in method in the Firebase Console.';
+    return 'This sign-in method is not enabled in Firebase Authentication yet. Enable Email/Password and Google under Authentication → Sign-in method in the Firebase Console.';
+  }
+  if (
+    combined.includes('auth/invalid-credential') ||
+    combined.includes('auth/wrong-password') ||
+    combined.includes('auth/user-not-found')
+  ) {
+    return 'Email or password was not recognized. Check your details or use Forgot password to reset access.';
+  }
+  if (combined.includes('auth/email-already-in-use')) {
+    return 'An account already exists with this email address. Switch to Sign in or reset your password.';
+  }
+  if (combined.includes('auth/weak-password')) {
+    return 'Choose a stronger password with at least 8 characters including letters and numbers.';
+  }
+  if (combined.includes('auth/invalid-email')) {
+    return 'Enter a valid email address to continue.';
+  }
+  if (combined.includes('auth/too-many-requests')) {
+    return 'Too many attempts in a short window. Please wait a few minutes and try again, or reset your password.';
+  }
+  if (combined.includes('auth/user-disabled')) {
+    return 'This account has been disabled. Contact the workspace administrator for assistance.';
+  }
+  if (combined.includes('auth/requires-recent-login')) {
+    return 'For your security, please sign out and sign back in right before deleting your account or changing sensitive credentials.';
   }
   if (combined.includes('auth/popup-blocked')) {
     return 'Your browser blocked the Google sign-in pop-up. Allow pop-ups for this site and click Sign in again.';
@@ -664,11 +689,11 @@ export function formatAuthError(error: unknown, hostname?: string): string {
     return 'Another sign-in window was already open. Complete that window or click Sign in again.';
   }
   if (combined.includes('auth/network-request-failed')) {
-    return 'Network error reaching Google sign-in. Check your connection and try again.';
+    return 'Network error reaching authentication services. Check your connection and try again.';
   }
   if (combined.includes('auth/access-denied') || combined.includes('access_denied')) {
-    return 'Google access was not granted for the requested permissions. Try signing in again and confirming the prompt.';
+    return 'Access was not granted for the requested permissions. Try signing in again and confirming the prompt.';
   }
-  return 'Could not complete Google sign-in. Please allow pop-ups, check your connection, and try again.';
+  return 'Could not complete authentication. Check your details and connection, then try again.';
 }
 

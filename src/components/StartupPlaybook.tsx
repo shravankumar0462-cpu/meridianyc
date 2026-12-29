@@ -70,29 +70,29 @@ export function StartupPlaybook({ onAction }: Props) {
     <section id="playbook" className="scroll-mt-24 max-w-[1360px] mx-auto px-6 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
             <Compass className="w-3.5 h-3.5" />
             YC-Inspired Operating Guide
           </div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172321]">
             Step-by-step guide to building a winning startup
           </h2>
-          <p className="text-sm text-[#4B5563] max-w-2xl">
+          <p className="text-sm text-[#43504C] max-w-2xl">
             Check off each execution milestone from first customer discovery to automated weekly growth. Progress saves automatically in your browser.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <div className="text-right">
-            <div className="text-xs font-mono text-[#6B7280]">Checklist Progress</div>
-            <div className="text-lg font-mono font-semibold text-[#111318] tabular-nums">
+            <div className="text-xs font-mono text-[#68736F]">Checklist Progress</div>
+            <div className="text-lg font-mono font-semibold text-[#172321] tabular-nums">
               {progress.completedCount}/{progress.totalCount} · {progress.percent}%
             </div>
           </div>
           <button
             type="button"
             onClick={handleExportReport}
-            className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="h-9 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             {reportExported ? (
               <>
@@ -101,7 +101,7 @@ export function StartupPlaybook({ onAction }: Props) {
               </>
             ) : (
               <>
-                <FileText className="w-3.5 h-3.5 text-[#F26522]" />
+                <FileText className="w-3.5 h-3.5 text-[#24786A]" />
                 Share Progress Report
               </>
             )}
@@ -112,7 +112,7 @@ export function StartupPlaybook({ onAction }: Props) {
               onClick={resetProgress}
               title="Reset checklist"
               aria-label="Reset playbook checklist"
-              className="h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#6B7280] hover:text-[#111318] inline-flex items-center justify-center transition-colors"
+              className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#68736F] hover:text-[#172321] inline-flex items-center justify-center transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -121,9 +121,9 @@ export function StartupPlaybook({ onAction }: Props) {
       </div>
 
       {/* Overall progress hairline */}
-      <div className="h-1.5 rounded-full bg-[#F3F4F6] overflow-hidden">
+      <div className="h-1.5 rounded-full bg-[#EAECE5] overflow-hidden">
         <motion.div
-          className="h-full bg-[#F26522] rounded-full"
+          className="h-full bg-[#24786A] rounded-full"
           initial={false}
           animate={{ width: `${progress.percent}%` }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -144,8 +144,8 @@ export function StartupPlaybook({ onAction }: Props) {
                 onClick={() => setSelectedStageId(stage.id)}
                 className={`w-full rounded-xl border p-4 text-left transition-colors flex items-center justify-between gap-3 ${
                   active
-                    ? 'border-[#F26522] bg-[#FFF4EE]'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                    ? 'border-[#24786A] bg-[#EAF3F0]'
+                    : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -154,18 +154,18 @@ export function StartupPlaybook({ onAction }: Props) {
                       complete
                         ? 'bg-emerald-600 text-white'
                         : active
-                        ? 'bg-[#F26522] text-white'
-                        : 'bg-[#F6F7F9] text-[#4B5563]'
+                        ? 'bg-[#24786A] text-white'
+                        : 'bg-[#F2F3ED] text-[#43504C]'
                     }`}
                   >
                     {complete ? <Check className="w-3.5 h-3.5" /> : stage.stepNumber}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#111318] truncate">{stage.title}</div>
-                    <div className="text-[11px] font-mono text-[#6B7280]">{stage.timeframe}</div>
+                    <div className="text-sm font-semibold text-[#172321] truncate">{stage.title}</div>
+                    <div className="text-[11px] font-mono text-[#68736F]">{stage.timeframe}</div>
                   </div>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-[#6B7280] shrink-0">
+                <span className="text-xs font-mono tabular-nums text-[#68736F] shrink-0">
                   {stat.done}/{stat.total}
                 </span>
               </button>
@@ -182,21 +182,21 @@ export function StartupPlaybook({ onAction }: Props) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="h-full rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 flex flex-col justify-between gap-6"
+              className="h-full rounded-2xl border border-[#DCE2DC] bg-white p-6 sm:p-8 flex flex-col justify-between gap-6"
             >
               <div className="space-y-5">
                 <div className="space-y-1.5">
-                  <div className="text-xs font-mono text-[#F26522]">
+                  <div className="text-xs font-mono text-[#24786A]">
                     Phase {activeStage.stepNumber} · {activeStage.timeframe}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111318]">
+                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#172321]">
                     {activeStage.title}
                   </h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">{activeStage.goal}</p>
+                  <p className="text-sm text-[#43504C] leading-relaxed">{activeStage.goal}</p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3 text-xs text-[#4B5563]">
-                  <span className="font-mono font-semibold text-[#111318] mr-1.5">Core rule:</span>
+                <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] px-4 py-3 text-xs text-[#43504C]">
+                  <span className="font-mono font-semibold text-[#172321] mr-1.5">Core rule:</span>
                   {activeStage.principle}
                 </div>
 
@@ -211,14 +211,14 @@ export function StartupPlaybook({ onAction }: Props) {
                         className={`w-full rounded-xl border p-3.5 text-left flex items-start gap-3 transition-colors ${
                           checked
                             ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200'
-                            : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] dark:border-[#2A3140] dark:bg-[#171B24] dark:hover:border-[#3A4356] dark:text-[#F4F6FA]'
+                            : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] dark:border-[#2A3140] dark:bg-[#171B24] dark:hover:border-[#3A4356] dark:text-[#F4F6FA]'
                         }`}
                       >
                         <span
                           className={`mt-0.5 h-5 w-5 rounded border inline-flex items-center justify-center shrink-0 transition-colors ${
                             checked
                               ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500'
-                              : 'border-[#D1D5DB] bg-white dark:border-[#4B5670] dark:bg-[#0E1117]'
+                              : 'border-[#C6CFC7] bg-white dark:border-[#4B5670] dark:bg-[#0E1117]'
                           }`}
                         >
                           {checked && <Check className="w-3.5 h-3.5" />}
@@ -232,14 +232,14 @@ export function StartupPlaybook({ onAction }: Props) {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#6B7280] font-mono">
+              <div className="pt-4 border-t border-[#DCE2DC] flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-[#68736F] font-mono">
                   Saved locally · Zero sign-in needed to start
                 </span>
                 <button
                   type="button"
                   onClick={() => onAction(activeStage.actionTarget)}
-                  className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   {activeStage.actionLabel}
                   <ArrowRight className="w-3.5 h-3.5" />

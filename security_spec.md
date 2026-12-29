@@ -11,6 +11,8 @@
 8. `ActivityEvent` records are append-only (no `update` allowed) and strictly owned by `request.auth.uid`.
 9. `AutomationRule` enforces bounded `runCount` increments and strict `triggerType` enum validation.
 10. `WorkspaceSettings` only permits document ID `org` and enforces valid `orgSlug` regex (`^[a-z0-9\-]+$`), `planTier`, `billingCycle`, and bounded `seatCount` (1..5000).
+11. Verified owners may delete their own `/users/{userId}/profile/info` and `/users/{userId}/settings/org` documents to complete full account and data deletion.
+12. Collaborative `/teams/{teamId}` workspaces are strictly isolated: zero public reads, bounded `memberUids` list (`1..20` entries, always containing `ownerId`), owner-only member management and team deletion, and master-gate membership checks on every `/teams/{teamId}/notes/{noteId}` operation.
 
 ## 2. Dirty Dozen Payloads (Must All Be Denied)
 1. Unauthenticated read of `/users/u1/profile/info`.
@@ -28,3 +30,9 @@
 13. Mutating an existing `ActivityEvent` document (append-only enforcement).
 14. Setting invalid `orgSlug: "My Org!"` or `seatCount: 99999` on `/users/u1/settings/org`.
 15. Writing `/users/u1/settings/arbitrary` instead of `docId == 'org'`.
+16. Deleting `/users/u2/profile/info` or `/users/u2/settings/org` while signed in as `u1`.
+17. Reading or listing `/teams/{teamId}` when `request.auth.uid` is not in `memberUids`.
+18. Adding a 21st member to `/teams/{teamId}` or removing `ownerId` from `memberUids`.
+19. Creating a `/teams/{teamId}/notes/{noteId}` note as a non-member or with spoofed `authorId`.
+20. Calling `GET /api/auth/session` or `POST /api/gemini/form-questions` without a valid verified Firebase ID token.
+

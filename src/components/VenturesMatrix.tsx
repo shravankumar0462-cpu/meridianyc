@@ -215,10 +215,10 @@ export function VenturesMatrix({
     <div className="max-w-[1360px] mx-auto px-6 py-10 space-y-7 pb-24">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#111318]">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#172321]">
             YC Startup Library
           </h1>
-          <p className="text-sm text-[#4B5563] mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-sm text-[#43504C] mt-1.5 max-w-2xl leading-relaxed">
             {tier === 'free'
               ? 'Free Preview includes starter tracks #01–#06 unlocked. Upgrade to Starter ($39/mo) to open the full expanding library, unit economics, side-by-side compare, and the synergy map.'
               : 'Browse every Y Combinator Request-for-Startups track plus weekly additions, select any two to compare unit economics side by side, or open a track to edit allocations and draft memos.'}
@@ -243,7 +243,7 @@ export function VenturesMatrix({
                 <button
                   type="button"
                   onClick={() => setConfirmResetOpen(false)}
-                  className="text-[#4B5563] hover:text-[#111318]"
+                  className="text-[#43504C] hover:text-[#172321]"
                 >
                   Cancel
                 </button>
@@ -252,7 +252,7 @@ export function VenturesMatrix({
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(true)}
-                className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs font-medium text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:bg-[#F2F3ED] text-xs font-medium text-[#43504C] hover:text-[#172321] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset edits
@@ -264,29 +264,29 @@ export function VenturesMatrix({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="Open command palette"
-              className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+              className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:bg-[#F2F3ED] text-xs text-[#43504C] hover:text-[#172321] inline-flex items-center gap-2 whitespace-nowrap transition-colors"
             >
               <span>Quick Jump</span>
-              <span className="font-mono text-[11px] text-[#6B7280]">⌘K</span>
+              <span className="font-mono text-[11px] text-[#68736F]">⌘K</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleExportCsv}
-            className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:bg-[#F2F3ED] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
           >
-            {canExport ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5 text-[#6B7280]" />}
+            {canExport ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5 text-[#68736F]" />}
             CSV
           </button>
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F6F7F9] border border-[#E5E7EB]">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F2F3ED] border border-[#DCE2DC]">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 viewMode === 'grid'
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
+                  ? 'bg-white text-[#172321] shadow-xs'
+                  : 'text-[#43504C] hover:text-[#172321]'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -298,8 +298,8 @@ export function VenturesMatrix({
               aria-label="Table view"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
+                  ? 'bg-white text-[#172321] shadow-xs'
+                  : 'text-[#43504C] hover:text-[#172321]'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -311,8 +311,8 @@ export function VenturesMatrix({
               aria-label="Synergy map view"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 viewMode === 'synergy'
-                  ? 'bg-white text-[#111318] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111318]'
+                  ? 'bg-white text-[#172321] shadow-xs'
+                  : 'text-[#43504C] hover:text-[#172321]'
               }`}
             >
               <Network className="w-3.5 h-3.5" />
@@ -325,7 +325,7 @@ export function VenturesMatrix({
       {/* Search + Semantic Match Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#68736F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
@@ -340,14 +340,14 @@ export function VenturesMatrix({
             }}
             placeholder="Search by title, track number, or describe a problem…"
             aria-label="Search startup tracks"
-            className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111318] placeholder:text-[#6B7280] focus:border-[#F26522] focus:outline-none"
+            className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#C6CFC7] bg-white text-sm text-[#172321] placeholder:text-[#68736F] focus:border-[#24786A] focus:outline-none"
           />
         </div>
         <button
           type="button"
           onClick={runSemanticSearch}
           disabled={semanticLoading || !searchQuery.trim()}
-          className="h-11 px-5 rounded-lg bg-[#111318] hover:bg-[#1F2937] disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
+          className="h-11 px-5 rounded-lg bg-[#172321] hover:bg-[#172321] disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
         >
           {semanticLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -362,7 +362,7 @@ export function VenturesMatrix({
           <button
             type="button"
             onClick={clearSemantic}
-            className="h-11 px-4 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="h-11 px-4 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#F2F3ED] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <X className="w-3.5 h-3.5" />
             Clear Match
@@ -377,13 +377,13 @@ export function VenturesMatrix({
       )}
 
       {semanticMatches && (
-        <div className="text-xs text-[#4B5563]">
+        <div className="text-xs text-[#43504C]">
           Showing top {filtered.length} semantic matches ranked by embedding similarity.
         </div>
       )}
 
       {/* Division Filter Tabs + Stage & Sort Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#DCE2DC]">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
           <button
             type="button"
@@ -393,8 +393,8 @@ export function VenturesMatrix({
             }}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               divisionFilter === 'all'
-                ? 'bg-[#111318] text-white'
-                : 'text-[#4B5563] hover:text-[#111318] hover:bg-[#F3F4F6]'
+                ? 'bg-[#172321] text-white'
+                : 'text-[#43504C] hover:text-[#172321] hover:bg-[#EAECE5]'
             }`}
           >
             All Tracks
@@ -409,8 +409,8 @@ export function VenturesMatrix({
               }}
               className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 divisionFilter === div.id
-                  ? 'bg-[#111318] text-white'
-                  : 'text-[#4B5563] hover:text-[#111318] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#172321] text-white'
+                  : 'text-[#43504C] hover:text-[#172321] hover:bg-[#EAECE5]'
               }`}
             >
               {div.shortName}
@@ -423,24 +423,24 @@ export function VenturesMatrix({
               aria-pressed={shortlistedOnly}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 shortlistedOnly
-                  ? 'bg-[#FFF4EE] text-[#C84A12] border border-[#F26522]'
-                  : 'text-[#4B5563] hover:text-[#111318] hover:bg-[#F3F4F6]'
+                  ? 'bg-[#EAF3F0] text-[#C84A12] border border-[#24786A]'
+                  : 'text-[#43504C] hover:text-[#172321] hover:bg-[#EAECE5]'
               }`}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${shortlistedOnly ? 'fill-[#F26522]' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${shortlistedOnly ? 'fill-[#24786A]' : ''}`} />
               Shortlist ({watchlist.length})
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <label className="text-xs text-[#4B5563] flex items-center gap-1.5 whitespace-nowrap">
+          <label className="text-xs text-[#43504C] flex items-center gap-1.5 whitespace-nowrap">
             <span>Stage</span>
             <select
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value as VentureIdea['status'] | 'all')}
               aria-label="Filter by stage"
-              className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+              className="rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-1.5 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
             >
               <option value="all">All Stages</option>
               <option value="research">Research</option>
@@ -449,7 +449,7 @@ export function VenturesMatrix({
               <option value="active">Active</option>
             </select>
           </label>
-          <label className="text-xs text-[#4B5563] flex items-center gap-1.5 whitespace-nowrap">
+          <label className="text-xs text-[#43504C] flex items-center gap-1.5 whitespace-nowrap">
             <span>Sort</span>
             <select
               value={sortBy}
@@ -457,7 +457,7 @@ export function VenturesMatrix({
                 setSortBy(e.target.value as 'number' | 'tam' | 'allocated' | 'conviction')
               }
               aria-label="Sort ventures"
-              className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+              className="rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-1.5 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
             >
               <option value="number">Track Number</option>
               <option value="tam">Highest TAM</option>
@@ -473,26 +473,26 @@ export function VenturesMatrix({
         canSynergy ? (
           <SynergyGraph ventures={enrichedVentures} onOpenVenture={onOpenVenture} />
         ) : (
-          <div className="relative rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden">
+          <div className="relative rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
             <div className="blur-[6px] opacity-60 pointer-events-none select-none">
               <SynergyGraph ventures={enrichedVentures} onOpenVenture={() => {}} />
             </div>
             <div className="absolute inset-0 flex items-center justify-center bg-white/45 p-6">
-              <div className="max-w-md w-full rounded-2xl border border-[#E5E7EB] bg-white p-7 text-center shadow-xl space-y-4">
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+              <div className="max-w-md w-full rounded-2xl border border-[#DCE2DC] bg-white p-7 text-center shadow-xl space-y-4">
+                <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
                   <Lock className="w-3.5 h-3.5" />
                   <span>Starter · $39/mo (annual)</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#111318]">
+                <h3 className="text-xl font-semibold text-[#172321]">
                   Unlock the Full Synergy Network
                 </h3>
-                <p className="text-xs text-[#4B5563] leading-relaxed">
+                <p className="text-xs text-[#43504C] leading-relaxed">
                   Explore how aerospace, robotics, semiconductors, AI agents, and fintech compound across the entire Request-for-Startups graph.
                 </p>
                 <button
                   type="button"
                   onClick={() => onTriggerPaywall?.('synergy-network')}
-                  className="w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors"
+                  className="w-full h-10 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors"
                 >
                   Unlock Synergy Map
                 </button>
@@ -501,9 +501,9 @@ export function VenturesMatrix({
           </div>
         )
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-12 text-center">
-          <h3 className="text-base font-semibold text-[#111318]">No tracks match your filter</h3>
-          <p className="text-sm text-[#4B5563] mt-1">
+        <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-12 text-center">
+          <h3 className="text-base font-semibold text-[#172321]">No tracks match your filter</h3>
+          <p className="text-sm text-[#43504C] mt-1">
             Clear your search term or reset back to all tracks.
           </p>
           <button
@@ -516,7 +516,7 @@ export function VenturesMatrix({
               setSortBy('number');
               clearSemantic();
             }}
-            className="mt-4 px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold"
+            className="mt-4 px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold"
           >
             Reset Filters
           </button>
@@ -542,10 +542,10 @@ export function VenturesMatrix({
                 transition={{ duration: 0.2, delay: Math.min(idx * 0.01, 0.2) }}
                 className={`group rounded-xl border p-5 transition-colors flex flex-col justify-between gap-4 h-full ${
                   selectedForCompare
-                    ? 'border-[#F26522] ring-1 ring-[#F26522]/25 bg-white'
+                    ? 'border-[#24786A] ring-1 ring-[#24786A]/25 bg-white'
                     : unlocked
-                    ? 'border-[#E5E7EB] bg-white hover:border-[#9CA3AF]'
-                    : 'border-[#E5E7EB] bg-[#F9FAFB]/70 hover:border-[#F26522]/60'
+                    ? 'border-[#DCE2DC] bg-white hover:border-[#9CA3AF]'
+                    : 'border-[#DCE2DC] bg-[#F2F3ED]/70 hover:border-[#24786A]/60'
                 }`}
               >
                 <button
@@ -553,36 +553,36 @@ export function VenturesMatrix({
                   onClick={openOrPaywall}
                   className="text-left space-y-2.5 flex-1 flex flex-col"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6B7280] w-full">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#68736F] w-full">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono tabular-nums font-semibold text-[#F26522] shrink-0">
+                      <span className="font-mono tabular-nums font-semibold text-[#24786A] shrink-0">
                         {String(venture.number).padStart(2, '0')}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="truncate">{venture.division}</span>
                     </div>
                     {unlocked ? (
-                      <ArrowUpRight className="w-4 h-4 text-[#6B7280] group-hover:text-[#111318] transition-colors shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 text-[#68736F] group-hover:text-[#172321] transition-colors shrink-0" />
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6B7280] shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#68736F] shrink-0">
                         <Lock className="w-3 h-3" />
                         Starter
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-semibold text-[#111318] leading-snug">
+                  <h3 className="text-base font-semibold text-[#172321] leading-snug">
                     {venture.title}
                   </h3>
-                  <p className={`text-xs text-[#4B5563] leading-relaxed line-clamp-2 ${unlocked ? '' : 'blur-[3px] select-none'}`}>
+                  <p className={`text-xs text-[#43504C] leading-relaxed line-clamp-2 ${unlocked ? '' : 'blur-[3px] select-none'}`}>
                     {venture.summary}
                   </p>
                 </button>
 
-                <div className="flex items-center justify-between gap-2 text-xs pt-3 border-t border-[#F0F1F4] text-[#4B5563] tabular-nums">
+                <div className="flex items-center justify-between gap-2 text-xs pt-3 border-t border-[#EAECE5] text-[#43504C] tabular-nums">
                   <button
                     type="button"
                     onClick={openOrPaywall}
-                    className="font-mono hover:text-[#111318] transition-colors text-left"
+                    className="font-mono hover:text-[#172321] transition-colors text-left"
                   >
                     {unlocked ? (
                       <>
@@ -592,7 +592,7 @@ export function VenturesMatrix({
                           : `$${venture.allocatedMillions.toLocaleString('en-US')}M`}
                       </>
                     ) : (
-                      <span className="text-[#6B7280]">TAM — · Capital —</span>
+                      <span className="text-[#68736F]">TAM — · Capital —</span>
                     )}
                   </button>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -610,7 +610,7 @@ export function VenturesMatrix({
                                   x: rect.left + rect.width / 2,
                                   y: rect.top + rect.height / 2,
                                   count: 16,
-                                  palette: ['#F26522', '#FFA072', '#F59E0B', '#FFFFFF'],
+                                  palette: ['#24786A', '#BBD7D0', '#F59E0B', '#FFFFFF'],
                                 });
                               }
                             }}
@@ -618,12 +618,12 @@ export function VenturesMatrix({
                             aria-label={`${watchlist.includes(venture.number) ? 'Remove' : 'Save'} ${venture.title} ${watchlist.includes(venture.number) ? 'from' : 'to'} shortlist`}
                             className={`p-1.5 rounded-md border transition-colors ${
                               watchlist.includes(venture.number)
-                                ? 'border-[#F26522] bg-[#FFF4EE] text-[#F26522]'
-                                : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] hover:text-[#111318] hover:border-[#D1D5DB]'
+                                ? 'border-[#24786A] bg-[#EAF3F0] text-[#24786A]'
+                                : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#68736F] hover:text-[#172321] hover:border-[#C6CFC7]'
                             }`}
                           >
                             <Bookmark
-                              className={`w-3 h-3 ${watchlist.includes(venture.number) ? 'fill-[#F26522]' : ''}`}
+                              className={`w-3 h-3 ${watchlist.includes(venture.number) ? 'fill-[#24786A]' : ''}`}
                             />
                           </button>
                         )}
@@ -634,8 +634,8 @@ export function VenturesMatrix({
                           aria-label={`${selectedForCompare ? 'Remove' : 'Add'} ${venture.title} ${selectedForCompare ? 'from' : 'to'} comparison`}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap ${
                             selectedForCompare
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#C84A12]'
-                              : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563] hover:text-[#111318] hover:border-[#D1D5DB]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#C84A12]'
+                              : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#43504C] hover:text-[#172321] hover:border-[#C6CFC7]'
                           }`}
                         >
                           {selectedForCompare ? (
@@ -650,7 +650,7 @@ export function VenturesMatrix({
                       <button
                         type="button"
                         onClick={openOrPaywall}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#F26522] hover:bg-[#FFF4EE] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#24786A] hover:bg-[#EAF3F0] transition-colors whitespace-nowrap"
                       >
                         Unlock
                       </button>
@@ -662,10 +662,10 @@ export function VenturesMatrix({
           })}
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-x-auto">
+        <div className="rounded-xl border border-[#DCE2DC] bg-white overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[740px]">
             <thead>
-              <tr className="border-b border-[#E5E7EB] text-xs text-[#6B7280] bg-[#F9FAFB]">
+              <tr className="border-b border-[#DCE2DC] text-xs text-[#68736F] bg-[#F2F3ED]">
                 <th className="py-3 px-4 font-medium w-14">#</th>
                 <th className="py-3 px-4 font-medium">Startup Track</th>
                 <th className="py-3 px-4 font-medium">Operating Group</th>
@@ -676,7 +676,7 @@ export function VenturesMatrix({
                 <th className="py-3 px-4 font-medium text-right w-28">Compare</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0F1F4] text-xs">
+            <tbody className="divide-y divide-[#EAECE5] text-xs">
               {filtered.map((v) => {
                 const selectedForCompare = compareIds.includes(v.number);
                 const unlocked = isVentureUnlocked(tier, v.number, bonusUnlocked);
@@ -688,51 +688,51 @@ export function VenturesMatrix({
                   <tr
                     key={v.number}
                     className={`transition-colors ${
-                      selectedForCompare ? 'bg-[#FFF7F3]' : 'hover:bg-[#F9FAFB]'
+                      selectedForCompare ? 'bg-[#EAF3F0]' : 'hover:bg-[#F2F3ED]'
                     }`}
                   >
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 font-mono tabular-nums font-semibold text-[#F26522] cursor-pointer"
+                      className="py-3 px-4 font-mono tabular-nums font-semibold text-[#24786A] cursor-pointer"
                     >
                       {String(v.number).padStart(2, '0')}
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 font-medium text-[#111318] cursor-pointer hover:text-[#F26522]"
+                      className="py-3 px-4 font-medium text-[#172321] cursor-pointer hover:text-[#24786A]"
                     >
                       <span className="inline-flex items-center gap-2">
                         <span>{v.title}</span>
-                        {!unlocked && <Lock className="w-3 h-3 text-[#6B7280]" />}
+                        {!unlocked && <Lock className="w-3 h-3 text-[#68736F]" />}
                       </span>
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 text-[#4B5563] whitespace-nowrap cursor-pointer"
+                      className="py-3 px-4 text-[#43504C] whitespace-nowrap cursor-pointer"
                     >
                       {v.division}
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 text-right font-mono tabular-nums text-[#111318] cursor-pointer"
+                      className="py-3 px-4 text-right font-mono tabular-nums text-[#172321] cursor-pointer"
                     >
                       {unlocked ? `$${v.tamBillions.toLocaleString('en-US')}B` : '—'}
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 text-right font-mono tabular-nums text-[#374151] cursor-pointer"
+                      className="py-3 px-4 text-right font-mono tabular-nums text-[#364440] cursor-pointer"
                     >
                       {unlocked ? `$${v.allocatedMillions.toLocaleString('en-US')}M` : '—'}
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 text-right font-mono tabular-nums text-[#374151] cursor-pointer"
+                      className="py-3 px-4 text-right font-mono tabular-nums text-[#364440] cursor-pointer"
                     >
                       {unlocked ? `${v.convictionScore}%` : '—'}
                     </td>
                     <td
                       onClick={openOrPaywall}
-                      className="py-3 px-4 text-[#4B5563] capitalize whitespace-nowrap cursor-pointer"
+                      className="py-3 px-4 text-[#43504C] capitalize whitespace-nowrap cursor-pointer"
                     >
                       {unlocked ? v.status : 'Starter'}
                     </td>
@@ -744,8 +744,8 @@ export function VenturesMatrix({
                           aria-pressed={selectedForCompare}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors ${
                             selectedForCompare
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#C84A12]'
-                              : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111318]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#C84A12]'
+                              : 'border-[#DCE2DC] bg-white text-[#43504C] hover:text-[#172321]'
                           }`}
                         >
                           {selectedForCompare ? 'Selected' : 'Select'}
@@ -754,7 +754,7 @@ export function VenturesMatrix({
                         <button
                           type="button"
                           onClick={openOrPaywall}
-                          className="text-[11px] font-semibold text-[#F26522] hover:underline"
+                          className="text-[11px] font-semibold text-[#24786A] hover:underline"
                         >
                           Unlock
                         </button>
@@ -776,22 +776,22 @@ export function VenturesMatrix({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 w-[min(680px,92vw)] rounded-xl border border-[#D1D5DB] bg-white shadow-[0_8px_24px_rgba(17,19,24,0.12)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 w-[min(680px,92vw)] rounded-xl border border-[#C6CFC7] bg-white shadow-[0_8px_24px_rgba(17,19,24,0.12)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
           >
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#111318]">
-              <GitCompareArrows className="w-4 h-4 text-[#F26522] shrink-0" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#172321]">
+              <GitCompareArrows className="w-4 h-4 text-[#24786A] shrink-0" />
               <span className="font-medium">
                 {comparedVentures.map((v) => `#${String(v.number).padStart(2, '0')} ${v.title}`).join(' vs ')}
               </span>
               {comparedVentures.length === 1 && (
-                <span className="text-[#6B7280]">· Pick 1 more track</span>
+                <span className="text-[#68736F]">· Pick 1 more track</span>
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setCompareIds([])}
-                className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#4B5563] hover:text-[#111318]"
+                className="px-3 py-1.5 rounded-lg border border-[#DCE2DC] text-xs font-medium text-[#43504C] hover:text-[#172321]"
               >
                 Clear
               </button>
@@ -799,7 +799,7 @@ export function VenturesMatrix({
                 type="button"
                 disabled={comparedVentures.length < 2}
                 onClick={() => setCompareModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-40 text-xs font-semibold text-white whitespace-nowrap"
+                className="px-3.5 py-1.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-40 text-xs font-semibold text-white whitespace-nowrap"
               >
                 Compare Side by Side
               </button>
@@ -816,7 +816,7 @@ export function VenturesMatrix({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCompareModalOpen(false)}
-            className="fixed inset-0 z-50 bg-[#111318]/45 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#172321]/45 flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-label="Compare two startup tracks"
@@ -827,12 +827,12 @@ export function VenturesMatrix({
               exit={{ opacity: 0, scale: 0.98, y: 8 }}
               transition={{ duration: 0.16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white shadow-xl"
+              className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl border border-[#DCE2DC] bg-white shadow-xl"
             >
-              <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] px-6 py-4">
+              <div className="flex items-center justify-between gap-4 border-b border-[#DCE2DC] px-6 py-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#111318]">Side-by-Side Comparison</h2>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h2 className="text-lg font-semibold text-[#172321]">Side-by-Side Comparison</h2>
+                  <p className="text-xs text-[#68736F] mt-0.5">
                     Baseline unit economics, capital allocation, and thesis overlap.
                   </p>
                 </div>
@@ -840,7 +840,7 @@ export function VenturesMatrix({
                   type="button"
                   onClick={() => setCompareModalOpen(false)}
                   aria-label="Close comparison modal"
-                  className="p-2 rounded-lg text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6]"
+                  className="p-2 rounded-lg text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -849,30 +849,30 @@ export function VenturesMatrix({
               <div className="overflow-x-auto">
                 <table className="w-full table-fixed text-left border-collapse min-w-[540px]">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB]">
-                      <th className="py-3.5 px-6 text-xs font-medium text-[#6B7280] w-[24%]">Metric</th>
+                    <tr className="border-b border-[#DCE2DC] bg-[#F2F3ED]">
+                      <th className="py-3.5 px-6 text-xs font-medium text-[#68736F] w-[24%]">Metric</th>
                       {comparedVentures.map((v) => (
                         <th key={v.number} className="py-3.5 px-6 w-[38%] align-top">
-                          <div className="font-mono text-xs text-[#F26522] font-semibold truncate">
+                          <div className="font-mono text-xs text-[#24786A] font-semibold truncate">
                             #{String(v.number).padStart(2, '0')} · {v.division}
                           </div>
-                          <div className="text-sm font-semibold text-[#111318] mt-0.5">{v.title}</div>
+                          <div className="text-sm font-semibold text-[#172321] mt-0.5">{v.title}</div>
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F1F4] text-xs">
+                  <tbody className="divide-y divide-[#EAECE5] text-xs">
                     {[
                       {
                         label: 'Stage',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <span className="capitalize font-medium text-[#111318]">{v.status}</span>
+                          <span className="capitalize font-medium text-[#172321]">{v.status}</span>
                         ),
                       },
                       {
                         label: 'Estimated TAM',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <span className="font-mono tabular-nums font-semibold text-[#111318]">
+                          <span className="font-mono tabular-nums font-semibold text-[#172321]">
                             ${v.tamBillions.toLocaleString('en-US')}B
                           </span>
                         ),
@@ -880,7 +880,7 @@ export function VenturesMatrix({
                       {
                         label: 'Capital Modelled',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <span className="font-mono tabular-nums text-[#111318]">
+                          <span className="font-mono tabular-nums text-[#172321]">
                             ${v.allocatedMillions.toLocaleString('en-US')}M
                           </span>
                         ),
@@ -888,7 +888,7 @@ export function VenturesMatrix({
                       {
                         label: 'Conviction Score',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <span className="font-mono tabular-nums text-[#F26522] font-semibold">
+                          <span className="font-mono tabular-nums text-[#24786A] font-semibold">
                             {v.convictionScore}%
                           </span>
                         ),
@@ -898,7 +898,7 @@ export function VenturesMatrix({
                         render: (v: (typeof comparedVentures)[number]) => {
                           const m = computeVentureModel(v.number, v.primaryDefault, v.secondaryDefault);
                           return (
-                            <span className="font-mono tabular-nums text-[#111318]">
+                            <span className="font-mono tabular-nums text-[#172321]">
                               {m.marginPct}% margin · ${m.annualSavingsM.toLocaleString('en-US')}M/yr
                             </span>
                           );
@@ -909,7 +909,7 @@ export function VenturesMatrix({
                         render: (v: (typeof comparedVentures)[number]) => {
                           const m = computeVentureModel(v.number, v.primaryDefault, v.secondaryDefault);
                           return (
-                            <span className="text-[#374151]">
+                            <span className="text-[#364440]">
                               {m.metricLabel}: <span className="font-mono font-medium">{m.metricValue}</span>
                             </span>
                           );
@@ -918,7 +918,7 @@ export function VenturesMatrix({
                       {
                         label: 'Connected Tracks',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <span className="font-mono text-[#4B5563]">
+                          <span className="font-mono text-[#43504C]">
                             {v.synergies.map((n) => `#${String(n).padStart(2, '0')}`).join(', ')}
                           </span>
                         ),
@@ -926,12 +926,12 @@ export function VenturesMatrix({
                       {
                         label: 'Core Thesis',
                         render: (v: (typeof comparedVentures)[number]) => (
-                          <p className="text-[#4B5563] leading-relaxed">{v.thesis}</p>
+                          <p className="text-[#43504C] leading-relaxed">{v.thesis}</p>
                         ),
                       },
                     ].map((row) => (
                       <tr key={row.label}>
-                        <td className="py-3 px-6 font-medium text-[#6B7280] align-top">{row.label}</td>
+                        <td className="py-3 px-6 font-medium text-[#68736F] align-top">{row.label}</td>
                         {comparedVentures.map((v) => (
                           <td key={v.number} className="py-3 px-6 align-top">
                             {row.render(v)}
@@ -939,9 +939,9 @@ export function VenturesMatrix({
                         ))}
                       </tr>
                     ))}
-                    <tr className="bg-[#F9FAFB]">
-                      <td className="py-3.5 px-6 text-[#6B7280]">Shared links</td>
-                      <td colSpan={2} className="py-3.5 px-6 text-[#111318]">
+                    <tr className="bg-[#F2F3ED]">
+                      <td className="py-3.5 px-6 text-[#68736F]">Shared links</td>
+                      <td colSpan={2} className="py-3.5 px-6 text-[#172321]">
                         {sharedSynergies.length > 0
                           ? `Both connect to ${sharedSynergies.map((n) => `#${String(n).padStart(2, '0')}`).join(', ')}`
                           : 'No direct shared link — complementary operating tracks.'}
@@ -951,14 +951,14 @@ export function VenturesMatrix({
                 </table>
               </div>
 
-              <div className="border-t border-[#E5E7EB] px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-[#F9FAFB]">
+              <div className="border-t border-[#DCE2DC] px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-[#F2F3ED]">
                 <button
                   type="button"
                   onClick={() => {
                     setCompareIds([]);
                     setCompareModalOpen(false);
                   }}
-                  className="text-xs font-medium text-[#4B5563] hover:text-[#111318]"
+                  className="text-xs font-medium text-[#43504C] hover:text-[#172321]"
                 >
                   Clear selection
                 </button>
@@ -971,7 +971,7 @@ export function VenturesMatrix({
                         setCompareModalOpen(false);
                         onOpenVenture(v);
                       }}
-                      className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#111318]"
+                      className="h-9 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-semibold text-[#172321]"
                     >
                       Edit #{String(v.number).padStart(2, '0')}
                     </button>

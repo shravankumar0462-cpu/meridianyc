@@ -49,7 +49,7 @@ export const FEATURE_GATES: Record<FeatureKey, FeatureGateSpec> = {
     minTier: 'starter',
     title: 'Full Startup Library',
     headline: 'Unlock every Y Combinator startup thesis & weekly drop',
-    summary: 'Free Preview includes starter tracks #01–#06. Subscribe to open the entire expanding library, full unit economics, and interactive modeling sliders.',
+    summary: 'Free Preview includes starter tracks #01–#06, all free toolkit guides, and the full Validation workspace. Starter opens the remaining library tracks, unit economics, and deeper analysis.',
     benefits: [
       'Complete market TAM, margin, and allocation models for every track',
       'Editable conviction scores and thesis notes synced to your account',
@@ -109,7 +109,7 @@ export const FEATURE_GATES: Record<FeatureKey, FeatureGateSpec> = {
     minTier: 'starter',
     title: 'Full 3D Spatial Controls',
     headline: 'Unlock every 3D camera, exploded view & laser link',
-    summary: 'Free Preview shows the Overview orbit. Subscribe to inspect the Station, Swarm, Launch, and Ocean Node close-ups, exploded assembly slider, and optical data links.',
+    summary: 'Free Preview shows the Overview orbit. Starter adds close-up Station, Swarm, Launch, and Ocean Node views, the exploded assembly slider, and optical data links.',
     benefits: [
       '5 cinematic camera presets with smooth damped transitions',
       'Real-time exploded assembly slider for orbital hardware',
@@ -121,7 +121,7 @@ export const FEATURE_GATES: Record<FeatureKey, FeatureGateSpec> = {
     minTier: 'starter',
     title: 'Deep Reasoning Advisor',
     headline: 'Unlock high-depth strategy reasoning',
-    summary: 'Free Preview includes 2 Fast prompts. Subscribe to Starter for high-depth reasoning, multi-turn strategy critiques, and expanded monthly quota.',
+    summary: 'Free Preview includes 2 Fast prompts. Starter adds high-depth reasoning, multi-turn strategy critiques, and expanded monthly quota.',
     benefits: [
       '250+ monthly strategy memos and deep reasoning prompts',
       'Six specialist lenses (Operating Partner, Aerospace, Quant, Bio)',
@@ -217,7 +217,7 @@ export const FEATURE_GATES: Record<FeatureKey, FeatureGateSpec> = {
     minTier: 'starter',
     title: 'Live Track Steals & Multi-Bidding',
     headline: 'Steal high-conviction tracks & unlock 2,500 FC',
-    summary: 'Free Preview includes 1 demo bid on tracks #01–#06 (500 FC). Subscribe to Starter for 2,500 Founder Credits, instant track steals (+35%), and bidding on all flagship tracks.',
+    summary: 'Free Preview includes 1 demo bid on tracks #01–#06 (500 FC). Starter adds 2,500 Founder Credits, track steals (+35%), and bidding on flagship tracks.',
     benefits: [
       '2,500 Founder Credits (10,000 FC on Growth) to claim tracks',
       'Instant Steal actions on any unshielded startup track',

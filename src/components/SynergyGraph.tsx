@@ -4,9 +4,9 @@ import { DIVISIONS, type VentureIdea } from '../data/ventures';
 import { computeSynergyGraphLayout } from '../utils/saas';
 
 const DIVISION_COLORS: Record<string, string> = {
-  'space-hardware': '#F26522',
+  'space-hardware': '#24786A',
   'defense-civic': '#2563EB',
-  'ai-infra': '#D97706',
+  'ai-infra': '#B97945',
   'finance-saas': '#059669',
   'science-bio': '#7C3AED',
   'consumer-edu': '#DB2777',
@@ -75,20 +75,20 @@ export function SynergyGraph({ ventures, onOpenVenture }: Props) {
       const angle = (idx / DIVISIONS.length) * Math.PI * 2 - Math.PI / 2;
       const lx = width / 2 + Math.cos(angle) * (width * 0.435);
       const ly = height / 2 + Math.sin(angle) * (height * 0.445);
-      return { div, x: lx, y: ly, color: DIVISION_COLORS[div.id] ?? '#4B5563' };
+      return { div, x: lx, y: ly, color: DIVISION_COLORS[div.id] ?? '#43504C' };
     });
   }, []);
 
   return (
-    <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#E5E7EB] bg-[#F9FAFB]">
+    <div className="rounded-xl border border-[#DCE2DC] bg-white overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#DCE2DC] bg-[#F2F3ED]">
         <div>
-          <h2 className="text-sm font-semibold text-[#111318]">Cross-idea dependency map</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <h2 className="text-sm font-semibold text-[#172321]">Cross-idea dependency map</h2>
+          <p className="text-xs text-[#68736F] mt-0.5">
             Select any node to trace direct connections across our expanding library.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#4B5563]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#43504C]">
           {DIVISIONS.map((d) => (
             <span key={d.id} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span
@@ -123,7 +123,7 @@ export function SynergyGraph({ ventures, onOpenVenture }: Props) {
                 y1={p1.y}
                 x2={p2.x}
                 y2={p2.y}
-                stroke={isHighlighted ? '#F26522' : 'rgba(17,19,24,0.08)'}
+                stroke={isHighlighted ? '#24786A' : 'rgba(17,19,24,0.08)'}
                 strokeWidth={isHighlighted ? 2 : 0.75}
                 opacity={isHighlighted ? 0.95 : 0.7}
               />
@@ -147,7 +147,7 @@ export function SynergyGraph({ ventures, onOpenVenture }: Props) {
           {ventures.map((v) => {
             const pos = layoutMap.get(v.number);
             if (!pos) return null;
-            const color = DIVISION_COLORS[v.divisionId] ?? '#6B7280';
+            const color = DIVISION_COLORS[v.divisionId] ?? '#68736F';
             const isFocus = v.number === focusNum;
             const isNeighbor = connectedSet.has(v.number);
             const r = isFocus ? 12 : isNeighbor ? 8.5 : 5.5 + Math.min(3.5, v.allocatedMillions / 55);
@@ -184,7 +184,7 @@ export function SynergyGraph({ ventures, onOpenVenture }: Props) {
                   <text
                     y={isFocus ? 3.5 : -r - 5}
                     textAnchor="middle"
-                    fill={isFocus ? '#FFFFFF' : '#111318'}
+                    fill={isFocus ? '#FFFFFF' : '#172321'}
                     fontSize={isFocus ? '9.5' : '10'}
                     fontWeight="700"
                     stroke={isFocus ? 'none' : '#FAFBFC'}
@@ -202,22 +202,22 @@ export function SynergyGraph({ ventures, onOpenVenture }: Props) {
       </div>
 
       {focusVenture && (
-        <div className="px-5 py-4 border-t border-[#E5E7EB] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="px-5 py-4 border-t border-[#DCE2DC] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <div className="text-xs text-[#6B7280] tabular-nums">
-              <span className="font-mono font-semibold text-[#F26522]">
+            <div className="text-xs text-[#68736F] tabular-nums">
+              <span className="font-mono font-semibold text-[#24786A]">
                 {String(focusVenture.number).padStart(2, '0')}
               </span>{' '}
               · {focusVenture.division} · TAM ${focusVenture.tamBillions.toLocaleString('en-US')}B · $
               {focusVenture.allocatedMillions.toLocaleString('en-US')}M allocated
             </div>
-            <div className="text-sm font-semibold text-[#111318]">{focusVenture.title}</div>
-            <p className="text-xs text-[#4B5563] line-clamp-1">{focusVenture.summary}</p>
+            <div className="text-sm font-semibold text-[#172321]">{focusVenture.title}</div>
+            <p className="text-xs text-[#43504C] line-clamp-1">{focusVenture.summary}</p>
           </div>
           <button
             type="button"
             onClick={() => onOpenVenture(focusVenture)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             Open details
             <ArrowUpRight className="w-3.5 h-3.5" />

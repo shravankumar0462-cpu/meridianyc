@@ -33,7 +33,7 @@ import {
 } from '../utils/orders';
 import type { SubscriptionTier } from '../utils/entitlements';
 import { AnimatedMetric, EASE_FLUID } from './MotionPrimitives';
-import { ParticleField, useCelebration } from './ParticleField';
+import { useCelebration } from './ParticleField';
 
 interface Props {
   open: boolean;
@@ -225,20 +225,20 @@ export function CheckoutModal({
           role="dialog"
           aria-modal="true"
           aria-label="Configure Meridian plan and order"
-          className="fixed inset-0 z-50 bg-[#0B0D12]/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0E1513]/55 flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.24, ease: EASE_FLUID }}
+            transition={{ duration: 0.2, ease: EASE_FLUID }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE2DC] bg-white shadow-xl"
           >
             {/* Header with live step progress */}
-            <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md px-6 py-4">
+            <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE2DC] bg-white px-6 py-4">
               <div>
-                <h2 className="text-lg font-semibold text-[#111318]">
+                <h2 className="text-lg font-semibold text-[#172321]">
                   {step === 'receipt' ? 'Quote saved (No charge)' : 'Plan blueprint & quote configurator'}
                 </h2>
                 <div className="flex items-center gap-3 mt-1">
@@ -250,15 +250,16 @@ export function CheckoutModal({
                     return (
                       <span
                         key={s.id}
-                        className={`text-[11px] font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${
                           active
-                            ? 'text-[#F26522]'
+                            ? 'text-[#24786A]'
                             : done
                             ? 'text-emerald-700'
-                            : 'text-[#6B7280]'
+                            : 'text-[#68736F]'
                         }`}
                       >
-                        {done ? `✓ ${s.label.slice(3)}` : s.label}
+                        {done && <Check className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                        <span>{done ? s.label.slice(3) : s.label}</span>
                       </span>
                     );
                   })}
@@ -268,7 +269,7 @@ export function CheckoutModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close plan configurator"
-                className="p-2 rounded-lg text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] transition-colors"
+                className="p-2 rounded-lg text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -284,7 +285,6 @@ export function CheckoutModal({
                   transition={{ duration: 0.28, ease: EASE_FLUID }}
                   className="relative p-8 sm:p-10 text-center space-y-6 overflow-hidden"
                 >
-                  <ParticleField variant="ember" density={18} className="absolute inset-0 opacity-60" connectLines={false} />
                   <div className="relative space-y-5">
                     <motion.div
                       initial={{ scale: 0.5, rotate: -12 }}
@@ -296,44 +296,44 @@ export function CheckoutModal({
                     </motion.div>
 
                     <div className="space-y-2 max-w-lg mx-auto">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
                         <Receipt className="w-3.5 h-3.5" />
                         <span>Quote {orderRecord.orderRef}</span>
                       </div>
-                      <h3 className="text-2xl sm:text-3xl font-semibold text-[#111318]">
+                      <h3 className="text-2xl sm:text-3xl font-semibold text-[#172321]">
                         {orderRecord.planName} demo quote saved for {orderRecord.seatCount}{' '}
                         {orderRecord.seatCount === 1 ? 'seat' : 'seats'}
                       </h3>
-                      <p className="text-sm text-[#4B5563] leading-relaxed">
+                      <p className="text-sm text-[#43504C] leading-relaxed">
                         {isAuthenticated
                           ? `No charge was made. Saved to "${orderRecord.orgName}" and logged in your Workspace Billing & Growth quotes history.`
                           : `No charge was made. Saved locally for "${orderRecord.orgName}". Sign in with Google to sync workspace preferences across devices.`}
                       </p>
                     </div>
 
-                    <div className="max-w-md mx-auto rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 grid grid-cols-2 gap-3 text-left text-xs">
+                    <div className="max-w-md mx-auto rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 grid grid-cols-2 gap-3 text-left text-xs">
                       <div>
-                        <div className="text-[#6B7280]">Plan & cadence</div>
-                        <div className="font-semibold text-[#111318] capitalize mt-0.5">
+                        <div className="text-[#68736F]">Plan & cadence</div>
+                        <div className="font-semibold text-[#172321] capitalize mt-0.5">
                           {orderRecord.planName} · {orderRecord.billingCycle}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#6B7280]">Payment method</div>
-                        <div className="font-semibold text-[#111318] mt-0.5 truncate">
+                        <div className="text-[#68736F]">Payment method</div>
+                        <div className="font-semibold text-[#172321] mt-0.5 truncate">
                           {orderRecord.paymentMethod}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#6B7280]">Total due</div>
-                        <div className="font-mono font-semibold text-[#111318] tabular-nums mt-0.5">
+                        <div className="text-[#68736F]">Total due</div>
+                        <div className="font-mono font-semibold text-[#172321] tabular-nums mt-0.5">
                           {orderRecord.isCustom
                             ? 'Custom quote'
                             : `$${orderRecord.totalDueUsd.toLocaleString('en-US')}`}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#6B7280]">Status</div>
+                        <div className="text-[#68736F]">Status</div>
                         <div className="font-semibold text-emerald-700 mt-0.5">
                           {orderRecord.status}
                         </div>
@@ -344,7 +344,7 @@ export function CheckoutModal({
                       <button
                         type="button"
                         onClick={handleDownloadQuote}
-                        className="h-10 px-4 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#111318] inline-flex items-center gap-2 transition-colors"
+                        className="h-10 px-4 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-semibold text-[#172321] inline-flex items-center gap-2 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download Quote (HTML)
@@ -352,7 +352,7 @@ export function CheckoutModal({
                       <button
                         type="button"
                         onClick={() => void handleCopyRef()}
-                        className="h-10 px-4 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-semibold text-[#111318] inline-flex items-center gap-2 transition-colors"
+                        className="h-10 px-4 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-semibold text-[#172321] inline-flex items-center gap-2 transition-colors"
                       >
                         {copiedRef ? (
                           <Check className="w-3.5 h-3.5 text-emerald-700" />
@@ -365,7 +365,7 @@ export function CheckoutModal({
                         <button
                           type="button"
                           onClick={() => void onSignIn()}
-                          className="btn-shimmer h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-xs font-semibold text-white"
+                          className="btn-shimmer h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-xs font-semibold text-white"
                         >
                           Sync with Google
                         </button>
@@ -373,7 +373,7 @@ export function CheckoutModal({
                         <button
                           type="button"
                           onClick={onClose}
-                          className="btn-shimmer h-10 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-xs font-semibold text-white"
+                          className="btn-shimmer h-10 px-6 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-xs font-semibold text-white"
                         >
                           Continue to Workspace
                         </button>
@@ -391,15 +391,15 @@ export function CheckoutModal({
                   className="grid grid-cols-1 lg:grid-cols-12"
                 >
                   {/* Left: Step Form */}
-                  <div className="lg:col-span-7 p-6 space-y-6 border-b lg:border-b-0 lg:border-r border-[#E5E7EB]">
+                  <div className="lg:col-span-7 p-6 space-y-6 border-b lg:border-b-0 lg:border-r border-[#DCE2DC]">
                     {step === 'configure' ? (
                       <>
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#111318]">
+                            <span className="text-xs font-semibold text-[#172321]">
                               Select your plan
                             </span>
-                            <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-0.5">
+                            <div className="inline-flex items-center rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] p-0.5">
                               {(['monthly', 'annual'] as const).map((c) => (
                                 <button
                                   key={c}
@@ -407,8 +407,8 @@ export function CheckoutModal({
                                   onClick={() => setCycle(c)}
                                   className={`relative px-3 py-1 rounded-md text-[11px] font-medium capitalize transition-colors ${
                                     cycle === c
-                                      ? 'text-[#111318]'
-                                      : 'text-[#4B5563] hover:text-[#111318]'
+                                      ? 'text-[#172321]'
+                                      : 'text-[#43504C] hover:text-[#172321]'
                                   }`}
                                 >
                                   {cycle === c && (
@@ -442,20 +442,20 @@ export function CheckoutModal({
                                   onClick={() => setPlanId(plan.id)}
                                   className={`text-left rounded-xl border p-3.5 transition-colors ${
                                     active
-                                      ? 'border-[#F26522] bg-[#FFF4EE] shadow-[0_6px_18px_rgba(242,101,34,0.12)]'
-                                      : 'border-[#E5E7EB] bg-white hover:border-[#9CA3AF]'
+                                      ? 'border-[#24786A] bg-[#EAF3F0] shadow-[0_6px_18px_rgba(36, 120, 106,0.12)]'
+                                      : 'border-[#DCE2DC] bg-white hover:border-[#9CA3AF]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between gap-1">
-                                    <div className="text-sm font-semibold text-[#111318]">
+                                    <div className="text-sm font-semibold text-[#172321]">
                                       {plan.name}
                                     </div>
-                                    {active && <Check className="w-3.5 h-3.5 text-[#F26522]" />}
+                                    {active && <Check className="w-3.5 h-3.5 text-[#24786A]" />}
                                   </div>
-                                  <div className="font-mono text-xs tabular-nums text-[#374151] mt-1">
+                                  <div className="font-mono text-xs tabular-nums text-[#364440] mt-1">
                                     {price}
                                   </div>
-                                  <div className="text-[11px] text-[#6B7280] mt-1">
+                                  <div className="text-[11px] text-[#68736F] mt-1">
                                     {PLAN_CAPS[plan.id].seatsIncluded === 5000
                                       ? 'Up to 5,000 seats'
                                       : `${PLAN_CAPS[plan.id].seatsIncluded} seats incl.`}
@@ -466,10 +466,10 @@ export function CheckoutModal({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-[#E5E7EB]">
+                        <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-[#DCE2DC]">
                           <div>
-                            <div className="text-xs font-semibold text-[#111318]">Team seats</div>
-                            <div className="text-[11px] text-[#6B7280] mt-0.5">
+                            <div className="text-xs font-semibold text-[#172321]">Team seats</div>
+                            <div className="text-[11px] text-[#68736F] mt-0.5">
                               {planId === 'enterprise'
                                 ? 'Enterprise volume agreement up to 5,000 seats.'
                                 : `${PLAN_CAPS[planId].seatsIncluded} seats included. Extra seats: $${
@@ -484,7 +484,7 @@ export function CheckoutModal({
                               type="button"
                               aria-label="Decrease seats"
                               onClick={() => setSeats((s) => Math.max(1, s - 1))}
-                              className="w-9 h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] flex items-center justify-center text-[#111318] transition-colors active:scale-95"
+                              className="w-9 h-9 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] flex items-center justify-center text-[#172321] transition-colors active:scale-95"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
@@ -497,21 +497,21 @@ export function CheckoutModal({
                               onChange={(e) =>
                                 setSeats(Math.max(1, Math.min(5000, Number(e.target.value) || 1)))
                               }
-                              className="w-16 h-9 text-center rounded-lg border border-[#D1D5DB] bg-white text-sm font-mono tabular-nums text-[#111318]"
+                              className="w-16 h-9 text-center rounded-lg border border-[#C6CFC7] bg-white text-sm font-mono tabular-nums text-[#172321]"
                             />
                             <button
                               type="button"
                               aria-label="Increase seats"
                               onClick={() => setSeats((s) => Math.min(5000, s + 1))}
-                              className="w-9 h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] flex items-center justify-center text-[#111318] transition-colors active:scale-95"
+                              className="w-9 h-9 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] flex items-center justify-center text-[#172321] transition-colors active:scale-95"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 text-xs text-[#4B5563]">
-                          <div className="font-semibold text-[#111318]">Included in {quote.planName}</div>
+                        <div className="space-y-2.5 text-xs text-[#43504C]">
+                          <div className="font-semibold text-[#172321]">Included in {quote.planName}</div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {[
                               'Full expanding YC startup library',
@@ -520,7 +520,7 @@ export function CheckoutModal({
                               'CSV, HTML & quote exports',
                             ].map((feat) => (
                               <div key={feat} className="flex items-center gap-2">
-                                <Check className="w-3.5 h-3.5 text-[#F26522] shrink-0" />
+                                <Check className="w-3.5 h-3.5 text-[#24786A] shrink-0" />
                                 <span>{feat}</span>
                               </div>
                             ))}
@@ -530,38 +530,38 @@ export function CheckoutModal({
                     ) : (
                       <>
                         <div className="space-y-3">
-                          <div className="text-xs font-semibold text-[#111318]">
+                          <div className="text-xs font-semibold text-[#172321]">
                             Organization & billing contact
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label className="block text-xs text-[#4B5563]">
+                            <label className="block text-xs text-[#43504C]">
                               Organization name
                               <div className="relative mt-1">
-                                <Building2 className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                                <Building2 className="w-3.5 h-3.5 text-[#68736F] absolute left-3 top-1/2 -translate-y-1/2" />
                                 <input
                                   type="text"
                                   value={orgName}
                                   onChange={(e) => setOrgName(e.target.value)}
                                   placeholder="Acme Labs"
-                                  className="w-full h-10 pl-8 pr-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                                  className="w-full h-10 pl-8 pr-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                                 />
                               </div>
                             </label>
-                            <label className="block text-xs text-[#4B5563]">
+                            <label className="block text-xs text-[#43504C]">
                               Work email
                               <input
                                 type="email"
                                 value={workEmail}
                                 onChange={(e) => setWorkEmail(e.target.value)}
                                 placeholder="founder@company.com"
-                                className="mt-1 w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                                className="mt-1 w-full h-10 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                               />
                             </label>
                           </div>
                         </div>
 
                         <div className="space-y-2.5">
-                          <div className="text-xs font-semibold text-[#111318]">
+                          <div className="text-xs font-semibold text-[#172321]">
                             Payment method
                           </div>
                           <div className="grid grid-cols-3 gap-2">
@@ -575,13 +575,13 @@ export function CheckoutModal({
                                   onClick={() => setPaymentMethod(id)}
                                   className={`rounded-lg border px-3 py-3 text-left transition-colors ${
                                     selected
-                                      ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318]'
-                                      : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#9CA3AF]'
+                                      ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321]'
+                                      : 'border-[#DCE2DC] bg-white text-[#43504C] hover:border-[#9CA3AF]'
                                   }`}
                                 >
-                                  <Icon className={`w-4 h-4 mb-1.5 ${selected ? 'text-[#F26522]' : ''}`} />
+                                  <Icon className={`w-4 h-4 mb-1.5 ${selected ? 'text-[#24786A]' : ''}`} />
                                   <div className="text-xs font-semibold">{label}</div>
-                                  <div className="text-[11px] text-[#6B7280] mt-0.5 leading-tight hidden sm:block">
+                                  <div className="text-[11px] text-[#68736F] mt-0.5 leading-tight hidden sm:block">
                                     {hint}
                                   </div>
                                 </motion.button>
@@ -590,20 +590,20 @@ export function CheckoutModal({
                           </div>
 
                           {paymentMethod === 'PO Invoice' && (
-                            <label className="block text-xs text-[#4B5563] pt-1">
+                            <label className="block text-xs text-[#43504C] pt-1">
                               Purchase Order Number (optional)
                               <input
                                 type="text"
                                 value={poNumber}
                                 onChange={(e) => setPoNumber(e.target.value)}
                                 placeholder="PO-2026-0412"
-                                className="mt-1 w-full h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs font-mono text-[#111318] focus:border-[#F26522] focus:outline-none"
+                                className="mt-1 w-full h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs font-mono text-[#172321] focus:border-[#24786A] focus:outline-none"
                               />
                             </label>
                           )}
 
-                          <p className="text-[11px] text-[#6B7280] flex items-start gap-1.5 pt-1">
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#4B5563] shrink-0 mt-0.5" />
+                          <p className="text-[11px] text-[#68736F] flex items-start gap-1.5 pt-1">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#43504C] shrink-0 mt-0.5" />
                             <span>
                               No live payment processor is connected in this release. Saving generates an internal demo quote reference only — no card details are collected or charged. Ready for the owner to wire Stripe (<span className="font-mono">STRIPE_SECRET_KEY</span>) server-side.
                             </span>
@@ -614,9 +614,9 @@ export function CheckoutModal({
                   </div>
 
                   {/* Right: Live Morphing Order Summary */}
-                  <div className="lg:col-span-5 bg-[#F6F7F9] p-6 flex flex-col justify-between gap-6">
+                  <div className="lg:col-span-5 bg-[#F2F3ED] p-6 flex flex-col justify-between gap-6">
                     <div className="space-y-5">
-                      <h3 className="text-sm font-semibold text-[#111318]">Quote summary</h3>
+                      <h3 className="text-sm font-semibold text-[#172321]">Quote summary</h3>
 
                       <div className="space-y-1.5">
                         <div className="flex gap-2">
@@ -629,12 +629,12 @@ export function CheckoutModal({
                             }}
                             placeholder="Promo code (e.g. YC20)"
                             aria-label="Promo code"
-                            className="flex-1 h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs font-mono uppercase text-[#111318] focus:border-[#F26522] focus:outline-none"
+                            className="flex-1 h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs font-mono uppercase text-[#172321] focus:border-[#24786A] focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={handleApplyPromo}
-                            className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-xs font-medium text-[#111318] transition-colors active:scale-95"
+                            className="h-9 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-xs font-medium text-[#172321] transition-colors active:scale-95"
                           >
                             Apply
                           </button>
@@ -649,12 +649,12 @@ export function CheckoutModal({
                         )}
                       </div>
 
-                      <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-xs">
+                      <div className="divide-y divide-[#DCE2DC] border-y border-[#DCE2DC] text-xs">
                         <div className="py-3 flex justify-between gap-2">
-                          <span className="text-[#4B5563]">
+                          <span className="text-[#43504C]">
                             {quote.planName} ({quote.periodLabel})
                           </span>
-                          <span className="font-mono tabular-nums font-medium text-[#111318]">
+                          <span className="font-mono tabular-nums font-medium text-[#172321]">
                             {quote.isCustom
                               ? 'Custom'
                               : `$${(quote.baseMonthlyUsd * (cycle === 'annual' ? 12 : 1)).toLocaleString('en-US')}`}
@@ -662,10 +662,10 @@ export function CheckoutModal({
                         </div>
                         {quote.extraSeats > 0 && (
                           <div className="py-3 flex justify-between gap-2">
-                            <span className="text-[#4B5563]">
+                            <span className="text-[#43504C]">
                               {quote.extraSeats} extra {quote.extraSeats === 1 ? 'seat' : 'seats'}
                             </span>
-                            <span className="font-mono tabular-nums font-medium text-[#111318]">
+                            <span className="font-mono tabular-nums font-medium text-[#172321]">
                               ${(quote.extraSeatsMonthlyUsd * (cycle === 'annual' ? 12 : 1)).toLocaleString('en-US')}
                             </span>
                           </div>
@@ -688,22 +688,29 @@ export function CheckoutModal({
                         )}
                       </div>
 
-                      <div className="flex items-end justify-between gap-2">
-                        <div>
-                          <div className="text-xs text-[#6B7280]">Total due</div>
-                          {!quote.isCustom && cycle === 'annual' && (
-                            <div className="text-[11px] font-mono tabular-nums text-[#6B7280]">
-                              <AnimatedMetric value={quote.effectiveMonthlyUsd} prefix="$" />/mo effective
+                      <div className="space-y-1">
+                        <div className="flex items-end justify-between gap-2">
+                          <div>
+                            <div className="text-xs text-[#68736F]">
+                              Quoted total (no charge today)
                             </div>
-                          )}
+                            {!quote.isCustom && cycle === 'annual' && (
+                              <div className="text-[11px] font-mono tabular-nums text-[#68736F]">
+                                <AnimatedMetric value={quote.effectiveMonthlyUsd} prefix="$" />/mo effective
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-3xl font-semibold font-mono tabular-nums text-[#172321]">
+                            {quote.isCustom ? (
+                              'Custom'
+                            ) : (
+                              <AnimatedMetric value={quote.totalDueUsd} prefix="$" formatLocale />
+                            )}
+                          </div>
                         </div>
-                        <div className="text-3xl font-semibold font-mono tabular-nums text-[#111318]">
-                          {quote.isCustom ? (
-                            'Custom'
-                          ) : (
-                            <AnimatedMetric value={quote.totalDueUsd} prefix="$" formatLocale />
-                          )}
-                        </div>
+                        <p className="text-[11px] text-[#68736F]">
+                          No auto-renewal · No trial conversion · Non-billing quote only
+                        </p>
                       </div>
                     </div>
 
@@ -720,7 +727,7 @@ export function CheckoutModal({
                             setFormError(null);
                             setStep('details');
                           }}
-                          className="btn-shimmer w-full h-11 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                          className="btn-shimmer w-full h-11 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                         >
                           Continue to Quote Details
                           <ArrowRight className="w-4 h-4" />
@@ -730,7 +737,7 @@ export function CheckoutModal({
                           <button
                             type="button"
                             onClick={() => setStep('configure')}
-                            className="h-11 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-[#111318] inline-flex items-center justify-center transition-colors"
+                            className="h-11 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-[#172321] inline-flex items-center justify-center transition-colors"
                             aria-label="Back to plan selection"
                           >
                             <ArrowLeft className="w-4 h-4" />
@@ -739,7 +746,7 @@ export function CheckoutModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => void handleSubmit()}
-                            className="btn-shimmer flex-1 h-11 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                            className="btn-shimmer flex-1 h-11 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                           >
                             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                             {submitting
@@ -753,7 +760,7 @@ export function CheckoutModal({
                       <button
                         type="button"
                         onClick={handleDownloadQuote}
-                        className="w-full h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-xs font-medium text-[#111318] inline-flex items-center justify-center gap-1.5 transition-colors"
+                        className="w-full h-9 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-xs font-medium text-[#172321] inline-flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download Quote (HTML)
@@ -765,7 +772,7 @@ export function CheckoutModal({
                             onRevertToFree();
                             onClose();
                           }}
-                          className="w-full pt-1 text-[11px] font-medium text-[#6B7280] hover:text-[#111318] underline underline-offset-2"
+                          className="w-full pt-1 text-[11px] font-medium text-[#68736F] hover:text-[#172321] underline underline-offset-2"
                         >
                           Switch back to Free tier
                         </button>

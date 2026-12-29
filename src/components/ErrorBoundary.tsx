@@ -19,16 +19,16 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F6F7F9] text-[#111318] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#E5E7EB] rounded-xl p-8">
+        <div className="min-h-screen bg-[#F2F3ED] text-[#172321] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#DCE2DC] rounded-xl p-8">
             <h2 className="text-xl font-semibold mb-2">Something interrupted this view</h2>
-            <p className="text-sm text-[#4B5563] mb-6 leading-relaxed break-words">
+            <p className="text-sm text-[#43504C] mb-6 leading-relaxed break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-sm font-medium bg-[#F26522] hover:bg-[#DC5416] text-white rounded-lg transition-colors whitespace-nowrap"
+              className="px-4 py-2 text-sm font-medium bg-[#24786A] hover:bg-[#1C6055] text-white rounded-lg transition-colors whitespace-nowrap"
             >
               Reload page
             </button>

@@ -228,6 +228,36 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "dropId", "email", "createdAt"]
+    },
+    "TeamWorkspace": {
+      "title": "TeamWorkspace",
+      "description": "Private collaborative workspace isolated strictly to ownerId and bounded memberUids.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "memberUids": { "type": "array", "description": "Bounded list (1..20) of verified member Firebase UIDs including ownerId." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "slug", "memberUids", "createdAt", "updatedAt"]
+    },
+    "TeamReviewNote": {
+      "title": "TeamReviewNote",
+      "description": "Private review note attached to a collaborative team workspace.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["research", "evidence", "experiment", "decision", "mentor"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "authorId", "authorName", "title", "body", "category", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -294,6 +324,14 @@
     "/arenaVotes/{itemId}/voters/{voterId}": {
       "schema": { "$ref": "#/entities/VoteMarker" },
       "description": "Atomic per-user vote record for a drop or roadmap item."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/TeamWorkspace" },
+      "description": "Member-isolated collaborative team workspace."
+    },
+    "/teams/{teamId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TeamReviewNote" },
+      "description": "Member-isolated team review and evidence notes."
     }
   }
 }

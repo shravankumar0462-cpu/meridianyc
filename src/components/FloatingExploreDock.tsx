@@ -78,23 +78,23 @@ export function FloatingExploreDock({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-auto h-10 p-1 rounded-full border border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(17,19,24,0.12)] inline-flex items-center gap-1"
+            className="pointer-events-auto h-10 p-1 rounded-full border border-[#DCE2DC] bg-white shadow-[0_4px_14px_rgba(23,35,33,0.08)] inline-flex items-center gap-1"
           >
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="h-8 px-3 rounded-full hover:bg-[#FFF4EE] text-xs font-semibold text-[#111318] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded-full hover:bg-[#EAF3F0] text-xs font-semibold text-[#172321] inline-flex items-center gap-1.5 transition-colors"
               title="Open quick section map"
             >
-              <Compass className="w-3.5 h-3.5 text-[#F26522]" />
+              <Compass className="w-3.5 h-3.5 text-[#24786A]" />
               <span>{activeStop.label}</span>
             </button>
-            <span className="h-4 w-px bg-[#E5E7EB]" aria-hidden="true" />
+            <span className="h-4 w-px bg-[#DCE2DC]" aria-hidden="true" />
             <button
               type="button"
               onClick={onOpenCommandPalette}
               title="Quick Jump (⌘K)"
-              className="h-8 px-2.5 rounded-full hover:bg-[#F3F4F6] text-[11px] font-mono text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-1 transition-colors"
+              className="h-8 px-2.5 rounded-full hover:bg-[#EAECE5] text-[11px] font-mono text-[#43504C] hover:text-[#172321] inline-flex items-center gap-1 transition-colors"
             >
               <Search className="w-3 h-3" />
               <span>⌘K</span>
@@ -103,16 +103,16 @@ export function FloatingExploreDock({
               type="button"
               onClick={() => onOpenArenaTab('leaderboard')}
               title="Daily Streak & Leaderboard"
-              className="h-8 px-2.5 rounded-full hover:bg-[#FFF4EE] text-[11px] font-mono text-[#4B5563] hover:text-[#F26522] inline-flex items-center gap-1 transition-colors"
+              className="h-8 px-2.5 rounded-full hover:bg-[#EAF3F0] text-[11px] font-mono text-[#43504C] hover:text-[#24786A] inline-flex items-center gap-1 transition-colors"
             >
-              <Flame className="w-3 h-3 text-[#F26522]" />
+              <Flame className="w-3 h-3 text-[#24786A]" />
               <span>{streakDays}d</span>
             </button>
             <button
               type="button"
               onClick={() => (onOpenPulse ? onOpenPulse() : onOpenArenaTab('community'))}
               title="Open Founder Pulse vertical feed"
-              className="h-8 px-3 rounded-full bg-[#111318] hover:bg-[#252932] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+              className="h-8 px-3 rounded-full bg-[#172321] hover:bg-[#233330] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
             >
               <Clapperboard className="w-3 h-3" />
               <span>Pulse</span>
@@ -122,7 +122,7 @@ export function FloatingExploreDock({
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Scroll to top"
               title="Back to top"
-              className="w-8 h-8 rounded-full hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111318] inline-flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full hover:bg-[#EAECE5] text-[#43504C] hover:text-[#172321] inline-flex items-center justify-center transition-colors"
             >
               <ArrowUp className="w-3.5 h-3.5" />
             </button>
@@ -135,17 +135,17 @@ export function FloatingExploreDock({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto rounded-2xl border border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-[0_12px_36px_rgba(17,19,24,0.14)] p-2.5 w-[200px] space-y-2"
+            className="pointer-events-auto rounded-2xl border border-[#DCE2DC] bg-white shadow-[0_8px_20px_rgba(23,35,33,0.1)] p-2.5 w-[200px] space-y-2"
           >
             <div className="flex items-center justify-between px-2 pt-0.5">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#68736F]">
                 Quick Explore
               </span>
               <button
                 type="button"
                 onClick={() => setExpanded(false)}
                 aria-label="Minimize quick explore bar"
-                className="p-1 rounded-md text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] transition-colors"
+                className="p-1 rounded-md text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] transition-colors"
               >
                 <Minimize2 className="w-3 h-3" />
               </button>
@@ -166,20 +166,20 @@ export function FloatingExploreDock({
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between gap-2 ${
                       isActive
-                        ? 'bg-[#FFF4EE] text-[#F26522] font-semibold'
-                        : 'text-[#4B5563] hover:text-[#111318] hover:bg-[#F6F7F9]'
+                        ? 'bg-[#EAF3F0] text-[#24786A] font-semibold'
+                        : 'text-[#43504C] hover:text-[#172321] hover:bg-[#F2F3ED]'
                     }`}
                   >
                     <span className="truncate">{stop.label}</span>
                     {isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F26522] shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#24786A] shrink-0" />
                     )}
                   </button>
                 );
               })}
             </nav>
 
-            <div className="pt-2 border-t border-[#E5E7EB] grid grid-cols-3 gap-1">
+            <div className="pt-2 border-t border-[#DCE2DC] grid grid-cols-3 gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -187,7 +187,7 @@ export function FloatingExploreDock({
                   onOpenCommandPalette();
                 }}
                 title="Quick Jump (⌘K)"
-                className="h-8 rounded-lg border border-[#E5E7EB] hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111318] inline-flex items-center justify-center gap-1 text-[11px] font-mono"
+                className="h-8 rounded-lg border border-[#DCE2DC] hover:border-[#C6CFC7] text-[#43504C] hover:text-[#172321] inline-flex items-center justify-center gap-1 text-[11px] font-mono"
               >
                 <Search className="w-3 h-3" />
                 <span>⌘K</span>
@@ -196,9 +196,9 @@ export function FloatingExploreDock({
                 type="button"
                 onClick={() => onOpenArenaTab('leaderboard')}
                 title="Daily Streak & Leaderboard"
-                className="h-8 rounded-lg border border-[#E5E7EB] hover:border-[#F26522]/60 text-[#4B5563] hover:text-[#F26522] inline-flex items-center justify-center gap-1 text-[11px] font-mono"
+                className="h-8 rounded-lg border border-[#DCE2DC] hover:border-[#24786A]/60 text-[#43504C] hover:text-[#24786A] inline-flex items-center justify-center gap-1 text-[11px] font-mono"
               >
-                <Flame className="w-3 h-3 text-[#F26522]" />
+                <Flame className="w-3 h-3 text-[#24786A]" />
                 <span>{streakDays}d</span>
               </button>
               <button
@@ -209,7 +209,7 @@ export function FloatingExploreDock({
                   else onOpenArenaTab('community');
                 }}
                 title="Open Founder Pulse vertical feed"
-                className="h-8 rounded-lg bg-[#111318] hover:bg-[#252932] text-white inline-flex items-center justify-center gap-1 text-[11px] font-semibold"
+                className="h-8 rounded-lg bg-[#172321] hover:bg-[#233330] text-white inline-flex items-center justify-center gap-1 text-[11px] font-semibold"
               >
                 <Clapperboard className="w-3 h-3" />
                 <span>Pulse</span>

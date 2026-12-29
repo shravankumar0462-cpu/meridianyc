@@ -162,15 +162,15 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           {embedded ? (
-            <p className="text-sm text-[#4B5563]">
+            <p className="text-sm text-[#43504C]">
               Step through Meridian’s six showcase chapters — pause, scrub, or jump straight into any live module.
             </p>
           ) : (
             <>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172321]">
                 Interactive platform reel
               </h2>
-              <p className="text-sm text-[#4B5563] mt-1">
+              <p className="text-sm text-[#43504C] mt-1">
                 Step through Meridian’s six showcase chapters — pause, scrub, or jump straight into any live module.
               </p>
             </>
@@ -181,7 +181,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label="Previous chapter"
-            className="w-9 h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[#111318] flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-[#172321] flex items-center justify-center transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -189,7 +189,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause reel' : 'Play reel'}
-            className="h-9 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors"
+            className="h-9 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 transition-colors"
           >
             {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {playing ? 'Pause' : 'Play'}
@@ -198,7 +198,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label="Next chapter"
-            className="w-9 h-9 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[#111318] flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-[#172321] flex items-center justify-center transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -206,7 +206,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
       </div>
 
       {/* Main animated cinema viewport (stacked caption on mobile, overlay on sm+) */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#0B0E14] w-full">
+      <div className="relative rounded-2xl overflow-hidden border border-[#DCE2DC] bg-[#0B0E14] w-full">
         <div className="relative aspect-[16/9] sm:max-h-[540px] w-full overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
@@ -239,7 +239,7 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
           <div className="absolute inset-x-0 top-0 h-1 bg-white/15">
             <div
               style={{ width: `${Math.min(100, progress)}%` }}
-              className="h-full bg-[#F26522] transition-[width] duration-75 ease-linear"
+              className="h-full bg-[#24786A] transition-[width] duration-75 ease-linear"
             />
           </div>
         </div>
@@ -247,20 +247,20 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
         {/* Caption + direct action (below image on mobile, bottom overlay on sm+) */}
         <div className="relative sm:absolute sm:inset-x-0 sm:bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-5 bg-[#0B0E14] sm:bg-transparent">
           <div className="max-w-xl space-y-1.5 sm:space-y-2">
-            <div className="text-xs font-mono text-[#FFA072]">
+            <div className="text-xs font-mono text-[#BBD7D0]">
               {chapter.num} · {chapter.tracks}
             </div>
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-white tracking-tight leading-snug">
               {chapter.title}
             </h3>
-            <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#C6CFC7] leading-relaxed">
               {chapter.subtitle}
             </p>
           </div>
           <button
             type="button"
             onClick={handleAction}
-            className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap transition-colors w-full sm:w-auto"
+            className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap transition-colors w-full sm:w-auto"
           >
             {chapter.actionLabel}
             <ArrowRight className="w-4 h-4" />
@@ -279,11 +279,11 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
               onClick={() => goTo(idx)}
               className={`group text-left rounded-xl border overflow-hidden transition-colors ${
                 active
-                  ? 'border-[#F26522] bg-[#FFF7F3]'
-                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                  ? 'border-[#24786A] bg-[#EAF3F0]'
+                  : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7]'
               }`}
             >
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#111318]">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#172321]">
                 <img
                   src={item.image}
                   alt={item.alt}
@@ -294,10 +294,10 @@ export function MediaShowcase({ embedded = false, onNavigate, onJumpToDivision }
                 />
               </div>
               <div className="p-2.5 space-y-0.5">
-                <div className="text-[11px] font-mono text-[#6B7280]">{item.num}</div>
+                <div className="text-[11px] font-mono text-[#68736F]">{item.num}</div>
                 <div
                   className={`text-[11px] font-semibold truncate ${
-                    active ? 'text-[#F26522]' : 'text-[#111318]'
+                    active ? 'text-[#24786A]' : 'text-[#172321]'
                   }`}
                 >
                   {item.title}

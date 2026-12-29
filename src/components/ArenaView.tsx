@@ -55,7 +55,7 @@ import {
 import { DropDossierDrawer } from './DropDossierDrawer';
 import { CommunityTab } from './CommunityTab';
 import { ShareRankModal } from './ShareRankModal';
-import { ParticleField, useCelebration } from './ParticleField';
+import { useCelebration } from './ParticleField';
 import { CardGridSkeleton } from './PageSkeleton';
 import { SPRING_TACTILE } from './MotionPrimitives';
 import type { CommunityCategory, CommunityPost } from '../utils/community';
@@ -538,7 +538,7 @@ export function ArenaView({
   return (
     <div className="max-w-[1360px] mx-auto px-5 sm:px-6 py-8 sm:py-10 space-y-8">
       {/* Editorial Auction Hall Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#16191F]">
+      <section className="relative overflow-hidden rounded-2xl border border-[#DCE2DC] bg-[#16191F]">
         <div className="absolute inset-0">
           <img
             src={ARENA_BANNER_URL}
@@ -546,13 +546,12 @@ export function ArenaView({
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-center opacity-55"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F1115]/92 via-[#0F1115]/78 to-[#0F1115]/48" />
-          <ParticleField variant="cosmic" isDark density={26} className="absolute inset-0 w-full h-full opacity-80" />
+          <div className="absolute inset-0 bg-[#0E1513]/72" />
         </div>
 
         <div className="relative p-6 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="flex flex-col sm:flex-row sm:items-start gap-5 max-w-2xl">
-            <div className="w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#F26522]/65 ring-offset-2 ring-offset-[#16191F] bg-white/95 shadow-[0_10px_28px_rgba(0,0,0,0.4)] shrink-0">
+            <div className="w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#24786A]/65 ring-offset-2 ring-offset-[#16191F] bg-white/95 shadow-[0_10px_28px_rgba(0,0,0,0.4)] shrink-0">
               <img
                 src={KIP_MASCOT_URL}
                 alt="Kip hosting the Meridian Arena"
@@ -561,13 +560,13 @@ export function ArenaView({
               />
             </div>
             <div className="space-y-2.5">
-              <div className="text-xs font-mono text-[#FFA072]">
+              <div className="text-xs font-mono text-[#BBD7D0]">
                 Meridian Arena · Firestore Sync · Hosted by Kip
               </div>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
                 Bid, steal, and defend the best startup ideas every week.
               </h1>
-              <p className="text-sm text-[#D1D5DB] leading-relaxed">
+              <p className="text-sm text-[#C6CFC7] leading-relaxed">
                 Shared standings with zero seeded bots. Stake Founder Credits (no real money wagered), steal unshielded claims, open Weekly Drop dossiers, and run VC idea scoring.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -575,7 +574,7 @@ export function ArenaView({
                   <button
                     type="button"
                     onClick={() => void onSignIn()}
-                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     Sign in to Bid &amp; Vote
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -584,7 +583,7 @@ export function ArenaView({
                   <button
                     type="button"
                     onClick={onOpenUpgrade}
-                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="btn-shimmer h-9 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     Unlock Steals &amp; 2,500 FC
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -604,26 +603,26 @@ export function ArenaView({
           {/* Right Live Stats Cluster */}
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:min-w-[330px] shrink-0">
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Next Weekly Drop</div>
-              <div className="text-[13px] sm:text-lg font-mono font-semibold tabular-nums text-[#FFA072] mt-1 whitespace-nowrap">
+              <div className="text-[11px] font-mono text-[#C6CFC7] whitespace-nowrap">Next Weekly Drop</div>
+              <div className="text-[13px] sm:text-lg font-mono font-semibold tabular-nums text-[#BBD7D0] mt-1 whitespace-nowrap">
                 {countdown.label}
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Your Credits</div>
+              <div className="text-[11px] font-mono text-[#C6CFC7] whitespace-nowrap">Your Credits</div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
                 {formatCredits(credits)}
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">Current Rank</div>
+              <div className="text-[11px] font-mono text-[#C6CFC7] whitespace-nowrap">Current Rank</div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
                 {currentUserEntry ? `#${currentUserEntry.rank}` : '—'}
-                <span className="text-xs font-normal text-[#D1D5DB] ml-1">/ {leaderboard.length}</span>
+                <span className="text-xs font-normal text-[#C6CFC7] ml-1">/ {leaderboard.length}</span>
               </div>
             </div>
             <div className="rounded-xl bg-[#0F1115]/75 border border-white/15 p-3 sm:p-4">
-              <div className="text-[11px] font-mono text-[#D1D5DB] whitespace-nowrap">
+              <div className="text-[11px] font-mono text-[#C6CFC7] whitespace-nowrap">
                 {tier === 'free' ? 'Free Claims Left' : 'Tracks Held'}
               </div>
               <div className="text-base sm:text-lg font-mono font-semibold tabular-nums text-white mt-1 whitespace-nowrap">
@@ -639,7 +638,7 @@ export function ArenaView({
         <div
           role="tablist"
           aria-label="Arena sections"
-          className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] w-full sm:w-auto sm:self-start gap-1 sm:gap-0"
+          className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] w-full sm:w-auto sm:self-start gap-1 sm:gap-0"
         >
           {(
             [
@@ -658,7 +657,7 @@ export function ArenaView({
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
                 className={`relative z-10 h-9 px-2 sm:px-3.5 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
-                  active ? 'text-[#111318]' : 'text-[#4B5563] hover:text-[#111318]'
+                  active ? 'text-[#172321]' : 'text-[#43504C] hover:text-[#172321]'
                 }`}
               >
                 {active && (
@@ -676,7 +675,7 @@ export function ArenaView({
           })}
         </div>
 
-        <div className="text-xs text-[#6B7280] font-mono">
+        <div className="text-xs text-[#68736F] font-mono">
           {getTierDisplayLabel(tier)} · Account-synced Firestore board (Founder Credits only)
         </div>
       </div>
@@ -729,22 +728,22 @@ export function ArenaView({
                     onClick={() => setLotFilter(f.id)}
                     className={`h-8 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                       lotFilter === f.id
-                        ? 'bg-[#111318] text-white'
-                        : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111318]'
+                        ? 'bg-[#172321] text-white'
+                        : 'bg-[#EAECE5] text-[#43504C] hover:text-[#172321]'
                     }`}
                   >
                     {f.label}
                   </button>
                 ))}
               </div>
-              <span className="text-xs text-[#6B7280] font-mono">
+              <span className="text-xs text-[#68736F] font-mono">
                 Shield: {Math.round(SHIELD_DURATION_MS / 3600000)}h · {SHIELD_COST_FC} FC
               </span>
             </div>
 
             {visibleLots.length === 0 ? (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-10 text-center space-y-3">
-                <p className="text-sm font-medium text-[#111318]">
+              <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-10 text-center space-y-3">
+                <p className="text-sm font-medium text-[#172321]">
                   {lotFilter === 'mine'
                     ? 'You have not claimed any tracks yet.'
                     : lotFilter === 'unshielded'
@@ -754,7 +753,7 @@ export function ArenaView({
                 <button
                   type="button"
                   onClick={() => setLotFilter('all')}
-                  className="h-9 px-4 rounded-lg bg-[#111318] text-white text-xs font-semibold"
+                  className="h-9 px-4 rounded-lg bg-[#172321] text-white text-xs font-semibold"
                 >
                   Browse all tracks
                 </button>
@@ -777,12 +776,12 @@ export function ArenaView({
                       key={lot.ventureNumber}
                       className={`rounded-xl border p-5 flex flex-col justify-between gap-4 bg-white transition-colors ${
                         lot.isUserHolder
-                          ? 'border-[#F26522]/70'
-                          : 'border-[#E5E7EB] hover:border-[#D1D5DB]'
+                          ? 'border-[#24786A]/70'
+                          : 'border-[#DCE2DC] hover:border-[#C6CFC7]'
                       }`}
                     >
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#6B7280]">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#68736F]">
                           <span>
                             #{String(lot.ventureNumber).padStart(2, '0')} · {lot.division}
                           </span>
@@ -802,15 +801,15 @@ export function ArenaView({
                           onClick={() => onOpenVentureByNumber(lot.ventureNumber)}
                           className="text-left group"
                         >
-                          <h3 className="text-base font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors leading-snug">
+                          <h3 className="text-base font-semibold text-[#172321] group-hover:text-[#24786A] transition-colors leading-snug">
                             {lot.title}
                           </h3>
                         </button>
 
-                        <div className="flex items-center justify-between text-xs pt-1 border-t border-[#F0F1F4]">
-                          <div className="text-[#4B5563]">
+                        <div className="flex items-center justify-between text-xs pt-1 border-t border-[#EAECE5]">
+                          <div className="text-[#43504C]">
                             Holder:{' '}
-                            <span className="font-medium text-[#111318]">
+                            <span className="font-medium text-[#172321]">
                               {isUnclaimed
                                 ? 'Unclaimed'
                                 : lot.isUserHolder
@@ -818,12 +817,12 @@ export function ArenaView({
                                 : lot.holderName}
                             </span>
                           </div>
-                          <div className="font-mono font-semibold tabular-nums text-[#111318]">
+                          <div className="font-mono font-semibold tabular-nums text-[#172321]">
                             {isUnclaimed ? `Open · ${nextMin} FC` : formatCredits(lot.currentBid)}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3 text-[11px] text-[#6B7280] font-mono tabular-nums">
+                        <div className="flex items-center gap-3 text-[11px] text-[#68736F] font-mono tabular-nums">
                           <span>{lot.bidsCount} {lot.bidsCount === 1 ? 'bid' : 'bids'}</span>
                           <span aria-hidden="true">·</span>
                           <span>{lot.stealsCount} {lot.stealsCount === 1 ? 'steal' : 'steals'}</span>
@@ -838,10 +837,10 @@ export function ArenaView({
                             disabled={shielded || isBusy}
                             className={`flex-1 h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                               shielded
-                                ? 'bg-[#F3F4F6] text-[#6B7280] cursor-not-allowed'
+                                ? 'bg-[#EAECE5] text-[#68736F] cursor-not-allowed'
                                 : canShield
-                                ? 'bg-[#111318] hover:bg-[#1F2937] text-white disabled:opacity-60'
-                                : 'border border-[#D1D5DB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-[#111318]'
+                                ? 'bg-[#172321] hover:bg-[#172321] text-white disabled:opacity-60'
+                                : 'border border-[#C6CFC7] bg-[#F2F3ED] hover:bg-[#EAECE5] text-[#172321]'
                             }`}
                           >
                             {isBusy ? (
@@ -865,8 +864,8 @@ export function ArenaView({
                               disabled={isBusy}
                               className={`flex-1 h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap disabled:opacity-60 ${
                                 lockedLot
-                                  ? 'border border-[#D1D5DB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-[#111318]'
-                                  : 'bg-[#111318] hover:bg-[#1F2937] text-white'
+                                  ? 'border border-[#C6CFC7] bg-[#F2F3ED] hover:bg-[#EAECE5] text-[#172321]'
+                                  : 'bg-[#172321] hover:bg-[#172321] text-white'
                               }`}
                             >
                               {isBusy ? (
@@ -895,10 +894,10 @@ export function ArenaView({
                                 }
                                 className={`h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                                   shielded
-                                    ? 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] cursor-not-allowed'
+                                    ? 'border border-[#DCE2DC] bg-[#F2F3ED] text-[#68736F] cursor-not-allowed'
                                     : canSteal
-                                    ? 'bg-[#F26522] hover:bg-[#DC5416] text-white disabled:opacity-60'
-                                    : 'border border-[#F26522]/40 bg-[#FFF4EE] hover:bg-[#FFE8DC] text-[#C2410C]'
+                                    ? 'bg-[#24786A] hover:bg-[#1C6055] text-white disabled:opacity-60'
+                                    : 'border border-[#24786A]/40 bg-[#EAF3F0] hover:bg-[#FFE8DC] text-[#C2410C]'
                                 }`}
                               >
                                 {shielded ? (
@@ -923,32 +922,32 @@ export function ArenaView({
 
           {/* Right Rail: Live Activity Feed & Quick Rules */}
           <aside className="lg:col-span-4 space-y-4">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <h2 className="text-sm font-semibold text-[#111318]">Recent Arena Activity</h2>
-                <span className="text-[11px] font-mono text-[#6B7280]">Firestore</span>
+            <div className="rounded-xl border border-[#DCE2DC] bg-white p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#DCE2DC] pb-3">
+                <h2 className="text-sm font-semibold text-[#172321]">Recent Arena Activity</h2>
+                <span className="text-[11px] font-mono text-[#68736F]">Firestore</span>
               </div>
               {activity.length === 0 ? (
-                <p className="text-xs text-[#6B7280] py-4 leading-relaxed">
+                <p className="text-xs text-[#68736F] py-4 leading-relaxed">
                   No Arena activity yet. Sign in and claim the first track to record the opening move.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#F0F1F4]">
+                <ul className="divide-y divide-[#EAECE5]">
                   {activity.slice(0, 8).map((item) => {
                     const isMe = Boolean(currentUserId && item.actorId === currentUserId);
                     return (
                       <li key={item.id} className="py-3 text-xs space-y-0.5">
-                        <div className="text-[#111318] leading-snug">
+                        <div className="text-[#172321] leading-snug">
                           <span className="font-semibold">{isMe ? 'You' : item.actor}</span>{' '}
-                          <span className="text-[#4B5563]">{item.verb}</span>{' '}
+                          <span className="text-[#43504C]">{item.verb}</span>{' '}
                           <span className="font-medium">{item.target}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-[#6B7280] flex items-center gap-2 tabular-nums">
+                        <div className="text-[11px] font-mono text-[#68736F] flex items-center gap-2 tabular-nums">
                           <span>{formatRelativeTime(item.timestampMs)}</span>
                           {item.amountFc !== undefined && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[#F26522]">{formatCredits(item.amountFc)}</span>
+                              <span className="text-[#24786A]">{formatCredits(item.amountFc)}</span>
                             </>
                           )}
                         </div>
@@ -959,9 +958,9 @@ export function ArenaView({
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-5 space-y-3">
-              <h3 className="text-xs font-semibold text-[#111318]">Arena rules</h3>
-              <ul className="space-y-2 text-xs text-[#4B5563] leading-relaxed">
+            <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-5 space-y-3">
+              <h3 className="text-xs font-semibold text-[#172321]">Arena rules</h3>
+              <ul className="space-y-2 text-xs text-[#43504C] leading-relaxed">
                 <li>1. Unclaimed tracks open at 100 FC; bids raise by at least +10% (min +50 FC).</li>
                 <li>2. Stealing pays +35% to take any unshielded claimed track immediately.</li>
                 <li>3. Growth shields lock your live claim against steals for 24 hours.</li>
@@ -971,7 +970,7 @@ export function ArenaView({
                 <button
                   type="button"
                   onClick={onOpenUpgrade}
-                  className="w-full h-9 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors"
+                  className="w-full h-9 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors"
                 >
                   Upgrade for 2,500 FC & Steals
                 </button>
@@ -986,8 +985,8 @@ export function ArenaView({
       {activeTab === 'drops' && (
         <div className="space-y-8">
           {/* Weekly Drop Header Split */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F6F7F9] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-5 min-h-[220px] bg-[#ECEEF2]">
+          <div className="rounded-2xl border border-[#DCE2DC] bg-[#F2F3ED] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-5 min-h-[220px] bg-[#E4E7DF]">
               <img
                 src={WEEKLY_DROP_URL}
                 alt="Architectural startup blueprint folders emerging from an orange letterpress slot"
@@ -997,13 +996,13 @@ export function ArenaView({
             </div>
             <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
               <div className="space-y-2">
-                <div className="text-xs font-mono text-[#F26522]">
+                <div className="text-xs font-mono text-[#24786A]">
                   Weekly Idea Drops · Next release in {countdown.label}
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#111318]">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#172321]">
                   Fresh YC-style startup theses every Monday morning
                 </h2>
-                <p className="text-sm text-[#4B5563] leading-relaxed">
+                <p className="text-sm text-[#43504C] leading-relaxed">
                   Click any unlocked drop to inspect its full buyer profile, revenue model, 30-day validation playbook, and generate a live strategy memo. Upvotes sync atomically across all members.
                 </p>
               </div>
@@ -1022,7 +1021,7 @@ export function ArenaView({
                     }
                     setShowSubmitForm((prev) => !prev);
                   }}
-                  className="h-10 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  className="h-10 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   {canSubmitIdea ? <Plus className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                   {canSubmitIdea ? 'Pitch a Startup Idea' : 'Submit Idea · Starter'}
@@ -1041,12 +1040,12 @@ export function ArenaView({
                       onChange={(e) => setDropEmail(e.target.value)}
                       placeholder="founder@company.com"
                       aria-label="Email for Monday drop alerts"
-                      className="h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] w-52 focus:outline-none focus:border-[#F26522]"
+                      className="h-10 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] w-52 focus:outline-none focus:border-[#24786A]"
                     />
                     <button
                       type="submit"
                       disabled={busyKey === 'weekly-alert'}
-                      className="h-10 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] disabled:opacity-60 text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-10 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] disabled:opacity-60 text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Bell className="w-3.5 h-3.5" />
                       {isAuthenticated ? 'Save Alert' : 'Sign in to Alert'}
@@ -1061,37 +1060,37 @@ export function ArenaView({
           {showSubmitForm && canSubmitIdea && (
             <form
               onSubmit={(e) => void handleIdeaFormSubmit(e)}
-              className="rounded-xl border border-[#F26522]/50 bg-white p-6 space-y-4"
+              className="rounded-xl border border-[#24786A]/50 bg-white p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#111318]">
+                <h3 className="text-base font-semibold text-[#172321]">
                   Publish your idea to the live community board (+150 contributor pts)
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowSubmitForm(false)}
-                  className="text-xs text-[#6B7280] hover:text-[#111318]"
+                  className="text-xs text-[#68736F] hover:text-[#172321]"
                 >
                   Cancel
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <label className="space-y-1.5 block text-xs font-medium text-[#374151] md:col-span-1">
+                <label className="space-y-1.5 block text-xs font-medium text-[#364440] md:col-span-1">
                   <span>Startup idea title</span>
                   <input
                     type="text"
                     value={ideaTitle}
                     onChange={(e) => setIdeaTitle(e.target.value)}
                     placeholder="AI Freight Customs Brokers"
-                    className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm font-normal focus:outline-none focus:border-[#F26522]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#C6CFC7] text-sm font-normal focus:outline-none focus:border-[#24786A]"
                   />
                 </label>
-                <label className="space-y-1.5 block text-xs font-medium text-[#374151]">
+                <label className="space-y-1.5 block text-xs font-medium text-[#364440]">
                   <span>Category</span>
                   <select
                     value={ideaDivision}
                     onChange={(e) => setIdeaDivision(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm font-normal focus:outline-none focus:border-[#F26522]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#C6CFC7] bg-white text-sm font-normal focus:outline-none focus:border-[#24786A]"
                   >
                     {DIVISION_CHOICES.map((d) => (
                       <option key={d} value={d}>
@@ -1100,25 +1099,25 @@ export function ArenaView({
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1.5 block text-xs font-medium text-[#374151]">
+                <label className="space-y-1.5 block text-xs font-medium text-[#364440]">
                   <span>Estimated TAM (optional)</span>
                   <input
                     type="text"
                     value={ideaTam}
                     onChange={(e) => setIdeaTam(e.target.value)}
                     placeholder="$85B"
-                    className="w-full h-10 px-3 rounded-lg border border-[#D1D5DB] text-sm font-normal focus:outline-none focus:border-[#F26522]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#C6CFC7] text-sm font-normal focus:outline-none focus:border-[#24786A]"
                   />
                 </label>
               </div>
-              <label className="space-y-1.5 block text-xs font-medium text-[#374151]">
+              <label className="space-y-1.5 block text-xs font-medium text-[#364440]">
                 <span>Problem & solution summary</span>
                 <textarea
                   value={ideaSummary}
                   onChange={(e) => setIdeaSummary(e.target.value)}
                   rows={2}
                   placeholder="One sentence describing the bottleneck you eliminate and who pays first."
-                  className="w-full p-3 rounded-lg border border-[#D1D5DB] text-sm font-normal focus:outline-none focus:border-[#F26522]"
+                  className="w-full p-3 rounded-lg border border-[#C6CFC7] text-sm font-normal focus:outline-none focus:border-[#24786A]"
                 />
               </label>
               {ideaError && <p className="text-xs text-red-700">{ideaError}</p>}
@@ -1126,7 +1125,7 @@ export function ArenaView({
                 <button
                   type="submit"
                   disabled={busyKey === 'submit-idea'}
-                  className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   {busyKey === 'submit-idea' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Publish Live
@@ -1138,13 +1137,13 @@ export function ArenaView({
           {/* Live Community Submitted Ideas */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-[#111318]">
+              <h3 className="text-lg font-semibold text-[#172321]">
                 Community pitches ({communityIdeas.length})
               </h3>
-              <span className="text-xs font-mono text-[#6B7280]">Firestore board</span>
+              <span className="text-xs font-mono text-[#68736F]">Firestore board</span>
             </div>
             {communityIdeas.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#D1D5DB] bg-[#F9FAFB] p-6 text-xs text-[#4B5563]">
+              <div className="rounded-xl border border-dashed border-[#C6CFC7] bg-[#F2F3ED] p-6 text-xs text-[#43504C]">
                 No community pitches published yet. Starter and Growth members can publish the first pitch and run VC scoring on it.
               </div>
             ) : (
@@ -1161,31 +1160,31 @@ export function ArenaView({
                   return (
                     <div
                       key={idea.id}
-                      className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-3 flex flex-col justify-between"
+                      className="rounded-xl border border-[#DCE2DC] bg-white p-5 space-y-3 flex flex-col justify-between"
                     >
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#F26522]">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#24786A]">
                           <span>
                             {idea.division}
                             {idea.tamLabel ? ` · TAM ${idea.tamLabel}` : ''}
                           </span>
                           {scoreData && (
-                            <span className="font-semibold tabular-nums text-[#111318]">
+                            <span className="font-semibold tabular-nums text-[#172321]">
                               AI {scoreData.score}/100
                             </span>
                           )}
                         </div>
-                        <h4 className="text-base font-semibold text-[#111318]">{idea.title}</h4>
-                        <p className="text-xs text-[#4B5563] leading-relaxed">{idea.summary}</p>
+                        <h4 className="text-base font-semibold text-[#172321]">{idea.title}</h4>
+                        <p className="text-xs text-[#43504C] leading-relaxed">{idea.summary}</p>
                         {scoreData && (
-                          <div className="rounded-lg bg-[#F6F7F9] border border-[#E5E7EB] p-3 text-[11px] text-[#374151] leading-relaxed">
+                          <div className="rounded-lg bg-[#F2F3ED] border border-[#DCE2DC] p-3 text-[11px] text-[#364440] leading-relaxed">
                             {scoreData.verdict}
                           </div>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F0F1F4]">
-                        <div className="text-[11px] font-mono text-[#6B7280]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#EAECE5]">
+                        <div className="text-[11px] font-mono text-[#68736F]">
                           {idea.authorName} · {formatRelativeTime(idea.createdAtMs)}
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1193,7 +1192,7 @@ export function ArenaView({
                             type="button"
                             onClick={() => void handleScoreIdeaClick(idea)}
                             disabled={busyKey === `score-${idea.id}`}
-                            className="h-8 px-2.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] disabled:opacity-60 text-[11px] font-medium text-[#111318] inline-flex items-center gap-1"
+                            className="h-8 px-2.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] disabled:opacity-60 text-[11px] font-medium text-[#172321] inline-flex items-center gap-1"
                           >
                             {busyKey === `score-${idea.id}` ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -1208,8 +1207,8 @@ export function ArenaView({
                             disabled={busyKey === `ivote-${idea.id}`}
                             className={`h-8 px-2.5 rounded-lg border text-xs font-mono font-medium inline-flex items-center gap-1 tabular-nums transition-colors ${
                               upvoted
-                                ? 'border-[#F26522] bg-[#FFF4EE] text-[#C2410C]'
-                                : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#111318] hover:border-[#9CA3AF]'
+                                ? 'border-[#24786A] bg-[#EAF3F0] text-[#C2410C]'
+                                : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#172321] hover:border-[#9CA3AF]'
                             }`}
                           >
                             <ArrowUp className="w-3 h-3" />
@@ -1221,7 +1220,7 @@ export function ArenaView({
                               aria-label={`Delete ${idea.title}`}
                               onClick={() => void handleDeleteIdeaClick(idea)}
                               disabled={busyKey === `del-${idea.id}`}
-                              className="h-8 w-8 rounded-lg border border-[#E5E7EB] hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-[#6B7280] inline-flex items-center justify-center transition-colors"
+                              className="h-8 w-8 rounded-lg border border-[#DCE2DC] hover:bg-red-50 hover:border-red-200 hover:text-red-700 text-[#68736F] inline-flex items-center justify-center transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1238,8 +1237,8 @@ export function ArenaView({
           {/* Drops Grid */}
           <div className="space-y-4">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-xl font-semibold text-[#111318]">Live, upcoming & archive drops</h3>
-              <span className="text-xs text-[#6B7280]">Click any card to open its full dossier</span>
+              <h3 className="text-xl font-semibold text-[#172321]">Live, upcoming & archive drops</h3>
+              <span className="text-xs text-[#68736F]">Click any card to open its full dossier</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {WEEKLY_DROPS.map((drop) => {
@@ -1251,46 +1250,46 @@ export function ArenaView({
                 return (
                   <div
                     key={drop.id}
-                    className="rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] bg-white p-5 flex flex-col justify-between gap-4 transition-colors"
+                    className="rounded-xl border border-[#DCE2DC] hover:border-[#C6CFC7] bg-white p-5 flex flex-col justify-between gap-4 transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => setActiveDrop(drop)}
                       className="text-left space-y-2 group"
                     >
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#68736F]">
                         <span>{drop.trackCode} · {drop.weekLabel}</span>
                         {locked && (
-                          <span className="inline-flex items-center gap-1 text-[#F26522]">
+                          <span className="inline-flex items-center gap-1 text-[#24786A]">
                             <Lock className="w-3 h-3" />
                             {drop.minTier === 'growth' ? 'Growth' : 'Starter'}
                           </span>
                         )}
                       </div>
-                      <h4 className="text-base font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors leading-snug">
+                      <h4 className="text-base font-semibold text-[#172321] group-hover:text-[#24786A] transition-colors leading-snug">
                         {drop.title}
                       </h4>
                       <p
-                        className={`text-xs text-[#4B5563] leading-relaxed ${
+                        className={`text-xs text-[#43504C] leading-relaxed ${
                           locked ? 'blur-[4px] select-none' : ''
                         }`}
                       >
                         {drop.summary}
                       </p>
-                      <div className="text-xs font-mono tabular-nums text-[#374151] pt-1">
+                      <div className="text-xs font-mono tabular-nums text-[#364440] pt-1">
                         TAM {locked ? '—' : drop.tamLabel} · {drop.releaseDateLabel}
                       </div>
                     </button>
 
-                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#F0F1F4]">
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#EAECE5]">
                       <button
                         type="button"
                         onClick={() => void handleUpvoteArenaItem(drop.id, drop.title)}
                         disabled={busyKey === `vote-${drop.id}`}
                         className={`h-8 px-3 rounded-lg border text-xs font-mono font-medium inline-flex items-center gap-1.5 transition-colors tabular-nums ${
                           upvoted
-                            ? 'border-[#F26522] bg-[#FFF4EE] text-[#C2410C]'
-                            : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#111318] hover:border-[#9CA3AF]'
+                            ? 'border-[#24786A] bg-[#EAF3F0] text-[#C2410C]'
+                            : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#172321] hover:border-[#9CA3AF]'
                         }`}
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -1301,7 +1300,7 @@ export function ArenaView({
                         <button
                           type="button"
                           onClick={() => onTriggerPaywall('weekly-archive')}
-                          className="h-8 px-3 rounded-lg bg-[#111318] text-white text-xs font-semibold"
+                          className="h-8 px-3 rounded-lg bg-[#172321] text-white text-xs font-semibold"
                         >
                           Unlock Drop
                         </button>
@@ -1310,7 +1309,7 @@ export function ArenaView({
                           <button
                             type="button"
                             onClick={() => setActiveDrop(drop)}
-                            className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+                            className="h-8 px-2.5 rounded-lg border border-[#DCE2DC] hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
                           >
                             Dossier
                           </button>
@@ -1321,7 +1320,7 @@ export function ArenaView({
                             className={`h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1 ${
                               notified
                                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                                : 'border-[#D1D5DB] bg-white text-[#111318] hover:bg-[#F3F4F6]'
+                                : 'border-[#C6CFC7] bg-white text-[#172321] hover:bg-[#EAECE5]'
                             }`}
                           >
                             {notified ? <Check className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -1332,7 +1331,7 @@ export function ArenaView({
                         <button
                           type="button"
                           onClick={() => setActiveDrop(drop)}
-                          className="h-8 px-3 rounded-lg bg-[#111318] hover:bg-[#1F2937] text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="h-8 px-3 rounded-lg bg-[#172321] hover:bg-[#172321] text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
                           {canViewArchive || drop.minTier === 'free' ? 'Open Dossier' : 'Preview'}
                           <ArrowRight className="w-3 h-3" />
@@ -1347,8 +1346,8 @@ export function ArenaView({
 
           {/* Upcoming Platform Updates Roadmap */}
           <div className="space-y-4">
-            <h3 className="text-xl font-semibold text-[#111318]">Upcoming platform updates</h3>
-            <div className="rounded-xl border border-[#E5E7EB] bg-white divide-y divide-[#E5E7EB]">
+            <h3 className="text-xl font-semibold text-[#172321]">Upcoming platform updates</h3>
+            <div className="rounded-xl border border-[#DCE2DC] bg-white divide-y divide-[#DCE2DC]">
               {ROADMAP_UPDATES.map((item) => {
                 const upvoted = votedArenaIds.includes(item.id);
                 const votes = voteCounts[item.id] ?? 0;
@@ -1358,11 +1357,11 @@ export function ArenaView({
                     className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1 max-w-2xl">
-                      <div className="text-xs font-mono text-[#6B7280]">
+                      <div className="text-xs font-mono text-[#68736F]">
                         {item.version} · {item.windowLabel}
                       </div>
-                      <h4 className="text-base font-semibold text-[#111318]">{item.title}</h4>
-                      <p className="text-xs text-[#4B5563] leading-relaxed">{item.summary}</p>
+                      <h4 className="text-base font-semibold text-[#172321]">{item.title}</h4>
+                      <p className="text-xs text-[#43504C] leading-relaxed">{item.summary}</p>
                     </div>
                     <button
                       type="button"
@@ -1370,8 +1369,8 @@ export function ArenaView({
                       disabled={busyKey === `vote-${item.id}`}
                       className={`h-9 px-3.5 rounded-lg border text-xs font-mono font-medium inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center tabular-nums transition-colors ${
                         upvoted
-                          ? 'border-[#F26522] bg-[#FFF4EE] text-[#C2410C]'
-                          : 'border-[#D1D5DB] bg-white text-[#111318] hover:bg-[#F3F4F6]'
+                          ? 'border-[#24786A] bg-[#EAF3F0] text-[#C2410C]'
+                          : 'border-[#C6CFC7] bg-white text-[#172321] hover:bg-[#EAECE5]'
                       }`}
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -1390,8 +1389,8 @@ export function ArenaView({
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-[#111318]">Global Studio Leaderboard</h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <h2 className="text-xl font-semibold text-[#172321]">Global Studio Leaderboard</h2>
+              <p className="text-xs text-[#68736F] mt-0.5">
                 {canViewFullLeaderboard
                   ? 'Live multi-user standings synced from Firestore — zero bots or seeded accounts.'
                   : 'Free Preview shows Top 3 + your own row. Subscribe to inspect every studio and jump straight into steals.'}
@@ -1401,7 +1400,7 @@ export function ArenaView({
               <button
                 type="button"
                 onClick={() => setActiveTab('community')}
-                className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-xs font-mono font-medium text-[#F26522] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-xs font-mono font-medium text-[#24786A] inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Flame className="w-3.5 h-3.5" />
                 {streakDays}d Streak
@@ -1409,12 +1408,12 @@ export function ArenaView({
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className="h-9 px-3 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-9 px-3 rounded-lg bg-[#172321] hover:bg-[#233330] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 Share Standings
               </button>
-              <div className="inline-flex items-center p-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9]">
+              <div className="inline-flex items-center p-1 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED]">
                 {(
                   [
                     { id: 'portfolio', label: 'Value' },
@@ -1428,8 +1427,8 @@ export function ArenaView({
                     onClick={() => setLeaderSort(s.id)}
                     className={`h-7 px-2.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                       leaderSort === s.id
-                        ? 'bg-white text-[#111318] shadow-xs'
-                        : 'text-[#4B5563] hover:text-[#111318]'
+                        ? 'bg-white text-[#172321] shadow-xs'
+                        : 'text-[#43504C] hover:text-[#172321]'
                     }`}
                   >
                     {s.label}
@@ -1439,20 +1438,20 @@ export function ArenaView({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">
+          <div className="overflow-x-auto rounded-xl border border-[#DCE2DC] bg-white">
             {leaderboard.length === 0 ? (
               <div className="p-10 text-center space-y-3">
-                <h3 className="text-base font-semibold text-[#111318]">
+                <h3 className="text-base font-semibold text-[#172321]">
                   No studios ranked yet — claim #01 right now
                 </h3>
-                <p className="text-xs text-[#6B7280] max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-[#68736F] max-w-md mx-auto leading-relaxed">
                   We removed every fake competitor and dummy score. Sign in with Google and claim any open track to appear live on the global leaderboard.
                 </p>
                 {!isAuthenticated && (
                   <button
                     type="button"
                     onClick={() => void onSignIn()}
-                    className="h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold"
+                    className="h-9 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold"
                   >
                     Sign in with Google
                   </button>
@@ -1461,7 +1460,7 @@ export function ArenaView({
             ) : (
               <table className="w-full text-left border-collapse min-w-[660px]">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                  <tr className="border-b border-[#DCE2DC] bg-[#F2F3ED] text-xs font-medium text-[#68736F]">
                     <th className="py-3.5 px-5 w-16">Rank</th>
                     <th className="py-3.5 px-5">Founder / Studio</th>
                     <th className="py-3.5 px-5">Plan</th>
@@ -1471,40 +1470,40 @@ export function ArenaView({
                     <th className="py-3.5 px-5 text-right">Claim Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0F1F4] text-xs">
+                <tbody className="divide-y divide-[#EAECE5] text-xs">
                   {leaderboard.map((row) => {
                     const isBlurred = !canViewFullLeaderboard && row.rank > 3 && !row.isCurrentUser;
                     return (
                       <tr
                         key={row.id}
                         className={`${
-                          row.isCurrentUser ? 'bg-[#FFF4EE]/70 font-medium' : 'hover:bg-[#F9FAFB]'
+                          row.isCurrentUser ? 'bg-[#EAF3F0]/70 font-medium' : 'hover:bg-[#F2F3ED]'
                         } ${isBlurred ? 'blur-[5px] select-none' : ''}`}
                       >
-                        <td className="py-3.5 px-5 font-mono tabular-nums text-[#6B7280]">
+                        <td className="py-3.5 px-5 font-mono tabular-nums text-[#68736F]">
                           #{String(row.rank).padStart(2, '0')}
                         </td>
                         <td className="py-3.5 px-5">
-                          <div className="text-[#111318] font-semibold">
+                          <div className="text-[#172321] font-semibold">
                             {row.isCurrentUser && row.name !== 'You' ? `${row.name} (You)` : row.name}
                           </div>
-                          <div className="text-[11px] text-[#6B7280]">
+                          <div className="text-[11px] text-[#68736F]">
                             {row.handle} · {row.studio}
                           </div>
                         </td>
-                        <td className="py-3.5 px-5 text-[#4B5563] font-mono text-[11px]">
+                        <td className="py-3.5 px-5 text-[#43504C] font-mono text-[11px]">
                           {row.tierLabel}
                         </td>
-                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#111318]">
+                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#172321]">
                           {row.tracksHeld}
                         </td>
-                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#111318]">
+                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#172321]">
                           {row.stealsWon}
                         </td>
-                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#111318]">
+                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-[#172321]">
                           {row.weeklyPoints.toLocaleString('en-US')}
                         </td>
-                        <td className="py-3.5 px-5 text-right font-mono font-semibold tabular-nums text-[#F26522]">
+                        <td className="py-3.5 px-5 text-right font-mono font-semibold tabular-nums text-[#24786A]">
                           {formatCredits(row.portfolioValue)}
                         </td>
                       </tr>
@@ -1515,19 +1514,19 @@ export function ArenaView({
             )}
 
             {!canViewFullLeaderboard && leaderboard.length > 3 && (
-              <div className="border-t border-[#E5E7EB] bg-[#F9FAFB] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="border-t border-[#DCE2DC] bg-[#F2F3ED] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <div className="text-sm font-semibold text-[#111318]">
+                  <div className="text-sm font-semibold text-[#172321]">
                     Unlock full studio standings
                   </div>
-                  <div className="text-xs text-[#6B7280]">
+                  <div className="text-xs text-[#68736F]">
                     See who holds every track, inspect competing studios, and jump straight into steals.
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onTriggerPaywall('arena-leaderboard')}
-                  className="h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
+                  className="h-9 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   Unlock Leaderboard · Starter

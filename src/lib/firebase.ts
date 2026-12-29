@@ -5,6 +5,15 @@ import {
   signInWithPopup,
   reauthenticateWithPopup,
   onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  deleteUser,
   type User,
 } from 'firebase/auth';
 import {
@@ -131,34 +140,118 @@ export function initAuth(
   });
 }
 
-export async function googleSignIn(): Promise<{ user: User; accessToken: string | null }> {
+export async function setAuthPersistence(rememberMe: boolean): Promise<void> {
+  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+}
+
+async function syncUserProfileNonFatal(user: User, fallbackName?: string) {
+  if (!user.emailVerified) return;
+  try {
+    await setDoc(
+      doc(db, 'users', user.uid, 'profile', 'info'),
+      {
+        uid: user.uid,
+        displayName: (user.displayName || fallbackName || 'Founder').slice(0, 120),
+        email: (user.email || '').slice(0, 254),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn('Profile sync skipped after sign-in:', err instanceof Error ? err.message : err);
+  }
+}
+
+export async function googleSignIn(rememberMe = true): Promise<{ user: User; accessToken: string | null }> {
   try {
     isSigningIn = true;
+    await setAuthPersistence(rememberMe);
     const result = await signInWithPopup(auth, authProvider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (credential?.accessToken) {
       cachedAccessToken = credential.accessToken;
     }
 
-    // Sync private profile non-fatally so a transient Firestore error never blocks login
-    try {
-      await setDoc(
-        doc(db, 'users', result.user.uid, 'profile', 'info'),
-        {
-          uid: result.user.uid,
-          displayName: (result.user.displayName || 'Founder').slice(0, 120),
-          email: (result.user.email || '').slice(0, 254),
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-    } catch (err) {
-      console.warn('Profile sync skipped after sign-in:', err instanceof Error ? err.message : err);
-    }
-
+    await syncUserProfileNonFatal(result.user);
     return { user: result.user, accessToken: cachedAccessToken };
   } finally {
     isSigningIn = false;
+  }
+}
+
+export async function registerWithEmail(
+  displayName: string,
+  email: string,
+  password: string,
+  rememberMe = true
+): Promise<{ user: User; verificationSent: boolean }> {
+  try {
+    isSigningIn = true;
+    await setAuthPersistence(rememberMe);
+    const cleanEmail = email.trim();
+    const cleanName = displayName.trim().slice(0, 120) || 'Founder';
+    const result = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    try {
+      await updateProfile(result.user, { displayName: cleanName });
+    } catch {
+      // Non-fatal display name update
+    }
+    let verificationSent = false;
+    try {
+      await sendEmailVerification(result.user);
+      verificationSent = true;
+    } catch (err) {
+      console.warn('Verification email send failed:', err instanceof Error ? err.message : err);
+    }
+    return { user: result.user, verificationSent };
+  } finally {
+    isSigningIn = false;
+  }
+}
+
+export async function signInWithEmail(
+  email: string,
+  password: string,
+  rememberMe = true
+): Promise<User> {
+  try {
+    isSigningIn = true;
+    await setAuthPersistence(rememberMe);
+    const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+    await syncUserProfileNonFatal(result.user);
+    return result.user;
+  } finally {
+    isSigningIn = false;
+  }
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
+export async function resendVerificationEmail(): Promise<void> {
+  if (!auth.currentUser) {
+    throw new Error('Sign in first to request a verification email.');
+  }
+  await sendEmailVerification(auth.currentUser);
+}
+
+export async function refreshCurrentUser(): Promise<User | null> {
+  if (!auth.currentUser) return null;
+  await auth.currentUser.reload();
+  await auth.currentUser.getIdToken(true);
+  await syncUserProfileNonFatal(auth.currentUser);
+  return auth.currentUser;
+}
+
+export async function getAuthHeaders(): Promise<Record<string, string>> {
+  const current = auth.currentUser;
+  if (!current) return {};
+  try {
+    const token = await current.getIdToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
   }
 }
 
@@ -178,6 +271,25 @@ export async function connectGoogleForms(): Promise<{ accessToken: string | null
 
 export function getAccessToken(): string | null {
   return cachedAccessToken;
+}
+
+export function clearLocalWorkspaceData(): number {
+  if (typeof window === 'undefined' || !window.localStorage) return 0;
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < window.localStorage.length; i += 1) {
+    const key = window.localStorage.key(i);
+    if (key && key.startsWith('meridian_')) {
+      keysToRemove.push(key);
+    }
+  }
+  for (const key of keysToRemove) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Ignore individual storage errors
+    }
+  }
+  return keysToRemove.length;
 }
 
 export async function signOutUser() {
@@ -723,3 +835,189 @@ export async function saveWorkspaceSettings(
     handleFirestoreError(err, existed ? OperationType.UPDATE : OperationType.CREATE, path);
   }
 }
+
+const USER_OWNED_COLLECTIONS = [
+  'ventureStates',
+  'deals',
+  'decisions',
+  'formsRegistry',
+  'automations',
+  'activity',
+  'dropAlerts',
+] as const;
+
+export interface CloudUserArchive {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  exportedAtIso: string;
+  profile: Record<string, unknown> | null;
+  settings: StoredWorkspaceSettings | null;
+  collections: Record<string, Array<{ id: string; data: Record<string, unknown> }>>;
+}
+
+function serializeFirestoreValue(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'object' && 'toDate' in (value as Record<string, unknown>)) {
+    const fn = (value as { toDate?: unknown }).toDate;
+    if (typeof fn === 'function') {
+      try {
+        return (fn as () => Date).call(value).toISOString();
+      } catch {
+        return String(value);
+      }
+    }
+  }
+  if (Array.isArray(value)) return value.map(serializeFirestoreValue);
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = serializeFirestoreValue(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+export async function exportAllUserCloudData(uid: string): Promise<CloudUserArchive> {
+  const archive: CloudUserArchive = {
+    uid,
+    email: auth.currentUser?.email ?? null,
+    displayName: auth.currentUser?.displayName ?? null,
+    exportedAtIso: new Date().toISOString(),
+    profile: null,
+    settings: null,
+    collections: {},
+  };
+
+  if (auth.currentUser?.emailVerified) {
+    try {
+      const profileSnap = await getDoc(doc(db, 'users', uid, 'profile', 'info'));
+      if (profileSnap.exists()) {
+        archive.profile = serializeFirestoreValue(profileSnap.data()) as Record<string, unknown>;
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, `users/${uid}/profile/info`);
+    }
+
+    try {
+      archive.settings = await fetchWorkspaceSettings(uid);
+    } catch {
+      archive.settings = null;
+    }
+
+    for (const colName of USER_OWNED_COLLECTIONS) {
+      const path = `users/${uid}/${colName}`;
+      try {
+        const q = query(collection(db, path), where('ownerId', '==', uid), limit(200));
+        const snap = await getDocs(q);
+        archive.collections[colName] = snap.docs.map((d) => ({
+          id: d.id,
+          data: serializeFirestoreValue(d.data()) as Record<string, unknown>,
+        }));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, path);
+      }
+    }
+  }
+
+  return archive;
+}
+
+export interface AccountDeletionResult {
+  ok: boolean;
+  deletedCloudDocs: number;
+  deletedLocalKeys: number;
+  authAccountDeleted: boolean;
+  requiresRecentLogin?: boolean;
+  error?: string;
+}
+
+export async function deleteAllUserDataAndAccount(uid: string): Promise<AccountDeletionResult> {
+  const current = auth.currentUser;
+  if (!current || current.uid !== uid) {
+    return {
+      ok: false,
+      deletedCloudDocs: 0,
+      deletedLocalKeys: 0,
+      authAccountDeleted: false,
+      error: 'You must be signed in as this account owner to delete it.',
+    };
+  }
+
+  let deletedCloudDocs = 0;
+
+  if (current.emailVerified) {
+    for (const colName of USER_OWNED_COLLECTIONS) {
+      const path = `users/${uid}/${colName}`;
+      try {
+        const q = query(collection(db, path), where('ownerId', '==', uid), limit(200));
+        const snap = await getDocs(q);
+        for (const d of snap.docs) {
+          try {
+            await deleteDoc(doc(db, 'users', uid, colName, d.id));
+            deletedCloudDocs += 1;
+          } catch (delErr) {
+            handleFirestoreError(delErr, OperationType.DELETE, `${path}/${d.id}`);
+          }
+        }
+      } catch (listErr) {
+        handleFirestoreError(listErr, OperationType.LIST, path);
+      }
+    }
+
+    // Delete singletons (allowed for verified owner by updated firestore.rules)
+    for (const [colName, docId] of [
+      ['settings', 'org'],
+      ['profile', 'info'],
+    ] as const) {
+      const path = `users/${uid}/${colName}/${docId}`;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid, colName, docId));
+        if (snap.exists()) {
+          await deleteDoc(doc(db, 'users', uid, colName, docId));
+          deletedCloudDocs += 1;
+        }
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+    }
+  }
+
+  const deletedLocalKeys = clearLocalWorkspaceData();
+
+  try {
+    await deleteUser(current);
+    cachedAccessToken = null;
+    return {
+      ok: true,
+      deletedCloudDocs,
+      deletedLocalKeys,
+      authAccountDeleted: true,
+    };
+  } catch (err) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code ?? '')
+        : '';
+    if (code.includes('auth/requires-recent-login')) {
+      return {
+        ok: false,
+        deletedCloudDocs,
+        deletedLocalKeys,
+        authAccountDeleted: false,
+        requiresRecentLogin: true,
+        error:
+          'Your saved workspace data was deleted, but removing the sign-in account itself requires a fresh login. Sign out, sign back in, and click Delete account once more.',
+      };
+    }
+    return {
+      ok: false,
+      deletedCloudDocs,
+      deletedLocalKeys,
+      authAccountDeleted: false,
+      error: err instanceof Error ? err.message : 'Unable to delete authentication account.',
+    };
+  }
+}
+

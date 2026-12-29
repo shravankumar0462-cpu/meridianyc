@@ -13,7 +13,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
       <div
         role="status"
         aria-label="Loading Founder Pulse"
-        className="min-h-[calc(100vh-4rem)] bg-[#0B0D12] px-5 py-6 flex flex-col items-center gap-6"
+        className="min-h-[calc(100vh-4rem)] bg-[#0E1513] px-5 py-6 flex flex-col items-center gap-6"
       >
         <div className="w-full max-w-[1360px] flex items-center justify-between gap-4">
           <div className="h-7 w-40 rounded-lg bg-white/10 animate-pulse" />
@@ -22,7 +22,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
               <div key={i} className="h-8 w-20 rounded-full bg-white/8 animate-pulse" />
             ))}
           </div>
-          <div className="h-9 w-28 rounded-lg bg-[#F26522]/30 animate-pulse" />
+          <div className="h-9 w-28 rounded-lg bg-[#24786A]/30 animate-pulse" />
         </div>
         <div className="w-full max-w-[440px] h-[640px] rounded-3xl border border-white/10 bg-white/5 skeleton-shimmer" />
       </div>
@@ -36,7 +36,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
         aria-label="Loading Arena"
         className="max-w-[1360px] mx-auto px-5 sm:px-6 py-8 sm:py-10 space-y-8"
       >
-        <div className="h-56 rounded-2xl border border-[#E5E7EB] skeleton-shimmer" />
+        <div className="h-56 rounded-2xl border border-[#DCE2DC] skeleton-shimmer" />
         <div className="flex gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="h-10 w-36 rounded-lg skeleton-shimmer" />
@@ -45,12 +45,12 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-44 rounded-xl border border-[#E5E7EB] skeleton-shimmer" />
+              <div key={i} className="h-44 rounded-xl border border-[#DCE2DC] skeleton-shimmer" />
             ))}
           </div>
           <div className="lg:col-span-4 space-y-4">
-            <div className="h-52 rounded-xl border border-[#E5E7EB] skeleton-shimmer" />
-            <div className="h-40 rounded-xl border border-[#E5E7EB] skeleton-shimmer" />
+            <div className="h-52 rounded-xl border border-[#DCE2DC] skeleton-shimmer" />
+            <div className="h-40 rounded-xl border border-[#DCE2DC] skeleton-shimmer" />
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
           <div className="h-10 w-44 rounded-lg skeleton-shimmer" />
         </div>
         <div className="h-12 w-full rounded-xl skeleton-shimmer" />
-        <div className="rounded-xl border border-[#E5E7EB] overflow-hidden divide-y divide-[#E5E7EB]">
+        <div className="rounded-xl border border-[#DCE2DC] overflow-hidden divide-y divide-[#DCE2DC]">
           {Array.from({ length: 7 }).map((_, i) => (
             <div key={i} className="h-14 px-5 flex items-center gap-4">
               <div className="h-4 w-10 rounded skeleton-shimmer" />
@@ -97,7 +97,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
           <div className="h-8 w-52 rounded-lg skeleton-shimmer" />
           <div className="h-4 w-80 max-w-full rounded skeleton-shimmer" />
         </div>
-        <div className="rounded-xl border border-[#E5E7EB] h-[520px] p-6 flex flex-col justify-between">
+        <div className="rounded-xl border border-[#DCE2DC] h-[520px] p-6 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="h-10 w-72 rounded-lg skeleton-shimmer" />
             <div className="h-20 max-w-xl rounded-xl skeleton-shimmer" />
@@ -120,7 +120,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
         aria-label="Loading 3D Spatial Model"
         className="h-[calc(100vh-4rem)] w-full bg-[#090B10] flex flex-col items-center justify-center gap-4 px-6"
       >
-        <div className="w-24 h-24 rounded-full border-2 border-[#F26522]/30 border-t-[#F26522] animate-spin" />
+        <div className="w-24 h-24 rounded-full border-2 border-[#24786A]/30 border-t-[#24786A] animate-spin" />
         <div className="text-sm font-medium text-white/90">Initializing 3D ecosystem…</div>
         <div className="text-xs font-mono text-white/50">Mapping 67 tracks in orbital space</div>
       </div>
@@ -148,7 +148,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-64 rounded-xl border border-[#E5E7EB] skeleton-shimmer" />
+            <div key={i} className="h-64 rounded-xl border border-[#DCE2DC] skeleton-shimmer" />
           ))}
         </div>
       </div>
@@ -165,7 +165,7 @@ export function PageSkeleton({ view }: { view: SkeletonViewId }) {
       <div className="h-[460px] rounded-2xl skeleton-shimmer" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-24 rounded-xl border border-[#E5E7EB] skeleton-shimmer" />
+          <div key={i} className="h-24 rounded-xl border border-[#DCE2DC] skeleton-shimmer" />
         ))}
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -183,7 +183,7 @@ export function CardGridSkeleton({ count = 4, className = 'grid grid-cols-1 sm:g
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="h-44 rounded-xl border border-[#E5E7EB] skeleton-shimmer"
+          className="h-44 rounded-xl border border-[#DCE2DC] skeleton-shimmer"
         />
       ))}
     </div>

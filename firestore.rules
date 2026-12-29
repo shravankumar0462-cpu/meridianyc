@@ -190,7 +190,7 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
-      allow delete: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(docId) && docId == 'info';
     }
 
     // Venture States (all 67 ideas per user)
@@ -341,7 +341,7 @@ service cloud.firestore {
           'orgName', 'orgSlug', 'planTier', 'billingCycle',
           'seatCount', 'defaultModel', 'focusDivision', 'updatedAt'
         ]);
-      allow delete: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(docId) && docId == 'org';
     }
 
     // =========================================================================
@@ -804,6 +804,116 @@ service cloud.firestore {
           && isValidId(postId)
           && isValidId(replyId)
           && existing().authorId == request.auth.uid;
+      }
+    }
+
+    // =========================================================================
+    // Collaborative Team Workspaces (Strict Member-Only Isolation)
+    // =========================================================================
+
+    function isValidTeamWorkspace(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'slug', 'memberUids', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'slug', 'memberUids', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.memberUids is list
+        && data.memberUids.size() >= 1
+        && data.memberUids.size() <= 20
+        && data.memberUids[0] is string
+        && isValidId(data.memberUids[0])
+        && data.ownerId in data.memberUids
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTeamReviewNote(data, teamId) {
+      return data.keys().hasAll([
+          'teamId', 'authorId', 'authorName', 'title', 'body', 'category', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'teamId', 'authorId', 'authorName', 'title', 'body', 'category', 'createdAt', 'updatedAt'
+        ])
+        && data.teamId is string && data.teamId == teamId && isValidId(data.teamId)
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && data.category is string && data.category in ['research', 'evidence', 'experiment', 'decision', 'mentor']
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isTeamMember(teamId) {
+      return exists(/databases/$(database)/documents/teams/$(teamId))
+        && request.auth.uid in get(/databases/$(database)/documents/teams/$(teamId)).data.memberUids;
+    }
+
+    match /teams/{teamId} {
+      allow get: if isVerifiedUser()
+        && isValidId(teamId)
+        && request.auth.uid in existing().memberUids;
+      allow list: if isVerifiedUser()
+        && request.query.limit != null
+        && request.query.limit <= 30
+        && request.auth.uid in resource.data.memberUids;
+      allow create: if isVerifiedUser()
+        && isValidId(teamId)
+        && isValidTeamWorkspace(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberUids.size() == 1
+        && incoming().memberUids[0] == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(teamId)
+        && isValidTeamWorkspace(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && request.auth.uid in incoming().memberUids
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'memberUids', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(teamId)
+        && existing().ownerId == request.auth.uid;
+
+      match /notes/{noteId} {
+        allow get: if isVerifiedUser()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isTeamMember(teamId);
+        allow list: if isVerifiedUser()
+          && request.query.limit != null
+          && request.query.limit <= 50
+          && isTeamMember(teamId);
+        allow create: if isVerifiedUser()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isValidTeamReviewNote(incoming(), teamId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isTeamMember(teamId);
+        allow update: if isVerifiedUser()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isValidTeamReviewNote(incoming(), teamId)
+          && existing().authorId == request.auth.uid
+          && incoming().authorId == existing().authorId
+          && incoming().teamId == existing().teamId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'updatedAt'])
+          && isTeamMember(teamId);
+        allow delete: if isVerifiedUser()
+          && isValidId(teamId)
+          && isValidId(noteId)
+          && isTeamMember(teamId)
+          && (
+            existing().authorId == request.auth.uid
+            || get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId == request.auth.uid
+          );
       }
     }
   }

@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ArrowRight, Download, Box, Layers, Briefcase, LayoutGrid, Compass, Gavel, Clapperboard } from 'lucide-react';
 import { ALL_VENTURES, type VentureIdea } from '../data/ventures';
 
-export type AppViewId = 'overview' | 'arena' | 'pulse' | 'ventures' | 'orbital' | 'ai' | 'workspace';
+import type { AnyRouteId } from '../utils/navigation';
+
+export type AppViewId = AnyRouteId;
 
 interface CommandItem {
   id: string;
@@ -48,58 +50,98 @@ export function CommandPalette({
       {
         id: 'nav-overview',
         label: 'Overview',
-        subtitle: 'KPIs, focus categories, capital breakdown, and plans',
+        subtitle: 'Home, workflow, decision walkthrough, evidence standard, pricing & FAQ',
         group: 'Pages',
         icon: 'nav',
         onSelect: () => onNavigate('overview'),
       },
       {
-        id: 'nav-arena',
-        label: 'Arena (Bids, Steals & Weekly Drops)',
-        subtitle: 'Kip mascot, live auctions, steals, weekly drops, roadmap, and leaderboard',
+        id: 'nav-discover',
+        label: 'Discover opportunities',
+        subtitle: 'Startup library, Founder Pulse feed, Arena, spatial map & advisor',
         group: 'Pages',
         icon: 'nav',
-        onSelect: () => onNavigate('arena'),
+        onSelect: () => onNavigate('discover'),
+      },
+      {
+        id: 'nav-founder-fit',
+        label: 'Founder fit',
+        subtitle: 'Formula-documented Fit Engine and tailored 30-day validation plan',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('founder-fit'),
+      },
+      {
+        id: 'nav-validate',
+        label: 'Validate an idea',
+        subtitle: 'Google Forms intake and CRM customer discovery pipeline',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('validate'),
+      },
+      {
+        id: 'nav-experiments',
+        label: 'Experiments',
+        subtitle: '18 validation milestones and repeatable workflow rules',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('experiments'),
+      },
+      {
+        id: 'nav-decisions',
+        label: 'Decision journal',
+        subtitle: 'Dated Go, Narrow, and Pause records with activity history',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('decisions'),
+      },
+      {
+        id: 'nav-reports',
+        label: 'Reports',
+        subtitle: 'Founder progress HTML report, sample brief, and CSV exports',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('reports'),
+      },
+      {
+        id: 'nav-settings',
+        label: 'Settings and billing',
+        subtitle: 'Organization settings, account privacy, and non-billing plan quotes',
+        group: 'Pages',
+        icon: 'nav',
+        onSelect: () => onNavigate('settings'),
       },
       {
         id: 'nav-pulse',
-        label: 'Pulse (Founder Reels Feed)',
-        subtitle: 'Vertical scroll feed for startups, case studies, live YC news & community talk',
+        label: 'Founder Pulse',
+        subtitle: 'Discover → Vertical scroll feed for theses, stories & live HN news',
         group: 'Pages',
         icon: 'nav',
         onSelect: () => onNavigate('pulse'),
       },
       {
-        id: 'nav-ventures',
-        label: 'Startup Library',
-        subtitle: 'Filter, sort, compare side by side, or inspect the network map',
+        id: 'nav-arena',
+        label: 'Arena',
+        subtitle: 'Discover → Claims, steals, weekly drops, and leaderboard',
         group: 'Pages',
         icon: 'nav',
-        onSelect: () => onNavigate('ventures'),
+        onSelect: () => onNavigate('arena'),
       },
       {
         id: 'nav-orbital',
-        label: '3D Model',
-        subtitle: 'Interactive orbital, launch vehicle, and offshore compute view',
+        label: 'Spatial map (3D)',
+        subtitle: 'Discover → Interactive orbital and launch vehicle model',
         group: 'Pages',
         icon: 'nav',
         onSelect: () => onNavigate('orbital'),
       },
       {
         id: 'nav-ai',
-        label: 'Advisor',
-        subtitle: 'Fast chat, deep reasoning, live web citations, and blueprints',
+        label: 'Strategy Advisor',
+        subtitle: 'Discover → Structured memo drafts and strategy prompts',
         group: 'Pages',
         icon: 'nav',
         onSelect: () => onNavigate('ai'),
-      },
-      {
-        id: 'nav-workspace',
-        label: 'Workspace',
-        subtitle: 'Google Forms, CRM pipeline, decisions, rules, audit log, and settings',
-        group: 'Pages',
-        icon: 'nav',
-        onSelect: () => onNavigate('workspace'),
       },
       {
         id: 'act-csv',
@@ -171,14 +213,14 @@ export function CommandPalette({
   }, [open, items, activeIndex, onClose]);
 
   const renderIcon = (item: CommandItem) => {
-    if (item.id === 'nav-arena') return <Gavel className="w-4 h-4 text-[#F26522]" />;
-    if (item.id === 'nav-pulse') return <Clapperboard className="w-4 h-4 text-[#F26522]" />;
-    if (item.id === 'nav-orbital') return <Box className="w-4 h-4 text-[#F26522]" />;
-    if (item.id === 'nav-ai') return <Layers className="w-4 h-4 text-[#F26522]" />;
-    if (item.id === 'nav-workspace') return <Briefcase className="w-4 h-4 text-[#F26522]" />;
-    if (item.id === 'nav-ventures') return <LayoutGrid className="w-4 h-4 text-[#F26522]" />;
-    if (item.icon === 'action') return <Download className="w-4 h-4 text-[#6B7280]" />;
-    return <Compass className="w-4 h-4 text-[#6B7280]" />;
+    if (item.id === 'nav-arena') return <Gavel className="w-4 h-4 text-[#24786A]" />;
+    if (item.id === 'nav-pulse') return <Clapperboard className="w-4 h-4 text-[#24786A]" />;
+    if (item.id === 'nav-orbital') return <Box className="w-4 h-4 text-[#24786A]" />;
+    if (item.id === 'nav-ai') return <Layers className="w-4 h-4 text-[#24786A]" />;
+    if (item.id === 'nav-validate' || item.id === 'nav-settings') return <Briefcase className="w-4 h-4 text-[#24786A]" />;
+    if (item.id === 'nav-discover') return <LayoutGrid className="w-4 h-4 text-[#24786A]" />;
+    if (item.icon === 'action') return <Download className="w-4 h-4 text-[#68736F]" />;
+    return <Compass className="w-4 h-4 text-[#68736F]" />;
   };
 
   return (
@@ -192,7 +234,7 @@ export function CommandPalette({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-[#0F1115]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 bg-[#0E1513]/50"
           />
           <motion.div
             key="cmd-dialog"
@@ -203,10 +245,10 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label="Quick command palette"
-            className="fixed top-[12vh] left-1/2 -translate-x-1/2 z-50 w-[min(620px,92vw)] rounded-xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden"
+            className="fixed top-[12vh] left-1/2 -translate-x-1/2 z-50 w-[min(620px,92vw)] rounded-xl border border-[#DCE2DC] bg-white shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E5E7EB]">
-              <Search className="w-4 h-4 text-[#6B7280] shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#DCE2DC]">
+              <Search className="w-4 h-4 text-[#68736F] shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -214,12 +256,12 @@ export function CommandPalette({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to any startup track, news feed, playbook, or export..."
                 aria-label="Command palette search"
-                className="flex-1 bg-transparent text-sm text-[#111318] placeholder:text-[#6B7280] focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-[#172321] placeholder:text-[#68736F] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                className="px-2 py-0.5 rounded border border-[#E5E7EB] text-[11px] font-mono text-[#6B7280] hover:text-[#111318]"
+                className="px-2 py-0.5 rounded border border-[#DCE2DC] text-[11px] font-mono text-[#68736F] hover:text-[#172321]"
               >
                 Esc
               </button>
@@ -227,7 +269,7 @@ export function CommandPalette({
 
             <div className="max-h-[380px] overflow-y-auto p-2 space-y-0.5">
               {items.length === 0 ? (
-                <div className="py-10 text-center text-sm text-[#6B7280]">
+                <div className="py-10 text-center text-sm text-[#68736F]">
                   No matches for "{query}".
                 </div>
               ) : (
@@ -241,17 +283,17 @@ export function CommandPalette({
                       onClose();
                     }}
                     className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 transition-colors ${
-                      idx === activeIndex ? 'bg-[#F3F4F6] text-[#111318]' : 'text-[#374151] hover:bg-[#F9FAFB]'
+                      idx === activeIndex ? 'bg-[#EAECE5] text-[#172321]' : 'text-[#364440] hover:bg-[#F2F3ED]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="shrink-0">{renderIcon(item)}</span>
                       <div className="min-w-0">
                         <div className="text-sm font-medium truncate">{item.label}</div>
-                        <div className="text-xs text-[#6B7280] truncate">{item.subtitle}</div>
+                        <div className="text-xs text-[#68736F] truncate">{item.subtitle}</div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 text-[11px] text-[#6B7280]">
+                    <div className="flex items-center gap-2 shrink-0 text-[11px] text-[#68736F]">
                       <span className="hidden sm:inline">{item.group}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>

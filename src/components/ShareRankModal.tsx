@@ -53,7 +53,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E1513]/55"
           onClick={onClose}
         >
           <motion.div
@@ -65,14 +65,14 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-2xl"
+            className="w-full max-w-2xl rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-4">
+            <div className="px-5 py-4 border-b border-[#DCE2DC] flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-semibold text-[#111318]">
+                <h3 className="text-base font-semibold text-[#172321]">
                   Share Your Live Standings
                 </h3>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#68736F]">
                   Export your 1200×630 Arena & Streak scorecard for X, LinkedIn, or Slack.
                 </p>
               </div>
@@ -80,7 +80,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close share dialog"
-                className="h-8 w-8 rounded-lg border border-[#E5E7EB] inline-flex items-center justify-center text-[#4B5563] hover:text-[#111318]"
+                className="h-8 w-8 rounded-lg border border-[#DCE2DC] inline-flex items-center justify-center text-[#43504C] hover:text-[#172321]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -91,11 +91,11 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                 <img
                   src={previewUrl}
                   alt="Meridian Arena standings scorecard"
-                  className="w-full aspect-[1200/630] rounded-xl border border-[#E5E7EB] object-cover"
+                  className="w-full aspect-[1200/630] rounded-xl border border-[#DCE2DC] object-cover"
                 />
               )}
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-3 text-xs text-[#4B5563]">
+              <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-3 text-xs text-[#43504C]">
                 {shareText}
               </div>
 
@@ -103,7 +103,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="h-10 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="h-10 px-3 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Save PNG
@@ -112,7 +112,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                   href={buildXShareHref(shareText, appUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-10 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="h-10 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   Post on X
@@ -121,7 +121,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                   href={buildLinkedInShareHref(appUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-10 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="h-10 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   LinkedIn
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export function ShareRankModal({ open, payload, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => void handleCopy()}
-                  className="h-10 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="h-10 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy Text'}

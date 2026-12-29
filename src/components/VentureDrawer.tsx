@@ -290,7 +290,7 @@ export function VentureDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-[#111318]/40"
+            className="fixed inset-0 z-40 bg-[#172321]/40"
           />
 
           <motion.aside
@@ -302,13 +302,13 @@ export function VentureDrawer({
             role="dialog"
             aria-modal="true"
             aria-label={`${venture.title} details`}
-            className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-xl bg-white border-l border-[#E5E7EB] shadow-2xl overflow-y-auto flex flex-col"
+            className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-xl bg-white border-l border-[#DCE2DC] shadow-2xl overflow-y-auto flex flex-col"
           >
             {/* Header */}
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#E5E7EB] bg-white/98 px-6 py-5">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#DCE2DC] bg-white/98 px-6 py-5">
               <div>
-                <div className="text-xs text-[#6B7280] flex items-center gap-2">
-                  <span className="font-mono font-semibold text-[#F26522]">
+                <div className="text-xs text-[#68736F] flex items-center gap-2">
+                  <span className="font-mono font-semibold text-[#24786A]">
                     {String(venture.number).padStart(2, '0')}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -316,7 +316,7 @@ export function VentureDrawer({
                   <span aria-hidden="true">·</span>
                   <span className="capitalize">{status}</span>
                 </div>
-                <h2 className="text-2xl font-semibold text-[#111318] mt-1">{venture.title}</h2>
+                <h2 className="text-2xl font-semibold text-[#172321] mt-1">{venture.title}</h2>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {onToggleWatchlist && (
@@ -328,11 +328,11 @@ export function VentureDrawer({
                     aria-label={isShortlisted ? 'Remove from shortlist' : 'Save to shortlist'}
                     className={`p-2 rounded-lg transition-colors ${
                       isShortlisted
-                        ? 'text-[#F26522] bg-[#FFF4EE]'
-                        : 'text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6]'
+                        ? 'text-[#24786A] bg-[#EAF3F0]'
+                        : 'text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5]'
                     }`}
                   >
-                    <Bookmark className={`w-4 h-4 ${isShortlisted ? 'fill-[#F26522]' : ''}`} />
+                    <Bookmark className={`w-4 h-4 ${isShortlisted ? 'fill-[#24786A]' : ''}`} />
                   </button>
                 )}
                 <button
@@ -340,7 +340,7 @@ export function VentureDrawer({
                   onClick={handleDownloadCard}
                   title="Download shareable PNG thesis card"
                   aria-label="Download share card for this track"
-                  className="p-2 rounded-lg text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] transition-colors"
+                  className="p-2 rounded-lg text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] transition-colors"
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -349,7 +349,7 @@ export function VentureDrawer({
                   onClick={() => void handleCopyShareLink()}
                   title="Copy share link"
                   aria-label="Copy share link for this track"
-                  className="p-2 rounded-lg text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] transition-colors"
+                  className="p-2 rounded-lg text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] transition-colors"
                 >
                   {copiedLink ? <Check className="w-4 h-4 text-emerald-700" /> : <Share2 className="w-4 h-4" />}
                 </button>
@@ -357,7 +357,7 @@ export function VentureDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Close venture drawer"
-                  className="p-2 rounded-lg text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] transition-colors"
+                  className="p-2 rounded-lg text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -365,40 +365,40 @@ export function VentureDrawer({
             </div>
 
             <div className="p-6 space-y-6 flex-1">
-              <p className="text-sm text-[#374151] leading-relaxed">{venture.summary}</p>
+              <p className="text-sm text-[#364440] leading-relaxed">{venture.summary}</p>
 
               {/* Compact quantitative strip */}
-              <div className="grid grid-cols-3 gap-4 border-y border-[#E5E7EB] py-4">
+              <div className="grid grid-cols-3 gap-4 border-y border-[#DCE2DC] py-4">
                 <div>
-                  <div className="text-xs text-[#6B7280]">Market TAM</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#111318] mt-0.5">
+                  <div className="text-xs text-[#68736F]">Market TAM</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#172321] mt-0.5">
                     ${venture.tamBillions.toLocaleString('en-US')}B
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#6B7280]">Capital Allocated</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#111318] mt-0.5">
+                  <div className="text-xs text-[#68736F]">Capital Allocated</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#172321] mt-0.5">
                     ${allocated.toLocaleString('en-US')}M
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#6B7280]">Conviction</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-[#F26522] mt-0.5">
+                  <div className="text-xs text-[#68736F]">Conviction</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#24786A] mt-0.5">
                     {conviction}%
                   </div>
                 </div>
               </div>
 
               {/* Domain-Specific Interactive Workbench */}
-              <section className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-5 space-y-4">
-                <h3 className="text-sm font-semibold text-[#111318]">
+              <section className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-5 space-y-4">
+                <h3 className="text-sm font-semibold text-[#172321]">
                   Unit Economics Workbench
                 </h3>
 
                 {venture.toolKind === 'voice-email' ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-[#4B5563]">
+                      <span className="text-xs text-[#43504C]">
                         Dictate a short update or insert a sample message.
                       </span>
                       <button
@@ -406,8 +406,8 @@ export function VentureDrawer({
                         onClick={toggleVoiceDictation}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                           voiceActive
-                            ? 'bg-[#F26522] text-white'
-                            : 'bg-white border border-[#D1D5DB] text-[#111318] hover:bg-[#F3F4F6]'
+                            ? 'bg-[#24786A] text-white'
+                            : 'bg-white border border-[#C6CFC7] text-[#172321] hover:bg-[#EAECE5]'
                         }`}
                       >
                         {voiceActive ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -419,10 +419,10 @@ export function VentureDrawer({
                       onChange={(e) => setEmailDraft(e.target.value)}
                       rows={3}
                       placeholder="Your dictated or typed message appears here…"
-                      className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                      className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                     />
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[#6B7280]">
+                      <span className="text-xs text-[#68736F]">
                         {emailSentToast ? 'Draft queued in inbox queue.' : 'Ready to queue'}
                       </span>
                       <button
@@ -432,7 +432,7 @@ export function VentureDrawer({
                           setEmailSentToast(true);
                           setEmailDraft('');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-40 text-white text-xs font-medium"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-40 text-white text-xs font-medium"
                       >
                         <Send className="w-3.5 h-3.5" />
                         Queue Email
@@ -441,21 +441,21 @@ export function VentureDrawer({
                   </div>
                 ) : venture.toolKind === 'human-verify' ? (
                   <div className="space-y-3">
-                    <label className="block text-xs text-[#4B5563]">
+                    <label className="block text-xs text-[#43504C]">
                       Subject identifier for SHA-256 verification digest
                       <input
                         type="text"
                         value={verifyName}
                         onChange={(e) => setVerifyName(e.target.value)}
                         placeholder="founder@meridian.org"
-                        className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                        className="mt-1.5 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                       />
                     </label>
                     <button
                       type="button"
                       onClick={handleVerifyHash}
                       disabled={!verifyName.trim()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-40 text-white text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-40 text-white text-xs font-medium"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Generate Token
@@ -468,32 +468,32 @@ export function VentureDrawer({
                   </div>
                 ) : venture.toolKind === 'prd-cursor' ? (
                   <div className="space-y-3">
-                    <label className="block text-xs text-[#4B5563]">
+                    <label className="block text-xs text-[#43504C]">
                       Feature objective
                       <input
                         type="text"
                         value={prdGoal}
                         onChange={(e) => setPrdGoal(e.target.value)}
                         placeholder="Launch instant billing reconciliation for CFO teams"
-                        className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                        className="mt-1.5 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                       />
                     </label>
                     <button
                       type="button"
                       onClick={handleGeneratePrd}
-                      className="px-3 py-1.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-medium"
+                      className="px-3 py-1.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-medium"
                     >
                       Draft Spec Outline
                     </button>
                     {prdOutput && (
-                      <pre className="rounded-lg border border-[#E5E7EB] bg-white p-3 text-xs text-[#374151] whitespace-pre-wrap leading-relaxed font-sans">
+                      <pre className="rounded-lg border border-[#DCE2DC] bg-white p-3 text-xs text-[#364440] whitespace-pre-wrap leading-relaxed font-sans">
                         {prdOutput}
                       </pre>
                     )}
                   </div>
                 ) : venture.toolKind === 'tutor-quiz' ? (
                   <div className="space-y-3">
-                    <p className="text-xs font-medium text-[#111318]">
+                    <p className="text-xs font-medium text-[#172321]">
                       {TUTOR_QUESTIONS[tutorIdx].q}
                     </p>
                     <div className="space-y-1.5">
@@ -507,7 +507,7 @@ export function VentureDrawer({
                               ? idx === TUTOR_QUESTIONS[tutorIdx].answer
                                 ? 'border-emerald-300 bg-emerald-50 text-emerald-900 font-medium'
                                 : 'border-red-300 bg-red-50 text-red-800 font-medium'
-                              : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#9CA3AF]'
+                              : 'border-[#DCE2DC] bg-white text-[#364440] hover:border-[#9CA3AF]'
                           }`}
                         >
                           {opt}
@@ -520,14 +520,14 @@ export function VentureDrawer({
                         setTutorIdx((i) => (i + 1) % TUTOR_QUESTIONS.length);
                         setTutorChoice(null);
                       }}
-                      className="text-xs font-medium text-[#F26522] hover:underline"
+                      className="text-xs font-medium text-[#24786A] hover:underline"
                     >
                       Next question
                     </button>
                   </div>
                 ) : venture.toolKind === 'multi-agent' ? (
                   <div className="space-y-2.5">
-                    <p className="text-xs text-[#4B5563]">
+                    <p className="text-xs text-[#43504C]">
                       Toggle active steps in the execution pipeline.
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -542,17 +542,17 @@ export function VentureDrawer({
                           }
                           className={`text-left rounded-lg border p-3 transition-colors ${
                             node.active
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318]'
-                              : 'border-[#E5E7EB] bg-white text-[#6B7280]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321]'
+                              : 'border-[#DCE2DC] bg-white text-[#68736F]'
                           }`}
                         >
                           <div className="text-xs font-semibold flex items-center justify-between">
                             <span>{node.name}</span>
-                            <span className={node.active ? 'text-[#C84A12]' : 'text-[#6B7280]'}>
+                            <span className={node.active ? 'text-[#C84A12]' : 'text-[#68736F]'}>
                               {node.active ? 'On' : 'Off'}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#4B5563] mt-1">{node.role}</div>
+                          <div className="text-[11px] text-[#43504C] mt-1">{node.role}</div>
                         </button>
                       ))}
                     </div>
@@ -560,11 +560,11 @@ export function VentureDrawer({
                 ) : null}
 
                 {/* Shared economics simulator */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#E5E7EB]">
-                  <label className="block text-xs text-[#4B5563]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#DCE2DC]">
+                  <label className="block text-xs text-[#43504C]">
                     <div className="flex justify-between mb-1">
                       <span>{venture.primaryInputLabel}</span>
-                      <span className="font-mono tabular-nums font-medium text-[#111318]">
+                      <span className="font-mono tabular-nums font-medium text-[#172321]">
                         {primaryVal}
                       </span>
                     </div>
@@ -574,13 +574,13 @@ export function VentureDrawer({
                       max={80}
                       value={primaryVal}
                       onChange={(e) => setPrimaryVal(Number(e.target.value))}
-                      className="w-full accent-[#F26522] cursor-pointer"
+                      className="w-full accent-[#24786A] cursor-pointer"
                     />
                   </label>
-                  <label className="block text-xs text-[#4B5563]">
+                  <label className="block text-xs text-[#43504C]">
                     <div className="flex justify-between mb-1">
                       <span>{venture.secondaryInputLabel}</span>
-                      <span className="font-mono tabular-nums font-medium text-[#111318]">
+                      <span className="font-mono tabular-nums font-medium text-[#172321]">
                         {secondaryVal}
                       </span>
                     </div>
@@ -590,27 +590,27 @@ export function VentureDrawer({
                       max={100}
                       value={secondaryVal}
                       onChange={(e) => setSecondaryVal(Number(e.target.value))}
-                      className="w-full accent-[#F26522] cursor-pointer"
+                      className="w-full accent-[#24786A] cursor-pointer"
                     />
                   </label>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 pt-1">
-                  <div className="rounded-lg bg-white border border-[#E5E7EB] p-3">
-                    <div className="text-[11px] text-[#6B7280]">{model.metricLabel}</div>
-                    <div className="text-sm font-semibold font-mono tabular-nums text-[#111318] mt-0.5">
+                  <div className="rounded-lg bg-white border border-[#DCE2DC] p-3">
+                    <div className="text-[11px] text-[#68736F]">{model.metricLabel}</div>
+                    <div className="text-sm font-semibold font-mono tabular-nums text-[#172321] mt-0.5">
                       {model.metricValue}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E5E7EB] p-3">
-                    <div className="text-[11px] text-[#6B7280]">Gross Margin</div>
-                    <div className="text-sm font-semibold font-mono tabular-nums text-[#111318] mt-0.5">
+                  <div className="rounded-lg bg-white border border-[#DCE2DC] p-3">
+                    <div className="text-[11px] text-[#68736F]">Gross Margin</div>
+                    <div className="text-sm font-semibold font-mono tabular-nums text-[#172321] mt-0.5">
                       {model.marginPct}%
                     </div>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E5E7EB] p-3">
-                    <div className="text-[11px] text-[#6B7280]">Annual Impact</div>
-                    <div className="text-sm font-semibold font-mono tabular-nums text-[#F26522] mt-0.5">
+                  <div className="rounded-lg bg-white border border-[#DCE2DC] p-3">
+                    <div className="text-[11px] text-[#68736F]">Annual Impact</div>
+                    <div className="text-sm font-semibold font-mono tabular-nums text-[#24786A] mt-0.5">
                       ${model.annualSavingsM.toLocaleString('en-US')}M
                     </div>
                   </div>
@@ -618,21 +618,21 @@ export function VentureDrawer({
               </section>
 
               {/* Strategy Memo */}
-              <section className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-5 space-y-3">
+              <section className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#111318]">Strategy Memo</h3>
+                  <h3 className="text-sm font-semibold text-[#172321]">Strategy Memo</h3>
                   <button
                     type="button"
                     onClick={handleRunAiBrief}
                     disabled={analyzing}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] transition-colors whitespace-nowrap disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#C6CFC7] hover:bg-[#EAECE5] text-xs font-medium text-[#172321] transition-colors whitespace-nowrap disabled:opacity-50"
                   >
                     {analyzing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#F26522]" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#24786A]" />
                     ) : canMemo ? (
-                      <FileText className="w-3.5 h-3.5 text-[#F26522]" />
+                      <FileText className="w-3.5 h-3.5 text-[#24786A]" />
                     ) : (
-                      <Lock className="w-3.5 h-3.5 text-[#6B7280]" />
+                      <Lock className="w-3.5 h-3.5 text-[#68736F]" />
                     )}
                     {analyzing ? 'Drafting…' : canMemo ? 'Draft Memo' : 'Unlock Memos'}
                   </button>
@@ -652,8 +652,8 @@ export function VentureDrawer({
                       onClick={() => setMemoType(id)}
                       className={`px-2 py-1.5 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap ${
                         memoType === id
-                          ? 'border-[#F26522] bg-[#FFF4EE] text-[#C84A12]'
-                          : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111318]'
+                          ? 'border-[#24786A] bg-[#EAF3F0] text-[#C84A12]'
+                          : 'border-[#DCE2DC] bg-white text-[#43504C] hover:text-[#172321]'
                       }`}
                     >
                       {label}
@@ -666,11 +666,11 @@ export function VentureDrawer({
                   </p>
                 )}
                 {aiBrief ? (
-                  <div className="text-xs text-[#374151] whitespace-pre-wrap leading-relaxed bg-white border border-[#E5E7EB] rounded-lg p-3.5">
+                  <div className="text-xs text-[#364440] whitespace-pre-wrap leading-relaxed bg-white border border-[#DCE2DC] rounded-lg p-3.5">
                     {aiBrief}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-[#68736F]">
                     Draft a focused 90-day launch plan, risk audit, pitch outline, or deal brief for this track.
                   </p>
                 )}
@@ -678,14 +678,14 @@ export function VentureDrawer({
 
               {/* Editable Strategic Allocation */}
               <section className="space-y-4">
-                <h3 className="text-sm font-semibold text-[#111318]">Allocation & Notes</h3>
+                <h3 className="text-sm font-semibold text-[#172321]">Allocation & Notes</h3>
                 <div className="grid grid-cols-3 gap-3">
-                  <label className="block text-xs text-[#4B5563]">
+                  <label className="block text-xs text-[#43504C]">
                     Stage
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as VentureIdea['status'])}
-                      className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                     >
                       <option value="research">Research</option>
                       <option value="building">Building</option>
@@ -693,7 +693,7 @@ export function VentureDrawer({
                       <option value="active">Active</option>
                     </select>
                   </label>
-                  <label className="block text-xs text-[#4B5563]">
+                  <label className="block text-xs text-[#43504C]">
                     Capital ($M)
                     <input
                       type="number"
@@ -701,10 +701,10 @@ export function VentureDrawer({
                       max={10000}
                       value={allocated}
                       onChange={(e) => setAllocated(Math.max(0, Number(e.target.value)))}
-                      className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs font-mono tabular-nums text-[#111318] focus:border-[#F26522] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-2 text-xs font-mono tabular-nums text-[#172321] focus:border-[#24786A] focus:outline-none"
                     />
                   </label>
-                  <label className="block text-xs text-[#4B5563]">
+                  <label className="block text-xs text-[#43504C]">
                     Conviction %
                     <input
                       type="number"
@@ -714,25 +714,25 @@ export function VentureDrawer({
                       onChange={(e) =>
                         setConviction(Math.max(1, Math.min(100, Number(e.target.value))))
                       }
-                      className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs font-mono tabular-nums text-[#111318] focus:border-[#F26522] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-2 text-xs font-mono tabular-nums text-[#172321] focus:border-[#24786A] focus:outline-none"
                     />
                   </label>
                 </div>
 
-                <label className="block text-xs text-[#4B5563]">
+                <label className="block text-xs text-[#43504C]">
                   Thesis & Operating Notes
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
-                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] leading-relaxed focus:border-[#F26522] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] leading-relaxed focus:border-[#24786A] focus:outline-none"
                   />
                 </label>
               </section>
 
               {/* Connected Tracks */}
               <section className="space-y-2.5">
-                <h3 className="text-xs font-medium text-[#6B7280]">Connected Tracks</h3>
+                <h3 className="text-xs font-medium text-[#68736F]">Connected Tracks</h3>
                 <div className="flex flex-wrap gap-2">
                   {venture.synergies.map((num) => {
                     const target = VENTURE_BY_NUMBER.get(num);
@@ -742,13 +742,13 @@ export function VentureDrawer({
                         key={num}
                         type="button"
                         onClick={() => onSelectVenture(num)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#F26522] px-3 py-1.5 text-xs text-[#111318] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#24786A] px-3 py-1.5 text-xs text-[#172321] transition-colors"
                       >
-                        <span className="font-mono font-semibold text-[#F26522]">
+                        <span className="font-mono font-semibold text-[#24786A]">
                           {String(target.number).padStart(2, '0')}
                         </span>
                         <span>{target.title}</span>
-                        <ArrowUpRight className="w-3 h-3 text-[#6B7280]" />
+                        <ArrowUpRight className="w-3 h-3 text-[#68736F]" />
                       </button>
                     );
                   })}
@@ -757,8 +757,8 @@ export function VentureDrawer({
             </div>
 
             {/* Footer Save Bar */}
-            <div className="sticky bottom-0 border-t border-[#E5E7EB] bg-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#6B7280]">
+            <div className="sticky bottom-0 border-t border-[#DCE2DC] bg-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-[#68736F]">
                 {savedNotice ? (
                   <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
                     <Check className="w-3.5 h-3.5" /> Saved
@@ -783,14 +783,14 @@ export function VentureDrawer({
                     type="button"
                     disabled={trackingCrm}
                     onClick={() => void handleTrackInCrm()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] disabled:opacity-50 text-[#111318] text-xs font-medium transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] disabled:opacity-50 text-[#172321] text-xs font-medium transition-colors whitespace-nowrap"
                   >
                     {trackingCrm ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : canCrm ? (
                       <Briefcase className="w-3.5 h-3.5" />
                     ) : (
-                      <Lock className="w-3.5 h-3.5 text-[#6B7280]" />
+                      <Lock className="w-3.5 h-3.5 text-[#68736F]" />
                     )}
                     {!canCrm ? 'CRM · Starter' : isAuthenticated ? 'Track in CRM' : 'Sign in for CRM'}
                   </button>
@@ -799,7 +799,7 @@ export function VentureDrawer({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap"
                 >
                   {saving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

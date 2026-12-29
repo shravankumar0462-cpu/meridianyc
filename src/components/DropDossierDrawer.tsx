@@ -13,6 +13,10 @@ import {
 } from 'lucide-react';
 import type { WeeklyIdeaDrop } from '../utils/arena';
 import { hasTierAccess, type SubscriptionTier } from '../utils/entitlements';
+import {
+  EPISTEMIC_KIND_META,
+  SCORING_METHOD_LIMITATIONS,
+} from '../utils/researchQuality';
 
 interface Props {
   drop: WeeklyIdeaDrop | null;
@@ -41,7 +45,18 @@ export function DropDossierDrawer({
   onTriggerUpgrade,
   onSignIn,
 }: Props) {
-  const [aiScore, setAiScore] = useState<{ score: number; verdict: string; model?: string } | null>(null);
+  const [aiScore, setAiScore] = useState<{
+    score: number;
+    verdict: string;
+    model?: string;
+    breakdown?: {
+      buyerUrgency: number;
+      problemSpecificity: number;
+      distribution: number;
+      riskRealism: number;
+    } | null;
+    limitations?: string;
+  } | null>(null);
   const [scoring, setScoring] = useState(false);
   const [memo, setMemo] = useState<string | null>(null);
   const [memoLoading, setMemoLoading] = useState(false);
@@ -82,10 +97,16 @@ export function DropDossierDrawer({
       if (!res.ok) {
         throw new Error(data?.error || 'Could not score this thesis right now.');
       }
+      if (typeof data?.score !== 'number' || !Number.isFinite(data.score)) {
+        throw new Error('Scoring service returned an incomplete result. No fallback score was invented.');
+      }
       setAiScore({
-        score: Number(data.score ?? 70),
+        score: data.score,
         verdict: String(data.verdict ?? ''),
         model: typeof data.model === 'string' ? data.model : undefined,
+        breakdown: data.breakdown && typeof data.breakdown === 'object' ? data.breakdown : null,
+        limitations:
+          typeof data.limitations === 'string' ? data.limitations : SCORING_METHOD_LIMITATIONS,
       });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Scoring request failed.');
@@ -157,7 +178,7 @@ export function DropDossierDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0F1115]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#0E1513]/50"
           />
 
           <motion.aside
@@ -165,15 +186,15 @@ export function DropDossierDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl bg-white border-l border-[#E5E7EB] h-full overflow-y-auto flex flex-col shadow-2xl"
+            className="relative z-10 w-full max-w-xl bg-white border-l border-[#DCE2DC] h-full overflow-y-auto flex flex-col shadow-2xl"
           >
             {/* Sticky Header */}
-            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#E5E7EB] px-6 py-4 flex items-start justify-between gap-4">
+            <div className="sticky top-0 z-10 bg-white border-b border-[#DCE2DC] px-6 py-4 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="text-[11px] font-mono text-[#F26522]">
+                <div className="text-[11px] font-mono text-[#24786A]">
                   {drop.trackCode} · {drop.weekLabel}
                 </div>
-                <h2 className="text-xl font-semibold text-[#111318] mt-0.5 leading-snug">
+                <h2 className="text-xl font-semibold text-[#172321] mt-0.5 leading-snug">
                   {drop.title}
                 </h2>
               </div>
@@ -181,7 +202,7 @@ export function DropDossierDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="w-8 h-8 rounded-lg border border-[#E5E7EB] hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#4B5563] shrink-0"
+                className="w-8 h-8 rounded-lg border border-[#DCE2DC] hover:bg-[#EAECE5] inline-flex items-center justify-center text-[#43504C] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -192,14 +213,14 @@ export function DropDossierDrawer({
               if (locked) {
                 return (
                   <div className="p-6 sm:p-8 space-y-5 flex-1 flex flex-col justify-center">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 space-y-3 text-center">
-                      <div className="w-10 h-10 rounded-full bg-[#FFF4EE] border border-[#F26522]/30 text-[#F26522] mx-auto inline-flex items-center justify-center">
+                    <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-6 space-y-3 text-center">
+                      <div className="w-10 h-10 rounded-full bg-[#EAF3F0] border border-[#24786A]/30 text-[#24786A] mx-auto inline-flex items-center justify-center">
                         <Lock className="w-4 h-4" />
                       </div>
-                      <h3 className="text-lg font-semibold text-[#111318]">
+                      <h3 className="text-lg font-semibold text-[#172321]">
                         {drop.minTier === 'growth' ? 'Growth' : 'Starter'} Dossier
                       </h3>
-                      <p className="text-xs text-[#4B5563] leading-relaxed max-w-sm mx-auto">
+                      <p className="text-xs text-[#43504C] leading-relaxed max-w-sm mx-auto">
                         Unlock full investment theses, buyer personas, revenue models, 30-day validation playbooks, and live AI memo generation for every weekly drop.
                       </p>
                       <button
@@ -208,7 +229,7 @@ export function DropDossierDrawer({
                           onClose();
                           onTriggerUpgrade();
                         }}
-                        className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors"
+                        className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors"
                       >
                         Unlock {drop.minTier === 'growth' ? 'Growth' : 'Starter'} Access
                       </button>
@@ -220,11 +241,11 @@ export function DropDossierDrawer({
               return (
                 <div className="p-6 space-y-6 flex-1">
                   {/* Meta Row + Live Actions */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F0F1F4]">
-                    <div className="text-xs font-mono text-[#374151]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAECE5]">
+                    <div className="text-xs font-mono text-[#364440]">
                       <span>{drop.division}</span>
-                      <span className="mx-2 text-[#D1D5DB]">·</span>
-                      <span className="font-semibold text-[#111318]">TAM {drop.tamLabel}</span>
+                      <span className="mx-2 text-[#C6CFC7]">·</span>
+                      <span className="font-semibold text-[#172321]">TAM {drop.tamLabel}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -233,8 +254,8 @@ export function DropDossierDrawer({
                         onClick={() => onToggleUpvote(drop.id, drop.title)}
                         className={`h-8 px-3 rounded-lg border text-xs font-mono font-medium inline-flex items-center gap-1.5 tabular-nums transition-colors ${
                           isUpvoted
-                            ? 'border-[#F26522] bg-[#FFF4EE] text-[#C2410C]'
-                            : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#111318] hover:border-[#9CA3AF]'
+                            ? 'border-[#24786A] bg-[#EAF3F0] text-[#C2410C]'
+                            : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#172321] hover:border-[#9CA3AF]'
                         }`}
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -246,7 +267,7 @@ export function DropDossierDrawer({
                         className={`h-8 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                           isNotified
                             ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                            : 'border-[#D1D5DB] bg-white text-[#111318] hover:bg-[#F3F4F6]'
+                            : 'border-[#C6CFC7] bg-white text-[#172321] hover:bg-[#EAECE5]'
                         }`}
                       >
                         {isNotified ? <Check className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -257,36 +278,36 @@ export function DropDossierDrawer({
 
                   {/* Full Thesis */}
                   <section className="space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#68736F]">
                       Core Thesis
                     </h3>
-                    <p className="text-sm text-[#111318] leading-relaxed">{drop.thesis}</p>
+                    <p className="text-sm text-[#172321] leading-relaxed">{drop.thesis}</p>
                   </section>
 
                   {/* Buyer & Business Model Grid */}
                   <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-1.5">
-                      <h4 className="text-xs font-semibold text-[#111318]">First Target Buyer</h4>
-                      <p className="text-xs text-[#4B5563] leading-relaxed">{drop.targetBuyer}</p>
+                    <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5">
+                      <h4 className="text-xs font-semibold text-[#172321]">First Target Buyer</h4>
+                      <p className="text-xs text-[#43504C] leading-relaxed">{drop.targetBuyer}</p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-1.5">
-                      <h4 className="text-xs font-semibold text-[#111318]">Revenue Model</h4>
-                      <p className="text-xs text-[#4B5563] leading-relaxed">{drop.revenueModel}</p>
+                    <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5">
+                      <h4 className="text-xs font-semibold text-[#172321]">Revenue Model</h4>
+                      <p className="text-xs text-[#43504C] leading-relaxed">{drop.revenueModel}</p>
                     </div>
                   </section>
 
                   {/* 30-Day Validation Steps */}
                   <section className="space-y-2.5">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#68736F]">
                       30-Day Validation Playbook
                     </h3>
                     <ol className="space-y-2.5">
                       {drop.validationSteps.map((step, idx) => (
                         <li
                           key={idx}
-                          className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-xs text-[#374151] leading-relaxed flex items-start gap-3"
+                          className="rounded-lg border border-[#DCE2DC] bg-white px-4 py-3 text-xs text-[#364440] leading-relaxed flex items-start gap-3"
                         >
-                          <span className="font-mono text-[#F26522] font-semibold shrink-0">
+                          <span className="font-mono text-[#24786A] font-semibold shrink-0">
                             0{idx + 1}
                           </span>
                           <span>{step}</span>
@@ -296,13 +317,13 @@ export function DropDossierDrawer({
                   </section>
 
                   {/* Live AI Scoring & Strategy Memo Controls */}
-                  <section className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 space-y-4">
+                  <section className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-xs font-semibold text-[#111318]">
+                        <h3 className="text-xs font-semibold text-[#172321]">
                           Live Partner Evaluation
                         </h3>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-[#68736F]">
                           Run real-time scoring or generate an execution memo from this thesis.
                         </p>
                       </div>
@@ -311,7 +332,7 @@ export function DropDossierDrawer({
                           type="button"
                           onClick={() => void handleScoreThesis()}
                           disabled={scoring}
-                          className="h-8 px-3 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] disabled:opacity-60 text-xs font-medium text-[#111318] inline-flex items-center gap-1.5"
+                          className="h-8 px-3 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] disabled:opacity-60 text-xs font-medium text-[#172321] inline-flex items-center gap-1.5"
                         >
                           {scoring ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
                           Score Thesis
@@ -320,7 +341,7 @@ export function DropDossierDrawer({
                           type="button"
                           onClick={() => void handleGenerateMemo()}
                           disabled={memoLoading}
-                          className="h-8 px-3 rounded-lg bg-[#111318] hover:bg-[#1F2937] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                          className="h-8 px-3 rounded-lg bg-[#172321] hover:bg-[#172321] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                         >
                           {memoLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
                           Generate Memo
@@ -335,33 +356,80 @@ export function DropDossierDrawer({
                     )}
 
                     {aiScore && (
-                      <div className="rounded-lg border border-[#E5E7EB] bg-white p-4 space-y-2">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#111318]">VC Conviction Score</span>
-                          <span className="font-mono text-lg font-bold tabular-nums text-[#F26522]">
+                      <div className="rounded-lg border border-[#DCE2DC] bg-white p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="space-y-0.5">
+                            <span className="text-xs font-semibold text-[#172321]">
+                              AI Thesis Rubric Score
+                            </span>
+                            <div>
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded border text-[10px] font-medium ${EPISTEMIC_KIND_META['ai-suggestion'].badgeClass}`}
+                              >
+                                {EPISTEMIC_KIND_META['ai-suggestion'].label}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="font-mono text-lg font-bold tabular-nums text-[#24786A]">
                             {aiScore.score}/100
                           </span>
                         </div>
-                        <p className="text-xs text-[#374151] leading-relaxed">{aiScore.verdict}</p>
+                        {aiScore.breakdown && (
+                          <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-[#EAECE5]">
+                            {[
+                              { label: 'Buyer urgency (30%)', val: aiScore.breakdown.buyerUrgency },
+                              { label: 'Problem specificity (25%)', val: aiScore.breakdown.problemSpecificity },
+                              { label: 'Distribution (25%)', val: aiScore.breakdown.distribution },
+                              { label: 'Risk realism (20%)', val: aiScore.breakdown.riskRealism },
+                            ].map((item) => (
+                              <div key={item.label} className="space-y-1">
+                                <div className="flex justify-between text-[#43504C]">
+                                  <span>{item.label}</span>
+                                  <span className="font-mono font-semibold text-[#172321]">{item.val}</span>
+                                </div>
+                                <div className="h-1.5 rounded-full bg-[#EAECE5] overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-[#24786A]"
+                                    style={{ width: `${Math.max(4, Math.min(100, item.val))}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-xs text-[#364440] leading-relaxed">{aiScore.verdict}</p>
+                        <p className="text-[11px] text-[#68736F] leading-relaxed">
+                          {aiScore.limitations || SCORING_METHOD_LIMITATIONS}
+                        </p>
                       </div>
                     )}
 
                     {memo && (
-                      <div className="rounded-lg border border-[#E5E7EB] bg-white p-4 space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#111318]">Execution Memo</span>
+                      <div className="rounded-lg border border-[#DCE2DC] bg-white p-4 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-[#172321]">Execution Memo</span>
+                            <span
+                              className={`px-2 py-0.5 rounded border text-[10px] font-medium ${EPISTEMIC_KIND_META['ai-suggestion'].badgeClass}`}
+                            >
+                              {EPISTEMIC_KIND_META['ai-suggestion'].shortLabel}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={() => void handleCopyMemo()}
-                            className="text-[11px] font-medium text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-1"
+                            className="text-[11px] font-medium text-[#43504C] hover:text-[#172321] inline-flex items-center gap-1"
                           >
                             {copiedMemo ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
                             {copiedMemo ? 'Copied' : 'Copy'}
                           </button>
                         </div>
-                        <div className="text-xs text-[#374151] leading-relaxed whitespace-pre-wrap">
+                        <div className="text-xs text-[#364440] leading-relaxed whitespace-pre-wrap">
                           {memo}
                         </div>
+                        <p className="text-[11px] text-[#68736F] border-t border-[#EAECE5] pt-2">
+                          Verify any factual claim, market figure, or pricing detail against primary sources before acting on this draft.
+                        </p>
                       </div>
                     )}
                   </section>

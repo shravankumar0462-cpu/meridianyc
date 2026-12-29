@@ -162,24 +162,24 @@ export function CommunityTab({
   return (
     <div className="space-y-6">
       {/* Daily Check-In Streak Banner */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-2xl border border-[#DCE2DC] bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-3 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#F26522]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#24786A]">
               <Flame className="w-4 h-4" />
               Daily Builder Streak
             </span>
-            <span className="text-[11px] font-mono text-[#6B7280] border border-[#E5E7EB] rounded-md px-2 py-0.5">
+            <span className="text-[11px] font-mono text-[#68736F] border border-[#DCE2DC] rounded-md px-2 py-0.5">
               {badgeLabel}
             </span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <div className="text-3xl font-semibold tracking-tight text-[#111318] font-mono tabular-nums">
-              {streakDays} <span className="text-sm font-sans font-normal text-[#6B7280]">days current</span>
+            <div className="text-3xl font-semibold tracking-tight text-[#172321] font-mono tabular-nums">
+              {streakDays} <span className="text-sm font-sans font-normal text-[#68736F]">days current</span>
             </div>
-            <div className="text-sm text-[#6B7280] font-mono tabular-nums">
-              Longest: <strong className="text-[#111318]">{longestStreak}d</strong>
+            <div className="text-sm text-[#68736F] font-mono tabular-nums">
+              Longest: <strong className="text-[#172321]">{longestStreak}d</strong>
             </div>
           </div>
 
@@ -193,8 +193,8 @@ export function CommunityTab({
                   key={i}
                   className={`rounded-lg border px-1 py-2 text-center transition-colors ${
                     filled
-                      ? 'border-[#F26522] bg-[#FFF4EE] text-[#F26522]'
-                      : 'border-[#E5E7EB] bg-[#F6F7F9] text-[#6B7280]'
+                      ? 'border-[#24786A] bg-[#EAF3F0] text-[#24786A]'
+                      : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#68736F]'
                   }`}
                 >
                   <div className="text-[11px] font-mono font-semibold">D{i + 1}</div>
@@ -203,7 +203,7 @@ export function CommunityTab({
               );
             })}
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-[#68736F]">
             Check in daily to earn bonus Founder Credits (+50 FC days 1–2, +100 FC days 3–6, +200 FC day 7+). Non-monetary credits saved directly to your Firestore profile.
           </p>
         </div>
@@ -216,7 +216,7 @@ export function CommunityTab({
             className={`h-10 px-5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
               isAuthenticated && checkedInToday
                 ? 'border border-emerald-200 bg-emerald-50 text-emerald-900 cursor-default'
-                : 'bg-[#F26522] hover:bg-[#DC5416] text-white'
+                : 'bg-[#24786A] hover:bg-[#1C6055] text-white'
             }`}
           >
             {busyKey === 'checkin' ? (
@@ -238,7 +238,7 @@ export function CommunityTab({
               href={buildXShareHref(streakShareText, appUrl)}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-8 px-3 rounded-lg border border-[#E5E7EB] hover:border-[#D1D5DB] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded-lg border border-[#DCE2DC] hover:border-[#C6CFC7] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 transition-colors"
             >
               <Share2 className="w-3 h-3" />
               Share on X
@@ -247,7 +247,7 @@ export function CommunityTab({
               href={buildLinkedInShareHref(appUrl)}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-8 px-3 rounded-lg border border-[#E5E7EB] hover:border-[#D1D5DB] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded-lg border border-[#DCE2DC] hover:border-[#C6CFC7] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 transition-colors"
             >
               LinkedIn
               <ExternalLink className="w-3 h-3" />
@@ -286,8 +286,8 @@ export function CommunityTab({
               onClick={() => setFilterCat(cat.id)}
               className={`h-8 px-3 rounded-lg border text-xs font-medium transition-colors ${
                 filterCat === cat.id
-                  ? 'border-[#111318] bg-[#111318] text-white'
-                  : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111318]'
+                  ? 'border-[#172321] bg-[#172321] text-white'
+                  : 'border-[#DCE2DC] bg-white text-[#43504C] hover:text-[#172321]'
               }`}
             >
               {cat.label}
@@ -298,7 +298,7 @@ export function CommunityTab({
         <button
           type="button"
           onClick={() => (isAuthenticated ? setShowComposer((s) => !s) : void onSignIn())}
-          className="h-9 px-4 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
+          className="h-9 px-4 rounded-lg bg-[#172321] hover:bg-[#233330] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
           {showComposer ? 'Close Composer' : 'Post to Community'}
@@ -313,7 +313,7 @@ export function CommunityTab({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             onSubmit={(e) => void handlePublish(e)}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
+            className="rounded-2xl border border-[#DCE2DC] bg-white p-5 space-y-4"
           >
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {COMMUNITY_CATEGORIES.map((c) => (
@@ -323,12 +323,12 @@ export function CommunityTab({
                   onClick={() => setCategory(c.id)}
                   className={`rounded-lg border p-2.5 text-left transition-colors ${
                     category === c.id
-                      ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318]'
-                      : 'border-[#E5E7EB] bg-[#F6F7F9] text-[#4B5563]'
+                      ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321]'
+                      : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#43504C]'
                   }`}
                 >
                   <div className="text-xs font-semibold">{c.label}</div>
-                  <div className="text-[11px] text-[#6B7280] mt-0.5 line-clamp-1">{c.description}</div>
+                  <div className="text-[11px] text-[#68736F] mt-0.5 line-clamp-1">{c.description}</div>
                 </button>
               ))}
             </div>
@@ -340,7 +340,7 @@ export function CommunityTab({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Headline (e.g., Signed 2 paid pilot customers this week)"
                 maxLength={120}
-                className="sm:col-span-2 h-10 px-3 rounded-lg border border-[#E5E7EB] text-xs outline-none focus:border-[#F26522]"
+                className="sm:col-span-2 h-10 px-3 rounded-lg border border-[#DCE2DC] text-xs outline-none focus:border-[#24786A]"
                 required
               />
               <input
@@ -349,7 +349,7 @@ export function CommunityTab({
                 onChange={(e) => setTrackCode(e.target.value)}
                 placeholder="Track code (optional, #04)"
                 maxLength={12}
-                className="h-10 px-3 rounded-lg border border-[#E5E7EB] text-xs font-mono outline-none focus:border-[#F26522]"
+                className="h-10 px-3 rounded-lg border border-[#DCE2DC] text-xs font-mono outline-none focus:border-[#24786A]"
               />
             </div>
 
@@ -359,7 +359,7 @@ export function CommunityTab({
               placeholder="Share what you shipped, what worked, or the exact feedback you need from fellow founders..."
               rows={3}
               maxLength={1000}
-              className="w-full p-3 rounded-lg border border-[#E5E7EB] text-xs outline-none focus:border-[#F26522]"
+              className="w-full p-3 rounded-lg border border-[#DCE2DC] text-xs outline-none focus:border-[#24786A]"
               required
             />
 
@@ -369,12 +369,12 @@ export function CommunityTab({
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 placeholder="Optional https:// link (waitlist, form, demo)"
-                className="flex-1 h-9 px-3 rounded-lg border border-[#E5E7EB] text-xs outline-none focus:border-[#F26522]"
+                className="flex-1 h-9 px-3 rounded-lg border border-[#DCE2DC] text-xs outline-none focus:border-[#24786A]"
               />
               <button
                 type="submit"
                 disabled={busyKey === 'publish'}
-                className="h-9 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="h-9 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 {busyKey === 'publish' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Publish Live
@@ -387,17 +387,17 @@ export function CommunityTab({
 
       {/* Live Feed */}
       {filteredPosts.length === 0 ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center space-y-3">
-          <h3 className="text-base font-semibold text-[#111318]">
+        <div className="rounded-2xl border border-[#DCE2DC] bg-white p-10 text-center space-y-3">
+          <h3 className="text-base font-semibold text-[#172321]">
             No community updates yet in this view
           </h3>
-          <p className="text-xs text-[#6B7280] max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-[#68736F] max-w-md mx-auto leading-relaxed">
             Every post here is real and synced live across signed-in founders via Firestore — zero fake posts or seeded bots. Share the first win, launch, or feedback request.
           </p>
           <button
             type="button"
             onClick={() => (isAuthenticated ? setShowComposer(true) : void onSignIn())}
-            className="h-9 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="h-9 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             {isAuthenticated ? 'Write First Post' : 'Sign in to Post'}
@@ -412,21 +412,21 @@ export function CommunityTab({
             return (
               <article
                 key={post.id}
-                className="rounded-2xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-4 hover:border-[#D1D5DB] transition-colors"
+                className="rounded-2xl border border-[#DCE2DC] bg-white p-5 flex flex-col justify-between gap-4 hover:border-[#C6CFC7] transition-colors"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
                     <div className="flex items-center gap-2">
-                      <span className="uppercase text-[#F26522] font-semibold">{post.category}</span>
-                      {post.trackCode && <span className="text-[#6B7280]">· {post.trackCode}</span>}
+                      <span className="uppercase text-[#24786A] font-semibold">{post.category}</span>
+                      {post.trackCode && <span className="text-[#68736F]">· {post.trackCode}</span>}
                     </div>
-                    <span className="text-[#6B7280]">{formatRelativeTime(post.createdAtMs)}</span>
+                    <span className="text-[#68736F]">{formatRelativeTime(post.createdAtMs)}</span>
                   </div>
 
-                  <h3 className="text-base font-semibold text-[#111318] leading-snug">
+                  <h3 className="text-base font-semibold text-[#172321] leading-snug">
                     {post.title}
                   </h3>
-                  <p className="text-xs text-[#4B5563] leading-relaxed whitespace-pre-line">
+                  <p className="text-xs text-[#43504C] leading-relaxed whitespace-pre-line">
                     {post.body}
                   </p>
 
@@ -435,7 +435,7 @@ export function CommunityTab({
                       href={post.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#F26522] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#24786A] hover:underline"
                     >
                       Open link
                       <ExternalLink className="w-3 h-3" />
@@ -443,12 +443,12 @@ export function CommunityTab({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#DCE2DC] flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#111318] truncate">
+                    <div className="text-xs font-semibold text-[#172321] truncate">
                       {post.authorName}
                     </div>
-                    <div className="text-[11px] font-mono text-[#6B7280] truncate">
+                    <div className="text-[11px] font-mono text-[#68736F] truncate">
                       {post.authorHandle} · {post.tierLabel}
                     </div>
                   </div>
@@ -460,8 +460,8 @@ export function CommunityTab({
                       aria-label="Toggle discussion thread"
                       className={`h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1 transition-colors ${
                         openThreadId === post.id
-                          ? 'border-[#111318] bg-[#111318] text-white'
-                          : 'border-[#E5E7EB] text-[#4B5563] hover:text-[#111318]'
+                          ? 'border-[#172321] bg-[#172321] text-white'
+                          : 'border-[#DCE2DC] text-[#43504C] hover:text-[#172321]'
                       }`}
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
@@ -478,8 +478,8 @@ export function CommunityTab({
                       aria-label={liked ? 'Unlike post' : 'Like post'}
                       className={`h-8 px-2.5 rounded-lg border text-xs font-mono inline-flex items-center gap-1 tabular-nums transition-colors ${
                         liked
-                          ? 'border-[#F26522] bg-[#FFF4EE] text-[#F26522]'
-                          : 'border-[#E5E7EB] text-[#4B5563] hover:text-[#111318]'
+                          ? 'border-[#24786A] bg-[#EAF3F0] text-[#24786A]'
+                          : 'border-[#DCE2DC] text-[#43504C] hover:text-[#172321]'
                       }`}
                     >
                       <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
@@ -490,7 +490,7 @@ export function CommunityTab({
                       type="button"
                       onClick={() => void handleCopyShare(post.id, shareText)}
                       aria-label="Copy share link"
-                      className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] text-xs font-medium text-[#4B5563] hover:text-[#111318] inline-flex items-center gap-1"
+                      className="h-8 px-2.5 rounded-lg border border-[#DCE2DC] text-xs font-medium text-[#43504C] hover:text-[#172321] inline-flex items-center gap-1"
                     >
                       {copiedId === post.id ? (
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -504,7 +504,7 @@ export function CommunityTab({
                         type="button"
                         onClick={() => void onDeletePost(post.id)}
                         aria-label="Delete post"
-                        className="h-8 w-8 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:text-red-600 inline-flex items-center justify-center"
+                        className="h-8 w-8 rounded-lg border border-[#DCE2DC] text-[#68736F] hover:text-red-600 inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

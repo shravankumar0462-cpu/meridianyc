@@ -117,12 +117,12 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto w-[min(350px,calc(100vw-2rem))] rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_18px_50px_rgba(17,19,24,0.16)] overflow-hidden"
+            className="pointer-events-auto w-[min(350px,calc(100vw-2rem))] rounded-2xl border border-[#DCE2DC] bg-white shadow-[0_18px_50px_rgba(17,19,24,0.16)] overflow-hidden"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 bg-[#F6F7F9] border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+            <div className="px-4 py-3.5 bg-[#F2F3ED] border-b border-[#DCE2DC] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#E5E7EB] bg-white shrink-0">
+                <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#DCE2DC] bg-white shrink-0">
                   <img
                     src={KIP_MASCOT_URL}
                     alt="Kip"
@@ -131,10 +131,10 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#111318] leading-tight truncate">
+                  <div className="text-xs font-semibold text-[#172321] leading-tight truncate">
                     Kip · Site Guide
                   </div>
-                  <div className="text-[11px] font-mono text-[#6B7280] leading-tight">
+                  <div className="text-[11px] font-mono text-[#68736F] leading-tight">
                     {getTierDisplayLabel(tier)}
                     {completed ? ' · Tour done' : ''}
                   </div>
@@ -145,7 +145,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Minimize Kip guide"
-                className="w-7 h-7 rounded-lg hover:bg-[#E5E7EB] text-[#4B5563] inline-flex items-center justify-center shrink-0 transition-colors"
+                className="w-7 h-7 rounded-lg hover:bg-[#DCE2DC] text-[#43504C] inline-flex items-center justify-center shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -153,14 +153,14 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
 
             {/* Mode Switch */}
             <div className="px-4 pt-3">
-              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#F3F4F6] border border-[#E5E7EB] gap-1">
+              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#EAECE5] border border-[#DCE2DC] gap-1">
                 <button
                   type="button"
                   onClick={() => setMode('tour')}
                   className={`h-8 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
                     mode === 'tour'
-                      ? 'bg-white text-[#111318] shadow-xs'
-                      : 'text-[#4B5563] hover:text-[#111318]'
+                      ? 'bg-white text-[#172321] shadow-xs'
+                      : 'text-[#43504C] hover:text-[#172321]'
                   }`}
                 >
                   <Compass className="w-3.5 h-3.5" />
@@ -171,8 +171,8 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                   onClick={() => setMode('guide')}
                   className={`h-8 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
                     mode === 'guide'
-                      ? 'bg-white text-[#111318] shadow-xs'
-                      : 'text-[#4B5563] hover:text-[#111318]'
+                      ? 'bg-white text-[#172321] shadow-xs'
+                      : 'text-[#43504C] hover:text-[#172321]'
                   }`}
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
@@ -185,22 +185,22 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
             {mode === 'tour' ? (
               <div className="p-4 space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#68736F]">
                     <span>
                       Stop {stepIdx + 1} of {TOUR_STOPS.length} · {stop.label}
                     </span>
                     <button
                       type="button"
                       onClick={() => goToStep(0)}
-                      className="inline-flex items-center gap-1 hover:text-[#111318]"
+                      className="inline-flex items-center gap-1 hover:text-[#172321]"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Restart
                     </button>
                   </div>
-                  <div className="h-1.5 rounded-full bg-[#ECEEF2] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[#E4E7DF] overflow-hidden">
                     <motion.div
-                      className="h-full bg-[#F26522] rounded-full"
+                      className="h-full bg-[#24786A] rounded-full"
                       initial={false}
                       animate={{ width: `${progressPct}%` }}
                       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
@@ -217,12 +217,12 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                     transition={{ duration: 0.16 }}
                     className="space-y-2"
                   >
-                    <h3 className="text-sm font-semibold text-[#111318] leading-snug">
+                    <h3 className="text-sm font-semibold text-[#172321] leading-snug">
                       {stop.title}
                     </h3>
-                    <p className="text-xs text-[#4B5563] leading-relaxed">{stop.body}</p>
+                    <p className="text-xs text-[#43504C] leading-relaxed">{stop.body}</p>
                     {stop.tierHint && (
-                      <div className="text-[11px] font-mono text-[#C2410C] bg-[#FFF4EE] border border-[#F26522]/25 rounded-lg px-2.5 py-1.5">
+                      <div className="text-[11px] font-mono text-[#C2410C] bg-[#EAF3F0] border border-[#24786A]/25 rounded-lg px-2.5 py-1.5">
                         {stop.tierHint}
                       </div>
                     )}
@@ -238,7 +238,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                       onClick={() => goToStep(idx)}
                       aria-label={`Jump to tour stop ${idx + 1}: ${s.label}`}
                       className={`h-1.5 rounded-full transition-all ${
-                        idx === stepIdx ? 'w-5 bg-[#F26522]' : 'w-1.5 bg-[#D1D5DB] hover:bg-[#9CA3AF]'
+                        idx === stepIdx ? 'w-5 bg-[#24786A]' : 'w-1.5 bg-[#C6CFC7] hover:bg-[#9CA3AF]'
                       }`}
                     />
                   ))}
@@ -249,7 +249,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                     type="button"
                     disabled={stepIdx === 0}
                     onClick={() => goToStep(stepIdx - 1)}
-                    className="h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40 text-xs font-medium text-[#111318] inline-flex items-center gap-1 transition-colors"
+                    className="h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] disabled:opacity-40 text-xs font-medium text-[#172321] inline-flex items-center gap-1 transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Back
@@ -258,7 +258,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                     <button
                       type="button"
                       onClick={() => goToStep(stepIdx + 1)}
-                      className="flex-1 h-9 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      className="flex-1 h-9 px-3 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                     >
                       {stop.actionLabel}
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -267,7 +267,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                     <button
                       type="button"
                       onClick={handleFinishTour}
-                      className="flex-1 h-9 px-3 rounded-lg bg-[#111318] hover:bg-[#1F2937] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      className="flex-1 h-9 px-3 rounded-lg bg-[#172321] hover:bg-[#172321] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Finish Tour
@@ -278,16 +278,16 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
             ) : (
               <div className="p-4 space-y-3.5">
                 {/* Context Tip for Active Page */}
-                <div className="rounded-xl bg-[#F6F7F9] border border-[#E5E7EB] p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono text-[#F26522]">{viewHint.heading}</div>
-                  <p className="text-xs text-[#374151] leading-relaxed">{viewHint.tip}</p>
+                <div className="rounded-xl bg-[#F2F3ED] border border-[#DCE2DC] p-3 space-y-1.5">
+                  <div className="text-[11px] font-mono text-[#24786A]">{viewHint.heading}</div>
+                  <p className="text-xs text-[#364440] leading-relaxed">{viewHint.tip}</p>
                   <button
                     type="button"
                     onClick={() => {
                       onNavigateView(viewHint.ctaView ?? activeView, viewHint.ctaSection);
                       setOpen(false);
                     }}
-                    className="text-[11px] font-semibold text-[#111318] hover:text-[#F26522] inline-flex items-center gap-1 pt-0.5"
+                    className="text-[11px] font-semibold text-[#172321] hover:text-[#24786A] inline-flex items-center gap-1 pt-0.5"
                   >
                     {viewHint.ctaLabel}
                     <ArrowRight className="w-3 h-3" />
@@ -296,7 +296,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
 
                 {/* Quick Q&A */}
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium text-[#6B7280]">Quick questions</div>
+                  <div className="text-[11px] font-medium text-[#68736F]">Quick questions</div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {KIP_QUICK_ANSWERS.map((qa) => {
                       const selected = activeAnswerId === qa.id;
@@ -307,8 +307,8 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                           onClick={() => setActiveAnswerId(selected ? null : qa.id)}
                           className={`text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
                             selected
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318] font-medium'
-                              : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#374151]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321] font-medium'
+                              : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#364440]'
                           }`}
                         >
                           {qa.question}
@@ -326,7 +326,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="rounded-lg border border-[#F26522]/30 bg-[#FFF9F6] p-3 text-xs text-[#374151] leading-relaxed space-y-2">
+                      <div className="rounded-lg border border-[#24786A]/30 bg-[#FFF9F6] p-3 text-xs text-[#364440] leading-relaxed space-y-2">
                         <p>{activeAnswer.answer}</p>
                         {activeAnswer.ctaLabel && (
                           <button
@@ -348,11 +348,11 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                   )}
                 </AnimatePresence>
 
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#F0F1F4]">
+                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#EAECE5]">
                   <button
                     type="button"
                     onClick={handleStartTour}
-                    className="h-9 px-3 rounded-lg bg-[#111318] hover:bg-[#1F2937] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    className="h-9 px-3 rounded-lg bg-[#172321] hover:bg-[#172321] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                   >
                     <Compass className="w-3.5 h-3.5" />
                     {completed ? 'Replay Tour' : 'Start Tour'}
@@ -364,7 +364,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                         setOpen(false);
                         onOpenUpgrade();
                       }}
-                      className="h-9 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold"
+                      className="h-9 px-3 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold"
                     >
                       Unlock Plans
                     </button>
@@ -375,7 +375,7 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
                         onNavigateView('ai');
                         setOpen(false);
                       }}
-                      className="h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[#111318] text-xs font-medium inline-flex items-center justify-center gap-1"
+                      className="h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-[#172321] text-xs font-medium inline-flex items-center justify-center gap-1"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       Ask Advisor
@@ -396,21 +396,21 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ duration: 0.22 }}
-            className="pointer-events-auto hidden xl:flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#E5E7EB] bg-white/95 backdrop-blur-sm shadow-lg text-xs text-[#111318]"
+            className="pointer-events-auto hidden xl:flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[#DCE2DC] bg-white/95 backdrop-blur-sm shadow-lg text-xs text-[#172321]"
           >
             <button
               type="button"
               onClick={handleStartTour}
-              className="inline-flex items-center gap-1.5 hover:text-[#F26522] transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-[#24786A] transition-colors"
             >
               <span className="font-medium">60s site tour?</span>
-              <span className="text-[#F26522] font-semibold">Start</span>
+              <span className="text-[#24786A] font-semibold">Start</span>
             </button>
             <button
               type="button"
               onClick={() => setShowGreetingBubble(false)}
               aria-label="Dismiss tour prompt"
-              className="w-5 h-5 rounded-full text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6] inline-flex items-center justify-center transition-colors"
+              className="w-5 h-5 rounded-full text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5] inline-flex items-center justify-center transition-colors"
             >
               <X className="w-3 h-3" />
             </button>
@@ -432,9 +432,9 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
         }
         whileHover={{ scale: 1.05, rotate: -2 }}
         whileTap={{ scale: 0.96 }}
-        className="pointer-events-auto group flex items-center gap-2.5 pl-1.5 pr-1.5 sm:pr-4 py-1.5 rounded-full bg-white border border-[#E5E7EB] hover:border-[#F26522]/70 shadow-[0_10px_30px_rgba(17,19,24,0.14)] transition-colors"
+        className="pointer-events-auto group flex items-center gap-2.5 pl-1.5 pr-1.5 sm:pr-4 py-1.5 rounded-full bg-white border border-[#DCE2DC] hover:border-[#24786A]/70 shadow-[0_10px_30px_rgba(17,19,24,0.14)] transition-colors"
       >
-        <div className="w-11 h-11 rounded-full overflow-hidden border border-[#F26522]/30 bg-[#FFF4EE] shrink-0">
+        <div className="w-11 h-11 rounded-full overflow-hidden border border-[#24786A]/30 bg-[#EAF3F0] shrink-0">
           <img
             src={KIP_MASCOT_URL}
             alt="Kip floating tour guide"
@@ -443,10 +443,10 @@ export function KipTourGuide({ activeView, tier, onNavigateView, onOpenUpgrade }
           />
         </div>
         <div className="hidden sm:block text-left pr-0.5">
-          <div className="text-xs font-semibold text-[#111318] leading-tight">
+          <div className="text-xs font-semibold text-[#172321] leading-tight">
             {open ? 'Hide Guide' : 'Tour with Kip'}
           </div>
-          <div className="text-[11px] font-mono text-[#6B7280] leading-tight">
+          <div className="text-[11px] font-mono text-[#68736F] leading-tight">
             {open ? 'Esc to close' : completed ? 'Quick help' : '6 stops · 60s'}
           </div>
         </div>

@@ -658,7 +658,7 @@ export function FounderReelsFeed({
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-lg bg-[#141824]/95 border border-white/20 text-xs font-medium text-white shadow-xl backdrop-blur-md"
+            className="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-lg bg-[#182421]/95 border border-white/20 text-xs font-medium text-white shadow-xl backdrop-blur-md"
           >
             {toast}
           </motion.div>
@@ -677,7 +677,7 @@ export function FounderReelsFeed({
                 <button
                   type="button"
                   onClick={() => setTopic('all')}
-                  className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-white/15 hover:bg-white/25 text-[11px] font-mono text-[#FFA072] whitespace-nowrap shrink-0 transition-colors"
+                  className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-white/15 hover:bg-white/25 text-[11px] font-mono text-[#BBD7D0] whitespace-nowrap shrink-0 transition-colors"
                   aria-label={`Clear ${activeTopicLabel} filter`}
                 >
                   {activeTopicLabel}
@@ -693,7 +693,7 @@ export function FounderReelsFeed({
                 aria-label="Toggle feed search"
                 className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors ${
                   searchOpen || searchQuery
-                    ? 'border-[#F26522] bg-[#F26522]/20 text-[#FFA072]'
+                    ? 'border-[#24786A] bg-[#24786A]/20 text-[#BBD7D0]'
                     : 'border-white/20 bg-white/10 text-white/80'
                 }`}
               >
@@ -702,7 +702,7 @@ export function FounderReelsFeed({
               <button
                 type="button"
                 onClick={() => handleOpenComposerWithSeed()}
-                className="h-8 px-3 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+                className="h-8 px-3 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Post
@@ -725,7 +725,7 @@ export function FounderReelsFeed({
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                    active ? 'bg-[#F26522] text-white font-semibold' : 'text-white/75 hover:text-white'
+                    active ? 'bg-[#24786A] text-white font-semibold' : 'text-white/75 hover:text-white'
                   }`}
                 >
                   {t.label}
@@ -743,7 +743,7 @@ export function FounderReelsFeed({
               title="Search reels (/)"
               className={`h-9 w-9 rounded-lg border inline-flex items-center justify-center transition-colors ${
                 searchOpen || searchQuery
-                  ? 'border-[#F26522] bg-[#F26522]/20 text-[#FFA072]'
+                  ? 'border-[#24786A] bg-[#24786A]/20 text-[#BBD7D0]'
                   : 'border-white/20 bg-white/10 hover:bg-white/20 text-white/85'
               }`}
             >
@@ -761,7 +761,7 @@ export function FounderReelsFeed({
             <button
               type="button"
               onClick={() => handleOpenComposerWithSeed()}
-              className="h-9 px-3.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="h-9 px-3.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Post Update
@@ -787,7 +787,7 @@ export function FounderReelsFeed({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search tracks, founders, robotics, AI, case studies, or live news…"
                   aria-label="Search Founder Pulse reels"
-                  className="w-full h-9 pl-9 pr-9 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/50 focus:border-[#F26522] focus:outline-none backdrop-blur-md"
+                  className="w-full h-9 pl-9 pr-9 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/50 focus:border-[#24786A] focus:outline-none backdrop-blur-md"
                 />
                 {searchQuery && (
                   <button
@@ -810,7 +810,7 @@ export function FounderReelsFeed({
           <aside className="hidden xl:flex flex-col justify-between w-[248px] h-full max-h-[700px] py-1.5 shrink-0 text-white/80">
             <div className="space-y-4">
               <div className="space-y-1">
-                <div className="text-[11px] font-mono text-[#FFA072]">Live Founder Stream</div>
+                <div className="text-[11px] font-mono text-[#BBD7D0]">Live Founder Stream</div>
                 <div className="text-sm font-semibold text-white">Scroll the future</div>
                 <p className="text-xs text-white/60 leading-relaxed">
                   Zero memes or noise. Real Firestore founder updates, all {ALL_VENTURES.length} YC startup tracks, verified wins & failures, and live Hacker News launches.
@@ -830,7 +830,7 @@ export function FounderReelsFeed({
                         onClick={() => setTopic(t.id)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-white text-[#111318] border-white font-semibold'
+                            ? 'bg-white text-[#172321] border-white font-semibold'
                             : 'bg-white/6 border-white/15 text-white/75 hover:bg-white/14 hover:text-white'
                         }`}
                       >
@@ -862,7 +862,7 @@ export function FounderReelsFeed({
                 </div>
                 <div className="py-2 flex items-center justify-between">
                   <span className="text-white/60">Saved reels</span>
-                  <span className="font-mono tabular-nums text-[#FFA072]">{savedIds.length}</span>
+                  <span className="font-mono tabular-nums text-[#BBD7D0]">{savedIds.length}</span>
                 </div>
                 <div className="py-2 flex items-center justify-between">
                   <span className="text-white/60">Personal notes</span>
@@ -888,7 +888,7 @@ export function FounderReelsFeed({
               <button
                 type="button"
                 onClick={() => onOpenArenaTab('community')}
-                className="text-xs font-semibold text-[#FFA072] hover:text-white transition-colors pt-1"
+                className="text-xs font-semibold text-[#BBD7D0] hover:text-white transition-colors pt-1"
               >
                 Open full Community Hub →
               </button>
@@ -927,7 +927,7 @@ export function FounderReelsFeed({
                   <button
                     type="button"
                     onClick={() => handleOpenComposerWithSeed()}
-                    className="h-10 px-5 rounded-xl bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-10 px-5 rounded-xl bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Publish First Post
@@ -940,7 +940,7 @@ export function FounderReelsFeed({
                       setTopic('all');
                       setTab('for-you');
                     }}
-                    className="h-10 px-5 rounded-xl bg-white text-[#111318] text-xs font-semibold"
+                    className="h-10 px-5 rounded-xl bg-white text-[#172321] text-xs font-semibold"
                   >
                     Reset & Explore For You
                   </button>
@@ -991,7 +991,7 @@ export function FounderReelsFeed({
                       {items.length > 1 && (
                         <div className="absolute top-0 left-0 right-0 h-[3px] bg-white/18 z-20">
                           <div
-                            className="h-full bg-[#F26522] transition-[width] duration-100 ease-linear"
+                            className="h-full bg-[#24786A] transition-[width] duration-100 ease-linear"
                             style={{ width: isActive ? `${progress}%` : idx < activeIdx ? '100%' : '0%' }}
                           />
                         </div>
@@ -1009,14 +1009,14 @@ export function FounderReelsFeed({
                             className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2"
                             style={{ left: heartBurst.x, top: heartBurst.y }}
                           >
-                            <Heart className="w-20 h-20 fill-[#F26522] text-[#F26522] drop-shadow-[0_8px_24px_rgba(242,101,34,0.65)]" />
+                            <Heart className="w-20 h-20 fill-[#24786A] text-[#24786A] drop-shadow-[0_8px_24px_rgba(36, 120, 106,0.65)]" />
                           </motion.div>
                         )}
                       </AnimatePresence>
 
                       {/* Top Reel Header */}
                       <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] font-mono pt-1">
-                        <span className="text-[#FFA072] font-semibold tracking-wide truncate">
+                        <span className="text-[#BBD7D0] font-semibold tracking-wide truncate">
                           {item.kicker}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
@@ -1079,8 +1079,8 @@ export function FounderReelsFeed({
                                     }
                                     className={`text-[11px] font-mono transition-colors ${
                                       isActiveTopic
-                                        ? 'text-[#FFA072] underline underline-offset-2 font-semibold'
-                                        : 'text-white/75 hover:text-[#FFA072]'
+                                        ? 'text-[#BBD7D0] underline underline-offset-2 font-semibold'
+                                        : 'text-white/75 hover:text-[#BBD7D0]'
                                     }`}
                                   >
                                     {tag}
@@ -1106,7 +1106,7 @@ export function FounderReelsFeed({
                               <button
                                 type="button"
                                 onClick={() => onOpenVenture(item.venture!)}
-                                className="h-9 px-3.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                                className="h-9 px-3.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                               >
                                 Open Dossier
                               </button>
@@ -1115,7 +1115,7 @@ export function FounderReelsFeed({
                               <button
                                 type="button"
                                 onClick={() => onOpenArenaTab('auctions')}
-                                className="h-9 px-3.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                                className="h-9 px-3.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                               >
                                 View in Arena
                               </button>
@@ -1135,7 +1135,7 @@ export function FounderReelsFeed({
                               <button
                                 type="button"
                                 onClick={() => setThreadItem(item)}
-                                className="h-9 px-3.5 rounded-lg bg-white text-[#111318] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap"
+                                className="h-9 px-3.5 rounded-lg bg-white text-[#172321] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap"
                               >
                                 Join Thread
                               </button>
@@ -1154,7 +1154,7 @@ export function FounderReelsFeed({
                             <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/18 backdrop-blur-md border-2 border-white/80 flex items-center justify-center text-xs font-bold text-white tracking-tight">
                               {item.authorInitials}
                             </span>
-                            <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#F26522] border border-[#0A0C10] flex items-center justify-center text-white">
+                            <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#24786A] border border-[#0A0C10] flex items-center justify-center text-white">
                               <Plus className="w-2.5 h-2.5 stroke-[3]" />
                             </span>
                           </button>
@@ -1168,7 +1168,7 @@ export function FounderReelsFeed({
                             <span
                               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors ${
                                 isLiked
-                                  ? 'bg-[#F26522] border-[#F26522] text-white'
+                                  ? 'bg-[#24786A] border-[#24786A] text-white'
                                   : 'bg-black/45 border-white/20 hover:bg-black/65'
                               }`}
                             >
@@ -1209,7 +1209,7 @@ export function FounderReelsFeed({
                             <span
                               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors ${
                                 isSaved
-                                  ? 'bg-white text-[#111318] border-white'
+                                  ? 'bg-white text-[#172321] border-white'
                                   : 'bg-black/45 border-white/20 hover:bg-black/65'
                               }`}
                             >
@@ -1229,13 +1229,13 @@ export function FounderReelsFeed({
                             <span
                               className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors ${
                                 hasNote
-                                  ? 'bg-[#FFF4EE] text-[#F26522] border-[#F26522]'
+                                  ? 'bg-[#EAF3F0] text-[#24786A] border-[#24786A]'
                                   : 'bg-black/45 border-white/20 hover:bg-black/65'
                               }`}
                             >
                               <NotebookPen className="w-4 h-4" />
                               {hasNote && (
-                                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#F26522] border border-[#0A0C10]" />
+                                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#24786A] border border-[#0A0C10]" />
                               )}
                             </span>
                             <span className="text-[11px] font-mono">
@@ -1253,7 +1253,7 @@ export function FounderReelsFeed({
                               <span
                                 className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors ${
                                   isSpeaking
-                                    ? 'bg-[#F26522] border-[#F26522] text-white'
+                                    ? 'bg-[#24786A] border-[#24786A] text-white'
                                     : 'bg-black/45 border-white/20 hover:bg-black/65'
                                 }`}
                               >
@@ -1321,7 +1321,7 @@ export function FounderReelsFeed({
                   title={autoPlay ? 'Pause auto-advance (Space)' : 'Resume auto-advance (Space)'}
                   className={`mt-2 w-10 h-10 rounded-full border flex items-center justify-center transition-colors backdrop-blur-md ${
                     autoPlay
-                      ? 'border-[#F26522]/60 bg-[#F26522]/20 text-[#FFA072] hover:bg-[#F26522]/30'
+                      ? 'border-[#24786A]/60 bg-[#24786A]/20 text-[#BBD7D0] hover:bg-[#24786A]/30'
                       : 'border-white/20 bg-white/10 text-white/80 hover:bg-white/20'
                   }`}
                 >
@@ -1346,10 +1346,10 @@ export function FounderReelsFeed({
                         className="w-12 h-16 rounded-lg object-cover shrink-0 border border-white/15"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-mono text-[#FFA072] truncate">
+                        <div className="text-[11px] font-mono text-[#BBD7D0] truncate">
                           {nextItem.kicker}
                         </div>
-                        <div className="text-xs font-semibold text-white leading-snug line-clamp-2 group-hover:text-[#FFA072] transition-colors">
+                        <div className="text-xs font-semibold text-white leading-snug line-clamp-2 group-hover:text-[#BBD7D0] transition-colors">
                           {nextItem.title}
                         </div>
                         <div className="text-[11px] font-mono text-white/75 truncate">
@@ -1384,11 +1384,11 @@ export function FounderReelsFeed({
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={handleSaveNote}
-              className="w-full max-w-md h-full bg-white text-[#111318] border-l border-[#E5E7EB] p-5 flex flex-col gap-4"
+              className="w-full max-w-md h-full bg-white text-[#172321] border-l border-[#DCE2DC] p-5 flex flex-col gap-4"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-start justify-between gap-3 border-b border-[#DCE2DC] pb-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-mono text-[#F26522]">Private Founder Note</div>
+                  <div className="text-[11px] font-mono text-[#24786A]">Private Founder Note</div>
                   <h2 className="text-base font-semibold leading-snug mt-0.5 line-clamp-2">
                     {noteItem.title}
                   </h2>
@@ -1397,12 +1397,12 @@ export function FounderReelsFeed({
                   type="button"
                   onClick={() => setNoteItem(null)}
                   aria-label="Close note drawer"
-                  className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                  className="p-1.5 rounded-lg text-[#68736F] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
+              <p className="text-xs text-[#68736F] leading-relaxed">
                 Stored privately in your browser for quick validation notes, buyer names, or experiment ideas tied to this reel.
               </p>
               <textarea
@@ -1410,14 +1410,14 @@ export function FounderReelsFeed({
                 value={noteDraft}
                 onChange={(e) => setNoteDraft(e.target.value)}
                 placeholder="Ex: Interview 5 buyers experiencing this bottleneck before Tuesday. Check pricing vs incumbents…"
-                className="w-full flex-1 p-3 rounded-xl border border-[#D1D5DB] bg-white text-sm text-[#111318] focus:border-[#F26522] focus:outline-none resize-none"
+                className="w-full flex-1 p-3 rounded-xl border border-[#C6CFC7] bg-white text-sm text-[#172321] focus:border-[#24786A] focus:outline-none resize-none"
               />
               <div className="flex items-center justify-between gap-2 pt-1">
                 {noteCount > 0 ? (
                   <button
                     type="button"
                     onClick={handleExportNotes}
-                    className="h-10 px-3 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#374151] inline-flex items-center gap-1.5"
+                    className="h-10 px-3 rounded-lg border border-[#C6CFC7] text-xs font-medium text-[#364440] inline-flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Export All
@@ -1429,13 +1429,13 @@ export function FounderReelsFeed({
                   <button
                     type="button"
                     onClick={() => setNoteItem(null)}
-                    className="h-10 px-4 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#4B5563]"
+                    className="h-10 px-4 rounded-lg border border-[#C6CFC7] text-xs font-medium text-[#43504C]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold"
+                    className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold"
                   >
                     Save Note
                   </button>
@@ -1463,20 +1463,20 @@ export function FounderReelsFeed({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl border border-[#E5E7EB] bg-white text-[#111318] p-5 space-y-3"
+              className="w-full max-w-sm rounded-2xl border border-[#DCE2DC] bg-white text-[#172321] p-5 space-y-3"
             >
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+              <div className="flex items-center justify-between border-b border-[#DCE2DC] pb-2.5">
                 <h2 className="text-sm font-semibold">Founder Pulse Shortcuts</h2>
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen(false)}
                   aria-label="Close shortcuts"
-                  className="p-1 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                  className="p-1 rounded-lg text-[#68736F] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="divide-y divide-[#F0F1F4] text-xs">
+              <div className="divide-y divide-[#EAECE5] text-xs">
                 {[
                   ['↑ / ↓ or K / J', 'Previous / next reel'],
                   ['Space', 'Pause / resume auto-advance'],
@@ -1487,8 +1487,8 @@ export function FounderReelsFeed({
                   ['Esc', 'Close active drawer or search'],
                 ].map(([keys, desc]) => (
                   <div key={keys} className="py-2 flex items-center justify-between gap-3">
-                    <span className="text-[#4B5563]">{desc}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-[#F3F4F6] border border-[#E5E7EB] font-mono text-[11px] text-[#111318]">
+                    <span className="text-[#43504C]">{desc}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-[#EAECE5] border border-[#DCE2DC] font-mono text-[11px] text-[#172321]">
                       {keys}
                     </kbd>
                   </div>
@@ -1517,12 +1517,12 @@ export function FounderReelsFeed({
               exit={{ x: 40, opacity: 0 }}
               transition={{ duration: 0.18 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md h-full bg-white text-[#111318] border-l border-[#E5E7EB] p-5 flex flex-col gap-4 overflow-y-auto"
+              className="w-full max-w-md h-full bg-white text-[#172321] border-l border-[#DCE2DC] p-5 flex flex-col gap-4 overflow-y-auto"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <div className="flex items-start justify-between gap-3 border-b border-[#DCE2DC] pb-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-mono text-[#F26522]">{threadItem.kicker}</div>
-                  <h2 className="text-base font-semibold text-[#111318] leading-snug mt-0.5">
+                  <div className="text-[11px] font-mono text-[#24786A]">{threadItem.kicker}</div>
+                  <h2 className="text-base font-semibold text-[#172321] leading-snug mt-0.5">
                     {threadItem.title}
                   </h2>
                 </div>
@@ -1530,12 +1530,12 @@ export function FounderReelsFeed({
                   type="button"
                   onClick={() => setThreadItem(null)}
                   aria-label="Close replies drawer"
-                  className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                  className="p-1.5 rounded-lg text-[#68736F] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-[#4B5563] leading-relaxed">{threadItem.body}</p>
+              <p className="text-xs text-[#43504C] leading-relaxed">{threadItem.body}</p>
               <PostRepliesThread
                 postId={threadItem.communityPost.id}
                 isAuthenticated={isAuthenticated}
@@ -1566,18 +1566,18 @@ export function FounderReelsFeed({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl border border-[#E5E7EB] bg-white text-[#111318] p-5 space-y-4"
+              className="w-full max-w-sm rounded-2xl border border-[#DCE2DC] bg-white text-[#172321] p-5 space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-mono text-[#F26522]">Share to Community</div>
+                  <div className="text-[11px] font-mono text-[#24786A]">Share to Community</div>
                   <h2 className="text-sm font-semibold mt-0.5 line-clamp-2">{shareItem.title}</h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShareItem(null)}
                   aria-label="Close share dialog"
-                  className="p-1 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                  className="p-1 rounded-lg text-[#68736F] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1586,7 +1586,7 @@ export function FounderReelsFeed({
                 <button
                   type="button"
                   onClick={() => void handleCopyShare(shareItem)}
-                  className="h-10 rounded-lg bg-[#111318] hover:bg-[#252932] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="h-10 rounded-lg bg-[#172321] hover:bg-[#233330] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   {copiedId === shareItem.id ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
                   {copiedId === shareItem.id ? 'Copied Link & Summary' : 'Copy Share Link'}
@@ -1598,7 +1598,7 @@ export function FounderReelsFeed({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-10 rounded-lg border border-[#D1D5DB] hover:bg-[#F3F4F6] text-xs font-semibold text-[#111318] inline-flex items-center justify-center gap-1.5"
+                  className="h-10 rounded-lg border border-[#C6CFC7] hover:bg-[#EAECE5] text-xs font-semibold text-[#172321] inline-flex items-center justify-center gap-1.5"
                 >
                   Post to X
                   <ExternalLink className="w-3 h-3" />
@@ -1607,7 +1607,7 @@ export function FounderReelsFeed({
                   href={buildLinkedInShareHref(`${originUrl}/?view=pulse&tab=${tab}`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-10 rounded-lg border border-[#D1D5DB] hover:bg-[#F3F4F6] text-xs font-semibold text-[#111318] inline-flex items-center justify-center gap-1.5"
+                  className="h-10 rounded-lg border border-[#C6CFC7] hover:bg-[#EAECE5] text-xs font-semibold text-[#172321] inline-flex items-center justify-center gap-1.5"
                 >
                   Share on LinkedIn
                   <ExternalLink className="w-3 h-3" />
@@ -1636,18 +1636,18 @@ export function FounderReelsFeed({
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={(e) => void handlePublishPost(e)}
-              className="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white text-[#111318] p-6 space-y-4"
+              className="w-full max-w-lg rounded-2xl border border-[#DCE2DC] bg-white text-[#172321] p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-mono text-[#F26522]">Publish to Pulse & Community</div>
+                  <div className="text-[11px] font-mono text-[#24786A]">Publish to Pulse & Community</div>
                   <h2 className="text-lg font-semibold mt-0.5">Share a founder update or idea</h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
                   aria-label="Close post composer"
-                  className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                  className="p-1.5 rounded-lg text-[#68736F] hover:bg-[#EAECE5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1661,8 +1661,8 @@ export function FounderReelsFeed({
                     onClick={() => setPostCat(c.id)}
                     className={`h-9 rounded-lg border text-xs font-medium transition-colors ${
                       postCat === c.id
-                        ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318] font-semibold'
-                        : 'border-[#E5E7EB] text-[#4B5563] hover:text-[#111318]'
+                        ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321] font-semibold'
+                        : 'border-[#DCE2DC] text-[#43504C] hover:text-[#172321]'
                     }`}
                   >
                     {c.label}
@@ -1670,7 +1670,7 @@ export function FounderReelsFeed({
                 ))}
               </div>
 
-              <label className="block text-xs font-medium text-[#374151]">
+              <label className="block text-xs font-medium text-[#364440]">
                 Headline
                 <input
                   type="text"
@@ -1678,11 +1678,11 @@ export function FounderReelsFeed({
                   onChange={(e) => setPostTitle(e.target.value)}
                   maxLength={120}
                   placeholder="Shipped our MVP and signed first 3 pilots"
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full h-10 px-3 rounded-lg border border-[#C6CFC7] bg-white text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
 
-              <label className="block text-xs font-medium text-[#374151]">
+              <label className="block text-xs font-medium text-[#364440]">
                 Key lesson, ask, or milestone
                 <textarea
                   rows={4}
@@ -1690,12 +1690,12 @@ export function FounderReelsFeed({
                   onChange={(e) => setPostBody(e.target.value)}
                   maxLength={1000}
                   placeholder="Share what worked, what broke, metrics, or what kind of feedback you want from founders."
-                  className="mt-1 w-full p-3 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full p-3 rounded-lg border border-[#C6CFC7] bg-white text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-xs font-medium text-[#374151]">
+                <label className="block text-xs font-medium text-[#364440]">
                   Track code (optional)
                   <input
                     type="text"
@@ -1703,10 +1703,10 @@ export function FounderReelsFeed({
                     onChange={(e) => setPostTrack(e.target.value)}
                     placeholder="#23"
                     maxLength={12}
-                    className="mt-1 w-full h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] font-mono focus:border-[#F26522] focus:outline-none"
+                    className="mt-1 w-full h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] font-mono focus:border-[#24786A] focus:outline-none"
                   />
                 </label>
-                <label className="block text-xs font-medium text-[#374151]">
+                <label className="block text-xs font-medium text-[#364440]">
                   HTTPS link (optional)
                   <input
                     type="url"
@@ -1714,7 +1714,7 @@ export function FounderReelsFeed({
                     onChange={(e) => setPostLink(e.target.value)}
                     placeholder="https://yourproduct.com"
                     maxLength={300}
-                    className="mt-1 w-full h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                    className="mt-1 w-full h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                   />
                 </label>
               </div>
@@ -1729,14 +1729,14 @@ export function FounderReelsFeed({
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
-                  className="h-10 px-4 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#4B5563]"
+                  className="h-10 px-4 rounded-lg border border-[#C6CFC7] text-xs font-medium text-[#43504C]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={composerBusy}
-                  className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {composerBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {isAuthenticated ? 'Publish Live' : 'Sign in & Publish'}

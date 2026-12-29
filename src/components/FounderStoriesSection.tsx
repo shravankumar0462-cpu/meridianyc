@@ -134,29 +134,29 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
     <section id="founder-stories" className="scroll-mt-24 max-w-[1360px] mx-auto px-6 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
             <BookOpen className="w-3.5 h-3.5" />
             Verified Case Studies · Successes & Failures
           </div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172321]">
             Real founder stories: what won & what broke
           </h2>
-          <p className="text-sm text-[#4B5563] max-w-2xl">
+          <p className="text-sm text-[#43504C] max-w-2xl">
             Study documented wins and cautionary shutdowns with primary source links. Test your decision instinct on the real turning point before revealing what actually happened.
           </p>
         </div>
 
         <div className="flex items-center gap-5 shrink-0 font-mono">
           <div className="text-right">
-            <div className="text-[11px] text-[#6B7280]">Decisions Tested</div>
-            <div className="text-base font-semibold text-[#111318] tabular-nums">
+            <div className="text-[11px] text-[#68736F]">Decisions Tested</div>
+            <div className="text-base font-semibold text-[#172321] tabular-nums">
               {stats.answered}/{stats.total}
             </div>
           </div>
-          <div className="h-8 w-px bg-[#E5E7EB]" />
+          <div className="h-8 w-px bg-[#DCE2DC]" />
           <div className="text-right">
-            <div className="text-[11px] text-[#6B7280]">Saved Lessons</div>
-            <div className="text-base font-semibold text-[#F26522] tabular-nums">
+            <div className="text-[11px] text-[#68736F]">Saved Lessons</div>
+            <div className="text-base font-semibold text-[#24786A] tabular-nums">
               {savedIds.length}
             </div>
           </div>
@@ -177,12 +177,12 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
               onClick={() => setFilter(tab.id)}
               className={`h-9 px-3.5 rounded-lg border text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 active
-                  ? 'border-[#111318] bg-[#111318] text-white dark:border-[#F26522] dark:bg-[#F26522] dark:text-white'
-                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#4B5563] hover:text-[#111318]'
+                  ? 'border-[#172321] bg-[#172321] text-white dark:border-[#24786A] dark:bg-[#24786A] dark:text-white'
+                  : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#43504C] hover:text-[#172321]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`font-mono text-[11px] tabular-nums ${active ? 'opacity-80' : 'text-[#6B7280]'}`}>
+              <span className={`font-mono text-[11px] tabular-nums ${active ? 'opacity-80' : 'text-[#68736F]'}`}>
                 {count}
               </span>
             </button>
@@ -191,15 +191,15 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
       </div>
 
       {visibleStories.length === 0 ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-[#111318]">No saved lessons yet</p>
-          <p className="text-xs text-[#6B7280]">
+        <div className="rounded-2xl border border-[#DCE2DC] bg-white p-10 text-center space-y-2">
+          <p className="text-sm font-semibold text-[#172321]">No saved lessons yet</p>
+          <p className="text-xs text-[#68736F]">
             Open any story and select Save Lesson to build your personal founder study list.
           </p>
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className="mt-2 h-9 px-4 rounded-lg bg-[#111318] text-white text-xs font-semibold"
+            className="mt-2 h-9 px-4 rounded-lg bg-[#172321] text-white text-xs font-semibold"
           >
             Browse All Stories
           </button>
@@ -220,8 +220,8 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                   onClick={() => setSelectedId(story.id)}
                   className={`w-full rounded-xl border p-4 text-left transition-colors space-y-1.5 ${
                     active
-                      ? 'border-[#F26522] bg-[#FFF4EE]'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                      ? 'border-[#24786A] bg-[#EAF3F0]'
+                      : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -231,24 +231,24 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                       ) : (
                         <TrendingDown className="w-3.5 h-3.5 text-red-600 shrink-0" />
                       )}
-                      <span className="text-sm font-semibold text-[#111318] truncate">
+                      <span className="text-sm font-semibold text-[#172321] truncate">
                         {story.company}
                       </span>
                       {story.ycBatch && (
-                        <span className="text-[11px] font-mono text-[#F26522] whitespace-nowrap">
+                        <span className="text-[11px] font-mono text-[#24786A] whitespace-nowrap">
                           {story.ycBatch}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {answered && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
-                      {saved && <Bookmark className="w-3.5 h-3.5 text-[#F26522] fill-[#F26522]" />}
+                      {saved && <Bookmark className="w-3.5 h-3.5 text-[#24786A] fill-[#24786A]" />}
                     </div>
                   </div>
-                  <p className="text-xs text-[#4B5563] line-clamp-2 leading-snug">
+                  <p className="text-xs text-[#43504C] line-clamp-2 leading-snug">
                     {story.oneLineLesson}
                   </p>
-                  <div className="text-[11px] font-mono text-[#6B7280] flex items-center justify-between gap-2 pt-0.5">
+                  <div className="text-[11px] font-mono text-[#68736F] flex items-center justify-between gap-2 pt-0.5">
                     <span className="truncate">{story.backingLabel}</span>
                     <span className="shrink-0">{story.yearSpan}</span>
                   </div>
@@ -266,9 +266,9 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 space-y-6"
+                className="rounded-2xl border border-[#DCE2DC] bg-white p-6 sm:p-8 space-y-6"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DCE2DC] pb-5">
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
                       <span
@@ -280,14 +280,14 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                       >
                         {activeStory.outcome === 'success' ? 'SUCCESS STORY' : 'FAILURE POST-MORTEM'}
                       </span>
-                      <span className="text-[#6B7280]">·</span>
-                      <span className="text-[#6B7280]">{activeStory.backingLabel}</span>
+                      <span className="text-[#68736F]">·</span>
+                      <span className="text-[#68736F]">{activeStory.backingLabel}</span>
                     </div>
-                    <h3 className="text-2xl font-semibold tracking-tight text-[#111318]">
+                    <h3 className="text-2xl font-semibold tracking-tight text-[#172321]">
                       {activeStory.company}
                     </h3>
-                    <p className="text-sm font-medium text-[#4B5563]">{activeStory.headline}</p>
-                    <p className="text-xs font-mono text-[#6B7280]">
+                    <p className="text-sm font-medium text-[#43504C]">{activeStory.headline}</p>
+                    <p className="text-xs font-mono text-[#68736F]">
                       Founders: {activeStory.founders} · {activeStory.yearSpan}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                           type="button"
                           onClick={() => stepStory(-1)}
                           aria-label="Previous founder story"
-                          className="h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] inline-flex items-center justify-center"
+                          className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] inline-flex items-center justify-center"
                         >
                           <ArrowLeft className="w-3.5 h-3.5" />
                         </button>
@@ -307,7 +307,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                           type="button"
                           onClick={() => stepStory(1)}
                           aria-label="Next founder story"
-                          className="h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] inline-flex items-center justify-center"
+                          className="h-9 w-9 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] inline-flex items-center justify-center"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
@@ -318,11 +318,11 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                       onClick={() => toggleSave(activeStory.id)}
                       className={`h-9 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 ${
                         isSaved
-                          ? 'border-[#F26522] bg-[#FFF4EE] text-[#F26522]'
-                          : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318]'
+                          ? 'border-[#24786A] bg-[#EAF3F0] text-[#24786A]'
+                          : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321]'
                       }`}
                     >
-                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#F26522]' : ''}`} />
+                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#24786A]' : ''}`} />
                       {isSaved ? 'Saved' : 'Save Lesson'}
                     </button>
                   </div>
@@ -330,33 +330,33 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
 
                 {/* Narrative 3-part breakdown */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs leading-relaxed">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 space-y-1.5">
-                    <div className="font-mono font-semibold text-[#111318]">Original Thesis</div>
-                    <p className="text-[#4B5563]">{activeStory.originalThesis}</p>
+                  <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5">
+                    <div className="font-mono font-semibold text-[#172321]">Original Thesis</div>
+                    <p className="text-[#43504C]">{activeStory.originalThesis}</p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 space-y-1.5">
-                    <div className="font-mono font-semibold text-[#111318]">Turning Point</div>
-                    <p className="text-[#4B5563]">{activeStory.turningPoint}</p>
+                  <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5">
+                    <div className="font-mono font-semibold text-[#172321]">Turning Point</div>
+                    <p className="text-[#43504C]">{activeStory.turningPoint}</p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 space-y-1.5">
-                    <div className="font-mono font-semibold text-[#111318]">Real Outcome</div>
-                    <p className="text-[#4B5563]">{activeStory.outcomeSummary}</p>
+                  <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5">
+                    <div className="font-mono font-semibold text-[#172321]">Real Outcome</div>
+                    <p className="text-[#43504C]">{activeStory.outcomeSummary}</p>
                   </div>
                 </div>
 
                 {/* Interactive Founder Decision Check */}
-                <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-5 space-y-3.5">
+                <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-5 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-semibold text-[#F26522]">
+                    <span className="text-xs font-mono font-semibold text-[#24786A]">
                       Interactive Check · What would you do?
                     </span>
                     {selectedAnswer && (
-                      <span className="text-[11px] font-mono text-[#6B7280]">
+                      <span className="text-[11px] font-mono text-[#68736F]">
                         Recorded locally
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-[#111318]">
+                  <p className="text-sm font-semibold text-[#172321]">
                     {activeStory.decisionPrompt}
                   </p>
                   <div className="space-y-2">
@@ -374,8 +374,8 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200'
                                 : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200'
                               : picked
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318] dark:bg-[#2A1912] dark:text-[#F4F6FA]'
-                              : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-[#111318] dark:border-[#2A3140] dark:bg-[#171B24] dark:hover:border-[#3A4356] dark:text-[#F4F6FA]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321] dark:bg-[#2A1912] dark:text-[#F4F6FA]'
+                              : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-[#172321] dark:border-[#2A3140] dark:bg-[#171B24] dark:hover:border-[#3A4356] dark:text-[#F4F6FA]'
                           }`}
                         >
                           <div className="font-semibold flex items-center justify-between gap-2">
@@ -397,13 +397,13 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
 
                 {/* 3 Actionable Takeaways */}
                 <div className="space-y-2.5">
-                  <div className="text-xs font-mono font-semibold text-[#111318]">
+                  <div className="text-xs font-mono font-semibold text-[#172321]">
                     Apply this lesson to your startup
                   </div>
                   <ul className="space-y-2">
                     {activeStory.takeaways.map((tip, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs text-[#4B5563]">
-                        <span className="font-mono text-[11px] font-semibold text-[#F26522] mt-0.5 shrink-0">
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-[#43504C]">
+                        <span className="font-mono text-[11px] font-semibold text-[#24786A] mt-0.5 shrink-0">
                           0{idx + 1}
                         </span>
                         <span className="leading-relaxed">{tip}</span>
@@ -413,16 +413,16 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                 </div>
 
                 {/* Sources & Action Footer */}
-                <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="pt-4 border-t border-[#DCE2DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-[11px] font-mono text-[#6B7280]">Sources:</span>
+                    <span className="text-[11px] font-mono text-[#68736F]">Sources:</span>
                     {activeStory.sources.map((src) => (
                       <a
                         key={src.url}
                         href={src.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-medium text-[#111318] hover:text-[#F26522] inline-flex items-center gap-1"
+                        className="text-xs font-medium text-[#172321] hover:text-[#24786A] inline-flex items-center gap-1"
                       >
                         {src.label}
                         <ExternalLink className="w-3 h-3 opacity-60" />
@@ -434,7 +434,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                     <button
                       type="button"
                       onClick={() => void shareLesson()}
-                      className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-xs font-semibold text-[#111318] inline-flex items-center gap-1.5"
+                      className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-xs font-semibold text-[#172321] inline-flex items-center gap-1.5"
                     >
                       {copiedId === activeStory.id ? (
                         <>
@@ -451,7 +451,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                     <button
                       type="button"
                       onClick={onDiscussInCommunity}
-                      className="h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] text-xs font-semibold text-[#111318] inline-flex items-center gap-1.5"
+                      className="h-9 px-3 rounded-lg border border-[#DCE2DC] bg-white hover:border-[#C6CFC7] text-xs font-semibold text-[#172321] inline-flex items-center gap-1.5"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       Discuss
@@ -459,7 +459,7 @@ export function FounderStoriesSection({ onOpenTrack, onDiscussInCommunity }: Pro
                     <button
                       type="button"
                       onClick={() => onOpenTrack(activeStory.relatedTrackNumber)}
-                      className="h-9 px-3.5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="h-9 px-3.5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                     >
                       Track #{String(activeStory.relatedTrackNumber).padStart(2, '0')}
                       <ArrowRight className="w-3.5 h-3.5" />

@@ -31,12 +31,16 @@ import {
   type FeatureKey,
   type SubscriptionTier,
 } from '../utils/entitlements';
-import { GoogleSignInButton } from './GoogleSignInButton';
+import { AuthPanel } from './AuthPanel';
+import { AccountProtectionPanel } from './AccountProtectionPanel';
 import { AutomationsTab, ActivityTab, OrgSettingsTab } from './WorkspaceAdminTabs';
 import { WorkspaceBillingTab } from './WorkspaceBillingTab';
 import { PageSkeleton } from './PageSkeleton';
 import {
   getAccessToken,
+  getAuthHeaders,
+  refreshCurrentUser,
+  resendVerificationEmail,
   fetchUserDeals,
   createUserDeal,
   updateUserDeal,
@@ -74,6 +78,7 @@ import {
   type DemoRequestInput,
   type PlanTierId,
 } from '../utils/saas';
+import { EDITORIAL_MEDIA } from '../utils/editorialMedia';
 
 export type WorkspaceSection =
   | 'forms'
@@ -92,8 +97,9 @@ interface Props {
   formsConnected?: boolean;
   isConnectingForms?: boolean;
   onConnectGoogleForms?: () => Promise<void>;
-  onSignIn: () => Promise<void>;
+  onSignIn: (rememberMe?: boolean) => Promise<void>;
   onSignOut: () => Promise<void>;
+  onAccountDeleted?: () => void;
   initialSection?: WorkspaceSection;
   preselectedPlan?: PlanTierId;
   settingsVersion?: number;
@@ -102,6 +108,13 @@ interface Props {
   onOpenCheckout?: (plan: PlanTierId, cycle: BillingCycle, seats: number) => void;
   tier?: SubscriptionTier;
   onTriggerPaywall?: (feature: FeatureKey) => void;
+  allowedSections?: WorkspaceSection[];
+  heading?: string;
+  subtitle?: string;
+  hideChecklist?: boolean;
+  signedOutEyebrow?: string;
+  signedOutHeading?: string;
+  signedOutDescription?: string;
 }
 
 interface ConfirmDialogState {
@@ -145,6 +158,7 @@ export function WorkspaceView({
   onConnectGoogleForms,
   onSignIn,
   onSignOut,
+  onAccountDeleted,
   initialSection = 'forms',
   preselectedPlan,
   settingsVersion = 0,
@@ -152,8 +166,19 @@ export function WorkspaceView({
   onDismissDemoRequest,
   onOpenCheckout,
   tier = 'free',
+  allowedSections,
+  heading = 'Workspace',
+  subtitle,
+  hideChecklist = false,
+  signedOutEyebrow = 'Google Forms · CRM Pipeline · Decisions · Activity Log',
+  signedOutHeading = 'Sign in or create your Meridian workspace',
+  signedOutDescription = 'Use your Google account to create a new workspace or resume your existing one. Google Forms access is completely optional and only requested when you choose to connect Forms.',
 }: Props) {
-  const [section, setSection] = useState<WorkspaceSection>(initialSection);
+  const defaultSection: WorkspaceSection =
+    allowedSections && allowedSections.length > 0 && !allowedSections.includes(initialSection)
+      ? allowedSections[0]
+      : initialSection;
+  const [section, setSection] = useState<WorkspaceSection>(defaultSection);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checklistDismissed, setChecklistDismissed] = useState(() => {
@@ -206,8 +231,12 @@ export function WorkspaceView({
   const [confirmState, setConfirmState] = useState<ConfirmDialogState | null>(null);
 
   useEffect(() => {
-    setSection(initialSection);
-  }, [initialSection]);
+    if (allowedSections && allowedSections.length > 0 && !allowedSections.includes(initialSection)) {
+      setSection(allowedSections[0]);
+    } else {
+      setSection(initialSection);
+    }
+  }, [initialSection, allowedSections]);
 
   useEffect(() => {
     if (preselectedPlan) {
@@ -215,8 +244,11 @@ export function WorkspaceView({
     }
   }, [preselectedPlan]);
 
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyNotice, setVerifyNotice] = useState<string | null>(null);
+
   const loadWorkspaceData = useCallback(async () => {
-    if (!user) return;
+    if (!user || !user.emailVerified) return;
     setLoading(true);
     setError(null);
     try {
@@ -287,9 +319,10 @@ export function WorkspaceView({
     setGeneratingQs(true);
     setError(null);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/gemini/form-questions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           ventureNumber: newFormVenture,
           formTitle: newFormTitle.trim() || 'Partner Intake',
@@ -546,9 +579,10 @@ export function WorkspaceView({
     setDealBriefId(deal.id);
     setError(null);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/gemini/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           ventureNumber: deal.ventureNumber,
           memoType: 'deal',
@@ -607,9 +641,10 @@ export function WorkspaceView({
     setRunningAutoId(rule.id);
     setError(null);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/gemini/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           ventureNumber: rule.ventureNumber,
           taskPrompt: rule.actionPrompt,
@@ -661,50 +696,164 @@ export function WorkspaceView({
   // Signed-out connect screen (zero fake Workspace data before sign-in)
   if (!user) {
     return (
-      <div className="max-w-[900px] mx-auto px-6 py-16 sm:py-20">
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-8 sm:p-12 text-center space-y-6 shadow-[0_1px_3px_rgba(17,19,24,0.04)]">
-          <div className="text-xs font-medium text-[#F26522]">
-            Google Forms · CRM Pipeline · Decisions · Activity Log
+      <div className="max-w-[1080px] mx-auto px-5 sm:px-6 py-10 sm:py-14">
+        <div className="rounded-2xl border border-[#DCE2DC] bg-white overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch border-b border-[#DCE2DC]">
+            <div className="lg:col-span-6 p-7 sm:p-9 space-y-3 flex flex-col justify-center bg-[#F7F6F1]/55">
+              <div className="text-xs font-medium text-[#8A562B]">
+                {signedOutEyebrow}
+              </div>
+              <h1 className="text-3xl sm:text-4xl text-[#172321] leading-tight">
+                {signedOutHeading}
+              </h1>
+              <p className="text-sm text-[#43504C] max-w-lg leading-relaxed">
+                {signedOutDescription}
+              </p>
+              <div className="pt-3 rounded-xl overflow-hidden border border-[#DCE2DC] aspect-[16/9] bg-[#EAECE5]">
+                <img
+                  src={EDITORIAL_MEDIA.faqCampus.src}
+                  alt={EDITORIAL_MEDIA.faqCampus.alt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-6 p-7 sm:p-9 border-t lg:border-t-0 lg:border-l border-[#DCE2DC] flex flex-col justify-center bg-white">
+              <AuthPanel
+                onGoogleSignIn={(rememberMe) => onSignIn(rememberMe)}
+                isGoogleLoading={isLoggingIn}
+                externalError={authNotice}
+              />
+            </div>
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#111318]">
-            Sign in or create your Meridian workspace
-          </h1>
-          <p className="text-sm text-[#4B5563] max-w-xl mx-auto leading-relaxed">
-            Use your Google account to create a new workspace or resume your existing one. Google Forms access is completely optional and only requested when you choose to connect Forms.
-          </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left pt-2">
+          <div className="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
               {
                 title: 'Google Forms',
                 desc: 'Connect on demand to create forms directly in your Drive and inspect live responses.',
+                img: EDITORIAL_MEDIA.experimentsTable,
               },
               {
                 title: 'CRM & Decisions',
                 desc: 'Move deals across stages, draft deal briefs, and keep an approval record.',
+                img: EDITORIAL_MEDIA.decisionLedger,
               },
               {
                 title: 'Rules & Backups',
                 desc: 'Save repeatable prompts, review every change, and export JSON or CSV anytime.',
+                img: EDITORIAL_MEDIA.evidenceArchive,
               },
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                className="rounded-xl border border-[#DCE2DC] bg-[#F7F6F1] overflow-hidden"
               >
-                <div className="text-xs font-semibold text-[#111318]">{item.title}</div>
-                <p className="text-xs text-[#4B5563] mt-1 leading-relaxed">{item.desc}</p>
+                <div className="aspect-[16/9] bg-[#EAECE5] border-b border-[#DCE2DC] overflow-hidden">
+                  <img
+                    src={item.img.src}
+                    alt={item.img.alt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <div className="text-xs font-semibold text-[#172321]">{item.title}</div>
+                  <p className="text-xs text-[#43504C] mt-1 leading-relaxed">{item.desc}</p>
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-col items-center gap-2 pt-3">
-            <GoogleSignInButton onClick={() => void onSignIn()} disabled={isLoggingIn} />
-            <span className="text-[11px] text-[#6B7280]">
+          <div className="px-8 pb-6 flex flex-col items-center gap-1">
+            <span className="text-[11px] text-[#68736F]">
               New accounts are created automatically on first sign-in.
             </span>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // Protected-route email verification gate (Firestore rules strictly require email_verified == true)
+  if (!user.emailVerified) {
+    return (
+      <div className="max-w-[760px] mx-auto px-5 sm:px-6 py-12 sm:py-16 space-y-6">
+        <div className="rounded-2xl border border-[#DCE2DC] bg-white p-7 sm:p-9 space-y-4">
+          <div className="text-xs font-medium text-[#8A562B]">Email verification required</div>
+          <h1 className="text-2xl sm:text-3xl text-[#172321]">
+            Verify {user.email ?? 'your email'} to unlock your private workspace
+          </h1>
+          <p className="text-sm text-[#43504C] leading-relaxed">
+            Our database rules isolate every private record to verified email owners. Open the verification link we sent to your inbox, then click Refresh status below.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <button
+              type="button"
+              disabled={verifyBusy}
+              onClick={async () => {
+                setVerifyBusy(true);
+                setVerifyNotice(null);
+                try {
+                  const refreshed = await refreshCurrentUser();
+                  if (refreshed?.emailVerified) {
+                    setVerifyNotice('Verified! Reloading your workspace…');
+                    await loadWorkspaceData();
+                  } else {
+                    setVerifyNotice('Still awaiting verification. Open the link from your email inbox first.');
+                  }
+                } catch {
+                  setVerifyNotice('Could not refresh verification status right now.');
+                } finally {
+                  setVerifyBusy(false);
+                }
+              }}
+              className="h-10 px-4 rounded-xl bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              {verifyBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              Refresh status
+            </button>
+            <button
+              type="button"
+              disabled={verifyBusy}
+              onClick={async () => {
+                setVerifyBusy(true);
+                setVerifyNotice(null);
+                try {
+                  await resendVerificationEmail();
+                  setVerifyNotice('A new verification link has been sent to your email address.');
+                } catch (err) {
+                  setVerifyNotice(err instanceof Error ? err.message : 'Unable to resend verification email.');
+                } finally {
+                  setVerifyBusy(false);
+                }
+              }}
+              className="h-10 px-4 rounded-xl border border-[#C6CFC7] bg-white hover:bg-[#F2F3ED] disabled:opacity-50 text-xs font-semibold text-[#172321]"
+            >
+              Resend verification email
+            </button>
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              className="h-10 px-4 rounded-xl border border-[#C6CFC7] bg-white hover:bg-[#F2F3ED] text-xs font-semibold text-[#43504C] inline-flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign out
+            </button>
+          </div>
+          {verifyNotice && (
+            <div className="rounded-lg border border-[#DCE2DC] bg-[#F7F6F1] px-3.5 py-2.5 text-xs text-[#364440]">
+              {verifyNotice}
+            </div>
+          )}
+        </div>
+
+        <AccountProtectionPanel
+          user={user}
+          onSignOut={() => void onSignOut()}
+          onAccountDeleted={onAccountDeleted}
+        />
       </div>
     );
   }
@@ -721,16 +870,20 @@ export function WorkspaceView({
 
   return (
     <div className="max-w-[1360px] mx-auto px-6 py-10 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DCE2DC] pb-6">
         <div>
-          <div className="text-xs font-medium text-[#F26522]">
+          <div className="text-xs font-medium text-[#24786A]">
             {orgSettings.orgName} · {getTierDisplayLabel(effectiveTier)}
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#111318] mt-0.5">
-            Workspace
+          <h1 className="text-3xl font-semibold tracking-tight text-[#172321] mt-0.5">
+            {heading}
           </h1>
-          <p className="text-sm text-[#4B5563] mt-1">
-            Signed in as <span className="font-medium text-[#111318]">{user.email}</span>
+          <p className="text-sm text-[#43504C] mt-1">
+            {subtitle ?? (
+              <>
+                Signed in as <span className="font-medium text-[#172321]">{user.email}</span>
+              </>
+            )}
           </p>
         </div>
 
@@ -738,7 +891,7 @@ export function WorkspaceView({
           <button
             type="button"
             onClick={() => void loadWorkspaceData()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -746,7 +899,7 @@ export function WorkspaceView({
           <button
             type="button"
             onClick={() => void onSignOut()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -755,36 +908,45 @@ export function WorkspaceView({
       </div>
 
       {/* Section Navigation */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F6F7F9] border border-[#E5E7EB] overflow-x-auto w-full sm:w-fit">
-        {(
-          [
-            { id: 'forms', label: 'Google Forms', icon: FileText },
-            { id: 'crm', label: `CRM (${deals.length})`, icon: Briefcase },
-            { id: 'decisions', label: `Decisions (${decisions.length})`, icon: ClipboardCheck },
-            { id: 'automations', label: `Rules (${automations.length})`, icon: Zap },
-            { id: 'billing', label: 'Billing & Growth', icon: CreditCard },
-            { id: 'activity', label: 'Activity', icon: History },
-            { id: 'settings', label: 'Settings', icon: Settings },
-          ] as const
-        ).map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSection(id)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              section === id
-                ? 'bg-white text-[#111318] shadow-xs'
-                : 'text-[#4B5563] hover:text-[#111318]'
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Reactive Onboarding Checklist (hidden when dismissed or fully done) */}
       {(() => {
+        const allTabs: ReadonlyArray<{ id: WorkspaceSection; label: string; icon: typeof FileText }> = [
+          { id: 'forms', label: 'Google Forms', icon: FileText },
+          { id: 'crm', label: `CRM (${deals.length})`, icon: Briefcase },
+          { id: 'decisions', label: `Decisions (${decisions.length})`, icon: ClipboardCheck },
+          { id: 'automations', label: `Rules (${automations.length})`, icon: Zap },
+          { id: 'billing', label: 'Billing & quotes', icon: CreditCard },
+          { id: 'activity', label: 'Activity', icon: History },
+          { id: 'settings', label: 'Settings', icon: Settings },
+        ];
+        const visibleTabs =
+          allowedSections && allowedSections.length > 0
+            ? allTabs.filter((tab) => allowedSections.includes(tab.id))
+            : allTabs;
+        if (visibleTabs.length <= 1) return null;
+        return (
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F2F3ED] border border-[#DCE2DC] overflow-x-auto w-full sm:w-fit">
+            {visibleTabs.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSection(id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  section === id
+                    ? 'bg-white text-[#172321] shadow-xs'
+                    : 'text-[#43504C] hover:text-[#172321]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* Reactive Onboarding Checklist (hidden when dismissed, scoped, or fully done) */}
+      {(() => {
+        if (hideChecklist) return null;
         const steps = [
           { label: 'Create a Google Form', done: formsRegistry.length > 0, target: 'forms' as WorkspaceSection },
           { label: 'Add your first CRM deal', done: deals.length > 0, target: 'crm' as WorkspaceSection },
@@ -794,13 +956,13 @@ export function WorkspaceView({
         const completed = steps.filter((s) => s.done).length;
         if (checklistDismissed || completed === steps.length || loading) return null;
         return (
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 space-y-3">
+          <div className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-[#111318]">
+                <div className="text-xs font-semibold text-[#172321]">
                   Workspace setup · {completed} of {steps.length} complete
                 </div>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">
+                <p className="text-[11px] text-[#68736F] mt-0.5">
                   Progress reflects real records saved in your account.
                 </p>
               </div>
@@ -815,7 +977,7 @@ export function WorkspaceView({
                     // Ignore storage error
                   }
                 }}
-                className="p-1 rounded-md text-[#6B7280] hover:text-[#111318] hover:bg-[#ECEEF2]"
+                className="p-1 rounded-md text-[#68736F] hover:text-[#172321] hover:bg-[#E4E7DF]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -829,12 +991,12 @@ export function WorkspaceView({
                   className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                     st.done
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#F26522] text-[#111318]'
+                      : 'border-[#DCE2DC] bg-white hover:border-[#24786A] text-[#172321]'
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                      st.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-[#D1D5DB]'
+                      st.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-[#C6CFC7]'
                     }`}
                   >
                     {st.done && <Check className="w-2.5 h-2.5" />}
@@ -855,16 +1017,16 @@ export function WorkspaceView({
       )}
 
       {!hasWorkspaceAccess && section !== 'billing' && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#F6F7F9] p-8 sm:p-12 text-center space-y-6">
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+        <div className="rounded-2xl border border-[#DCE2DC] bg-[#F2F3ED] p-8 sm:p-12 text-center space-y-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
             <Lock className="w-3.5 h-3.5" />
             <span>Free Preview · Subscription Required</span>
           </div>
           <div className="max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172321]">
               Unlock your full Meridian Workspace
             </h2>
-            <p className="text-sm text-[#4B5563] leading-relaxed">
+            <p className="text-sm text-[#43504C] leading-relaxed">
               Google Forms intake (optional OAuth), CRM deal pipeline, team decisions, workflow automations, and JSON backups are configured under the Starter ($39/mo) and Growth ($159/mo) demo plan tiers. No live billing is connected.
             </p>
           </div>
@@ -874,12 +1036,12 @@ export function WorkspaceView({
               { title: 'CRM Kanban & Funnel', desc: 'Track prospects, diligence, and closed revenue.' },
               { title: 'Automations & Backups', desc: 'Save repeatable prompts, audit trail, and JSON exports.' },
             ].map((item) => (
-              <div key={item.title} className="rounded-xl border border-[#E5E7EB] bg-white p-4 opacity-80">
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#111318]">
+              <div key={item.title} className="rounded-xl border border-[#DCE2DC] bg-white p-4 opacity-80">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#172321]">
                   <span>{item.title}</span>
-                  <Lock className="w-3 h-3 text-[#6B7280]" />
+                  <Lock className="w-3 h-3 text-[#68736F]" />
                 </div>
-                <p className="text-xs text-[#6B7280] mt-1">{item.desc}</p>
+                <p className="text-xs text-[#68736F] mt-1">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -887,7 +1049,7 @@ export function WorkspaceView({
             <button
               type="button"
               onClick={() => onOpenCheckout?.('starter', 'annual', 3)}
-              className="h-11 px-6 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="h-11 px-6 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               Configure Starter Demo Plan
               <ArrowRight className="w-4 h-4" />
@@ -895,12 +1057,12 @@ export function WorkspaceView({
             <button
               type="button"
               onClick={() => onOpenCheckout?.('growth', 'annual', 10)}
-              className="h-11 px-5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-[#111318] text-sm font-semibold transition-colors"
+              className="h-11 px-5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-[#172321] text-sm font-semibold transition-colors"
             >
               Configure Growth Demo Plan
             </button>
           </div>
-          <p className="text-[11px] text-[#6B7280]">
+          <p className="text-[11px] text-[#68736F]">
             No live payment processor is connected in this release. Configuring a plan saves your workspace tier preference and exports a demo quote — no card is charged.
           </p>
         </div>
@@ -909,12 +1071,12 @@ export function WorkspaceView({
       {hasWorkspaceAccess && section === 'forms' && (
         <div className="space-y-4">
           {!formsConnected && !getAccessToken() && (
-            <div className="rounded-xl border border-[#F26522]/30 bg-[#FFF7F3] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-xl border border-[#24786A]/30 bg-[#EAF3F0] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="text-xs font-semibold text-[#111318]">
+                <div className="text-xs font-semibold text-[#172321]">
                   Google Forms access is optional and requires OAuth consent + Forms API permissions
                 </div>
-                <p className="text-xs text-[#4B5563] mt-0.5">
+                <p className="text-xs text-[#43504C] mt-0.5">
                   Your Meridian account is signed in. Authorize Google Forms only if the Google Forms API is enabled on your OAuth project and you want to create live forms or fetch response counts.
                 </p>
               </div>
@@ -923,7 +1085,7 @@ export function WorkspaceView({
                   type="button"
                   disabled={isConnectingForms}
                   onClick={() => void onConnectGoogleForms()}
-                  className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   {isConnectingForms ? 'Connecting…' : 'Connect Google Forms'}
                 </button>
@@ -932,24 +1094,24 @@ export function WorkspaceView({
           )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-              <h2 className="text-base font-semibold text-[#111318]">Create Google Form</h2>
-              <label className="block text-xs font-medium text-[#374151]">
+            <div className="rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4">
+              <h2 className="text-base font-semibold text-[#172321]">Create Google Form</h2>
+              <label className="block text-xs font-medium text-[#364440]">
                 Form Title
                 <input
                   type="text"
                   value={newFormTitle}
                   onChange={(e) => setNewFormTitle(e.target.value)}
                   placeholder="Venture Partner Intake — Q1"
-                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
-              <label className="block text-xs font-medium text-[#374151]">
+              <label className="block text-xs font-medium text-[#364440]">
                 Linked Track
                 <select
                   value={newFormVenture}
                   onChange={(e) => setNewFormVenture(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 >
                   {ALL_VENTURES.map((v) => (
                     <option key={v.number} value={v.number}>
@@ -961,14 +1123,14 @@ export function WorkspaceView({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[#374151]">
+                  <span className="text-xs font-medium text-[#364440]">
                     Questions ({newFormQuestions.length})
                   </span>
                   <button
                     type="button"
                     disabled={generatingQs}
                     onClick={() => void handleGenerateFormQuestions()}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F26522] hover:text-[#DC5416] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#24786A] hover:text-[#1C6055] disabled:opacity-50"
                   >
                     {generatingQs ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -989,7 +1151,7 @@ export function WorkspaceView({
                             prev.map((item, i) => (i === idx ? e.target.value : item))
                           )
                         }
-                        className="flex-1 rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                        className="flex-1 rounded-lg border border-[#C6CFC7] bg-white px-3 py-1.5 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                       />
                       {newFormQuestions.length > 1 && (
                         <button
@@ -998,7 +1160,7 @@ export function WorkspaceView({
                           onClick={() =>
                             setNewFormQuestions((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="p-1.5 rounded-lg border border-[#D1D5DB] text-[#6B7280] hover:text-red-700 hover:bg-red-50"
+                          className="p-1.5 rounded-lg border border-[#C6CFC7] text-[#68736F] hover:text-red-700 hover:bg-red-50"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -1009,7 +1171,7 @@ export function WorkspaceView({
                     <button
                       type="button"
                       onClick={() => setNewFormQuestions((prev) => [...prev, ''])}
-                      className="text-xs font-medium text-[#4B5563] hover:text-[#111318]"
+                      className="text-xs font-medium text-[#43504C] hover:text-[#172321]"
                     >
                       + Add question
                     </button>
@@ -1028,7 +1190,7 @@ export function WorkspaceView({
                     onConfirm: handleCreateGoogleForm,
                   })
                 }
-                className="w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                className="w-full h-10 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 {formsBusy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1039,29 +1201,29 @@ export function WorkspaceView({
               </button>
             </div>
 
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-3">
-              <h2 className="text-base font-semibold text-[#111318]">Inspect Existing Form</h2>
+            <div className="rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-3">
+              <h2 className="text-base font-semibold text-[#172321]">Inspect Existing Form</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={lookupFormId}
                   onChange={(e) => setLookupFormId(e.target.value)}
                   placeholder="Paste Google Form ID…"
-                  className="flex-1 rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={formsBusy || !lookupFormId.trim()}
                   onClick={() => void handleInspectForm(lookupFormId)}
-                  className="px-4 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] disabled:opacity-45 whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321] disabled:opacity-45 whitespace-nowrap"
                 >
                   Load Responses
                 </button>
               </div>
               {formDetail && (
-                <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-1.5 text-xs">
-                  <div className="font-semibold text-[#111318]">{formDetail.title}</div>
-                  <div className="text-[#4B5563] font-mono">
+                <div className="rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] p-4 space-y-1.5 text-xs">
+                  <div className="font-semibold text-[#172321]">{formDetail.title}</div>
+                  <div className="text-[#43504C] font-mono">
                     Responses: {formDetail.responseCount}
                   </div>
                   {(() => {
@@ -1071,7 +1233,7 @@ export function WorkspaceView({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#F26522] hover:underline pt-1"
+                        className="inline-flex items-center gap-1 font-medium text-[#24786A] hover:underline pt-1"
                       >
                         Open responder link
                         <ExternalLink className="w-3 h-3" />
@@ -1083,21 +1245,21 @@ export function WorkspaceView({
             </div>
           </div>
 
-          <div className="lg:col-span-7 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[#111318]">Saved Forms</h2>
+          <div className="lg:col-span-7 rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#172321]">Saved Forms</h2>
             {formsRegistry.length === 0 ? (
-              <div className="py-12 text-center text-sm text-[#6B7280]">
+              <div className="py-12 text-center text-sm text-[#68736F]">
                 No Google Forms linked yet. Create your first intake form on the left.
               </div>
             ) : (
-              <div className="divide-y divide-[#F0F1F4]">
+              <div className="divide-y divide-[#EAECE5]">
                 {formsRegistry.map((item) => (
                   <div key={item.id} className="py-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-[#111318] truncate">
+                      <div className="text-sm font-medium text-[#172321] truncate">
                         {item.title}
                       </div>
-                      <div className="text-xs text-[#6B7280] mt-0.5 font-mono truncate">
+                      <div className="text-xs text-[#68736F] mt-0.5 font-mono truncate">
                         Track #{String(item.ventureNumber).padStart(2, '0')} · {item.formId}
                       </div>
                     </div>
@@ -1105,7 +1267,7 @@ export function WorkspaceView({
                       <button
                         type="button"
                         onClick={() => void handleInspectForm(item.formId)}
-                        className="px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+                        className="px-3 py-1.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
                       >
                         Responses
                       </button>
@@ -1117,7 +1279,7 @@ export function WorkspaceView({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${item.title}`}
-                            className="p-1.5 rounded-lg border border-[#D1D5DB] text-[#4B5563] hover:text-[#111318]"
+                            className="p-1.5 rounded-lg border border-[#C6CFC7] text-[#43504C] hover:text-[#172321]"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -1142,7 +1304,7 @@ export function WorkspaceView({
                             },
                           })
                         }
-                        className="p-1.5 rounded-lg border border-[#D1D5DB] text-[#4B5563] hover:text-red-700 hover:bg-red-50"
+                        className="p-1.5 rounded-lg border border-[#C6CFC7] text-[#43504C] hover:text-red-700 hover:bg-red-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1158,28 +1320,28 @@ export function WorkspaceView({
 
       {hasWorkspaceAccess && section === 'crm' && (
         <div className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-[#DCE2DC] bg-white p-4">
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <div className="text-[11px] font-medium text-[#6B7280]">Total Pipeline</div>
-                <div className="text-xl font-semibold font-mono tabular-nums text-[#111318]">
+                <div className="text-[11px] font-medium text-[#68736F]">Total Pipeline</div>
+                <div className="text-xl font-semibold font-mono tabular-nums text-[#172321]">
                   ${totalPipelineM.toLocaleString('en-US')}M
                 </div>
               </div>
               <div>
-                <div className="text-[11px] font-medium text-[#6B7280]">Open Deals</div>
-                <div className="text-xl font-semibold font-mono tabular-nums text-[#F26522]">
+                <div className="text-[11px] font-medium text-[#68736F]">Open Deals</div>
+                <div className="text-xl font-semibold font-mono tabular-nums text-[#24786A]">
                   {deals.filter((d) => d.stage !== 'closed').length}
                 </div>
               </div>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#68736F] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={crmQuery}
                   onChange={(e) => setCrmQuery(e.target.value)}
                   placeholder="Filter deals…"
-                  className="h-9 pl-8 pr-3 rounded-lg border border-[#D1D5DB] bg-white text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="h-9 pl-8 pr-3 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </div>
             </div>
@@ -1189,7 +1351,7 @@ export function WorkspaceView({
                 <button
                   type="button"
                   onClick={() => void handleSeedStarterDeals()}
-                  className="h-9 px-3 rounded-lg border border-[#F26522] bg-[#FFF4EE] hover:bg-[#FFE8DB] text-xs font-medium text-[#C84A12]"
+                  className="h-9 px-3 rounded-lg border border-[#24786A] bg-[#EAF3F0] hover:bg-[#FFE8DB] text-xs font-medium text-[#C84A12]"
                 >
                   Load 3 Sample Deals
                 </button>
@@ -1198,19 +1360,19 @@ export function WorkspaceView({
                 type="button"
                 disabled={deals.length === 0}
                 onClick={handleExportDealsCsv}
-                className="h-9 px-3 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] disabled:opacity-45 text-xs font-medium text-[#111318] inline-flex items-center gap-1.5"
+                className="h-9 px-3 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] disabled:opacity-45 text-xs font-medium text-[#172321] inline-flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export CSV
               </button>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F6F7F9] border border-[#E5E7EB]">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F2F3ED] border border-[#DCE2DC]">
                 <button
                   type="button"
                   onClick={() => setCrmView('kanban')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium ${
                     crmView === 'kanban'
-                      ? 'bg-white text-[#111318] shadow-xs'
-                      : 'text-[#4B5563]'
+                      ? 'bg-white text-[#172321] shadow-xs'
+                      : 'text-[#43504C]'
                   }`}
                 >
                   <LayoutGrid className="w-3 h-3" />
@@ -1221,8 +1383,8 @@ export function WorkspaceView({
                   onClick={() => setCrmView('list')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium ${
                     crmView === 'list'
-                      ? 'bg-white text-[#111318] shadow-xs'
-                      : 'text-[#4B5563]'
+                      ? 'bg-white text-[#172321] shadow-xs'
+                      : 'text-[#43504C]'
                   }`}
                 >
                   <List className="w-3 h-3" />
@@ -1233,21 +1395,21 @@ export function WorkspaceView({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-3 rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-3.5">
-              <h2 className="text-sm font-semibold text-[#111318]">Add Deal</h2>
+            <div className="lg:col-span-3 rounded-xl border border-[#DCE2DC] bg-white p-5 space-y-3.5">
+              <h2 className="text-sm font-semibold text-[#172321]">Add Deal</h2>
               <input
                 type="text"
                 value={dealCompany}
                 onChange={(e) => setDealCompany(e.target.value)}
                 placeholder="Organization name"
-                className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
               />
               <input
                 type="text"
                 value={dealContact}
                 onChange={(e) => setDealContact(e.target.value)}
                 placeholder="Contact name"
-                className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -1256,12 +1418,12 @@ export function WorkspaceView({
                   value={dealValue}
                   onChange={(e) => setDealValue(e.target.value)}
                   placeholder="Value ($M)"
-                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-mono text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs font-mono text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
                 <select
                   value={dealVenture}
                   onChange={(e) => setDealVenture(Number(e.target.value))}
-                  className="w-full rounded-lg border border-[#D1D5DB] bg-white px-2 py-2 text-xs text-[#111318]"
+                  className="w-full rounded-lg border border-[#C6CFC7] bg-white px-2 py-2 text-xs text-[#172321]"
                 >
                   {ALL_VENTURES.map((v) => (
                     <option key={v.number} value={v.number}>
@@ -1275,13 +1437,13 @@ export function WorkspaceView({
                 onChange={(e) => setDealNotes(e.target.value)}
                 rows={2}
                 placeholder="Key context or next action…"
-                className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
               />
               <button
                 type="button"
                 disabled={!dealCompany.trim()}
                 onClick={() => void handleCreateDeal()}
-                className="w-full h-9 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-45 text-white text-xs font-semibold"
+                className="w-full h-9 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-45 text-white text-xs font-semibold"
               >
                 Log Deal
               </button>
@@ -1296,28 +1458,28 @@ export function WorkspaceView({
                     return (
                       <div
                         key={col.id}
-                        className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-3 space-y-3 min-h-[260px]"
+                        className="rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-3 space-y-3 min-h-[260px]"
                       >
-                        <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E5E7EB]">
-                          <span className="font-semibold text-[#111318]">
+                        <div className="flex items-center justify-between text-xs pb-2 border-b border-[#DCE2DC]">
+                          <span className="font-semibold text-[#172321]">
                             {col.label} ({colDeals.length})
                           </span>
-                          <span className="font-mono text-[#4B5563]">${colSum}M</span>
+                          <span className="font-mono text-[#43504C]">${colSum}M</span>
                         </div>
                         {colDeals.length === 0 ? (
-                          <div className="text-[11px] text-[#6B7280] py-6 text-center">Empty</div>
+                          <div className="text-[11px] text-[#68736F] py-6 text-center">Empty</div>
                         ) : (
                           colDeals.map((d) => (
                             <div
                               key={d.id}
-                              className="rounded-lg border border-[#E5E7EB] bg-white p-3 space-y-2 shadow-[0_1px_2px_rgba(17,19,24,0.03)]"
+                              className="rounded-lg border border-[#DCE2DC] bg-white p-3 space-y-2 shadow-[0_1px_2px_rgba(17,19,24,0.03)]"
                             >
-                              <div className="text-xs font-semibold text-[#111318] leading-snug">
+                              <div className="text-xs font-semibold text-[#172321] leading-snug">
                                 {d.company}
                               </div>
-                              <div className="text-[11px] text-[#4B5563]">
+                              <div className="text-[11px] text-[#43504C]">
                                 Track #{String(d.ventureNumber).padStart(2, '0')} ·{' '}
-                                <span className="font-mono font-semibold text-[#F26522]">
+                                <span className="font-mono font-semibold text-[#24786A]">
                                   ${d.valueMillions}M
                                 </span>
                               </div>
@@ -1338,7 +1500,7 @@ export function WorkspaceView({
                                       )
                                       .then(loadWorkspaceData);
                                   }}
-                                  className="rounded border border-[#D1D5DB] bg-white px-1.5 py-1 text-[11px] text-[#111318] disabled:opacity-50"
+                                  className="rounded border border-[#C6CFC7] bg-white px-1.5 py-1 text-[11px] text-[#172321] disabled:opacity-50"
                                 >
                                   <option value="prospect">Prospect</option>
                                   <option value="diligence">Diligence</option>
@@ -1352,7 +1514,7 @@ export function WorkspaceView({
                                       title="Edit deal"
                                       aria-label={`Edit deal ${d.company}`}
                                       onClick={() => setEditingDeal({ ...d })}
-                                      className="p-1 rounded text-[#6B7280] hover:text-[#111318] hover:bg-[#F3F4F6]"
+                                      className="p-1 rounded text-[#68736F] hover:text-[#172321] hover:bg-[#EAECE5]"
                                     >
                                       <Pencil className="w-3 h-3" />
                                     </button>
@@ -1362,7 +1524,7 @@ export function WorkspaceView({
                                     title="Draft deal brief"
                                     disabled={dealBriefId === d.id}
                                     onClick={() => void handleGenerateDealBrief(d)}
-                                    className="p-1 rounded text-[#F26522] hover:bg-[#FFF4EE]"
+                                    className="p-1 rounded text-[#24786A] hover:bg-[#EAF3F0]"
                                   >
                                     {dealBriefId === d.id ? (
                                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -1390,14 +1552,14 @@ export function WorkspaceView({
                                         },
                                       })
                                     }
-                                    className="p-1 rounded text-[#6B7280] hover:text-red-700 hover:bg-red-50"
+                                    className="p-1 rounded text-[#68736F] hover:text-red-700 hover:bg-red-50"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                   </button>
                                 </div>
                               </div>
                               {dealBriefs[d.id] && (
-                                <p className="text-[11px] text-[#374151] whitespace-pre-wrap pt-2 border-t border-[#F0F1F4] leading-relaxed">
+                                <p className="text-[11px] text-[#364440] whitespace-pre-wrap pt-2 border-t border-[#EAECE5] leading-relaxed">
                                   {dealBriefs[d.id]}
                                 </p>
                               )}
@@ -1409,21 +1571,21 @@ export function WorkspaceView({
                   })}
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
+                <div className="rounded-xl border border-[#DCE2DC] bg-white p-6">
                   {filteredDeals.length === 0 ? (
-                    <div className="py-12 text-center text-sm text-[#6B7280]">
+                    <div className="py-12 text-center text-sm text-[#68736F]">
                       No deals match your search.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#F0F1F4]">
+                    <div className="divide-y divide-[#EAECE5]">
                       {filteredDeals.map((d) => (
                         <div key={d.id} className="py-4 space-y-2">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                              <div className="text-sm font-medium text-[#111318]">{d.company}</div>
-                              <div className="text-xs text-[#4B5563] mt-0.5">
+                              <div className="text-sm font-medium text-[#172321]">{d.company}</div>
+                              <div className="text-xs text-[#43504C] mt-0.5">
                                 {d.contactName} · Track #{String(d.ventureNumber).padStart(2, '0')} ·{' '}
-                                <span className="font-mono font-semibold text-[#111318]">
+                                <span className="font-mono font-semibold text-[#172321]">
                                   ${d.valueMillions}M
                                 </span>
                               </div>
@@ -1434,7 +1596,7 @@ export function WorkspaceView({
                                   type="button"
                                   aria-label={`Edit deal ${d.company}`}
                                   onClick={() => setEditingDeal({ ...d })}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
                                 >
                                   <Pencil className="w-3 h-3" />
                                   Edit
@@ -1444,12 +1606,12 @@ export function WorkspaceView({
                                 type="button"
                                 disabled={dealBriefId === d.id}
                                 onClick={() => void handleGenerateDealBrief(d)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318]"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
                               >
                                 {dealBriefId === d.id ? (
                                   <Loader2 className="w-3 h-3 animate-spin" />
                                 ) : (
-                                  <FileText className="w-3 h-3 text-[#F26522]" />
+                                  <FileText className="w-3 h-3 text-[#24786A]" />
                                 )}
                                 Brief
                               </button>
@@ -1468,7 +1630,7 @@ export function WorkspaceView({
                                     )
                                     .then(loadWorkspaceData);
                                 }}
-                                className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#111318] disabled:opacity-60"
+                                className="rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-1.5 text-xs text-[#172321] disabled:opacity-60"
                               >
                                 <option value="prospect">Prospect</option>
                                 <option value="diligence">Diligence</option>
@@ -1495,14 +1657,14 @@ export function WorkspaceView({
                                     },
                                   })
                                 }
-                                className="p-1.5 rounded-lg border border-[#D1D5DB] text-[#4B5563] hover:text-red-700 hover:bg-red-50"
+                                className="p-1.5 rounded-lg border border-[#C6CFC7] text-[#43504C] hover:text-red-700 hover:bg-red-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           </div>
                           {dealBriefs[d.id] && (
-                            <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs text-[#374151] whitespace-pre-wrap">
+                            <div className="rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] p-3 text-xs text-[#364440] whitespace-pre-wrap">
                               {dealBriefs[d.id]}
                             </div>
                           )}
@@ -1519,19 +1681,19 @@ export function WorkspaceView({
 
       {section === 'decisions' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[#111318]">Record Decision</h2>
+          <div className="lg:col-span-4 rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#172321]">Record Decision</h2>
             <input
               type="text"
               value={decTitle}
               onChange={(e) => setDecTitle(e.target.value)}
               placeholder="Decision headline"
-              className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+              className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
             />
             <select
               value={decCategory}
               onChange={(e) => setDecCategory(e.target.value as StoredDecision['category'])}
-              className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318]"
+              className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321]"
             >
               <option value="strategy">Strategy</option>
               <option value="capital">Capital Allocation</option>
@@ -1544,25 +1706,25 @@ export function WorkspaceView({
               onChange={(e) => setDecSummary(e.target.value)}
               rows={3}
               placeholder="Decision rationale and owner…"
-              className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+              className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
             />
             <button
               type="button"
               disabled={!decTitle.trim() || !decSummary.trim()}
               onClick={() => void handleCreateDecision()}
-              className="w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-45 text-white text-xs font-semibold"
+              className="w-full h-10 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-45 text-white text-xs font-semibold"
             >
               Save Decision
             </button>
           </div>
 
-          <div className="lg:col-span-8 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <div className="lg:col-span-8 rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-[#111318]">Decision Log</h2>
+              <h2 className="text-base font-semibold text-[#172321]">Decision Log</h2>
               <select
                 value={decFilter}
                 onChange={(e) => setDecFilter(e.target.value as StoredDecision['category'] | 'all')}
-                className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#111318]"
+                className="rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-1.5 text-xs text-[#172321]"
               >
                 <option value="all">All Categories</option>
                 <option value="strategy">Strategy</option>
@@ -1573,19 +1735,19 @@ export function WorkspaceView({
               </select>
             </div>
             {filteredDecisions.length === 0 ? (
-              <div className="py-12 text-center text-sm text-[#6B7280]">
+              <div className="py-12 text-center text-sm text-[#68736F]">
                 No decisions logged yet for this category.
               </div>
             ) : (
-              <div className="divide-y divide-[#F0F1F4]">
+              <div className="divide-y divide-[#EAECE5]">
                 {filteredDecisions.map((dec) => (
                   <div key={dec.id} className="py-4 flex items-start justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="text-xs font-medium text-[#F26522] capitalize">
+                      <div className="text-xs font-medium text-[#24786A] capitalize">
                         {dec.category} · {dec.status}
                       </div>
-                      <div className="text-sm font-medium text-[#111318]">{dec.title}</div>
-                      <p className="text-xs text-[#4B5563] leading-relaxed">{dec.summary}</p>
+                      <div className="text-sm font-medium text-[#172321]">{dec.title}</div>
+                      <p className="text-xs text-[#43504C] leading-relaxed">{dec.summary}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {dec.status !== 'archived' && (
@@ -1606,7 +1768,7 @@ export function WorkspaceView({
                               )
                               .then(loadWorkspaceData);
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-medium text-[#111318] whitespace-nowrap"
+                          className="px-3 py-1.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321] whitespace-nowrap"
                         >
                           {dec.status === 'open' ? 'Approve' : 'Archive'}
                         </button>
@@ -1630,7 +1792,7 @@ export function WorkspaceView({
                             },
                           })
                         }
-                        className="p-1.5 rounded-lg border border-[#D1D5DB] text-[#4B5563] hover:text-red-700 hover:bg-red-50"
+                        className="p-1.5 rounded-lg border border-[#C6CFC7] text-[#43504C] hover:text-red-700 hover:bg-red-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1729,27 +1891,34 @@ export function WorkspaceView({
       )}
 
       {hasWorkspaceAccess && section === 'settings' && (
-        <OrgSettingsTab
-          settings={orgSettings}
-          onSave={async (next) => {
-            await saveWorkspaceSettings(user.uid, next, settingsExisted);
-            setSettingsExisted(true);
-            setOrgSettings(next);
-            await logUserActivity(user.uid, {
-              area: 'settings',
-              action: 'Updated organization settings',
-              detail: `${next.orgName} (${next.planTier} · ${next.billingCycle}, ${next.seatCount} seats)`,
-            });
-            await loadWorkspaceData();
-          }}
-          onExportBackup={handleExportWorkspaceJson}
-        />
+        <div className="space-y-6">
+          <OrgSettingsTab
+            settings={orgSettings}
+            onSave={async (next) => {
+              await saveWorkspaceSettings(user.uid, next, settingsExisted);
+              setSettingsExisted(true);
+              setOrgSettings(next);
+              await logUserActivity(user.uid, {
+                area: 'settings',
+                action: 'Updated organization settings',
+                detail: `${next.orgName} (${next.planTier} · ${next.billingCycle}, ${next.seatCount} seats)`,
+              });
+              await loadWorkspaceData();
+            }}
+            onExportBackup={handleExportWorkspaceJson}
+          />
+          <AccountProtectionPanel
+            user={user}
+            onSignOut={() => void onSignOut()}
+            onAccountDeleted={onAccountDeleted}
+          />
+        </div>
       )}
 
       {/* Edit Deal Modal */}
       {editingDeal && (
         <div
-          className="fixed inset-0 z-50 bg-[#111318]/45 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#172321]/45 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Edit deal ${editingDeal.company}`}
@@ -1757,40 +1926,40 @@ export function WorkspaceView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-md w-full rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 shadow-xl"
+            className="max-w-md w-full rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[#111318]">Edit CRM Deal</h3>
+              <h3 className="text-base font-semibold text-[#172321]">Edit CRM Deal</h3>
               <button
                 type="button"
                 aria-label="Close edit deal dialog"
                 onClick={() => setEditingDeal(null)}
-                className="p-1 rounded-md text-[#6B7280] hover:text-[#111318]"
+                className="p-1 rounded-md text-[#68736F] hover:text-[#172321]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3 text-xs">
-              <label className="block font-medium text-[#374151]">
+              <label className="block font-medium text-[#364440]">
                 Organization name
                 <input
                   type="text"
                   value={editingDeal.company}
                   onChange={(e) => setEditingDeal({ ...editingDeal, company: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
-              <label className="block font-medium text-[#374151]">
+              <label className="block font-medium text-[#364440]">
                 Contact name
                 <input
                   type="text"
                   value={editingDeal.contactName}
                   onChange={(e) => setEditingDeal({ ...editingDeal, contactName: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
               <div className="grid grid-cols-2 gap-2.5">
-                <label className="block font-medium text-[#374151]">
+                <label className="block font-medium text-[#364440]">
                   Value ($M)
                   <input
                     type="number"
@@ -1799,10 +1968,10 @@ export function WorkspaceView({
                     onChange={(e) =>
                       setEditingDeal({ ...editingDeal, valueMillions: Number(e.target.value) || 0 })
                     }
-                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-mono text-[#111318] focus:border-[#F26522] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs font-mono text-[#172321] focus:border-[#24786A] focus:outline-none"
                   />
                 </label>
-                <label className="block font-medium text-[#374151]">
+                <label className="block font-medium text-[#364440]">
                   Stage
                   <select
                     value={editingDeal.stage}
@@ -1812,7 +1981,7 @@ export function WorkspaceView({
                         stage: e.target.value as StoredDeal['stage'],
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-2 text-xs text-[#111318]"
+                    className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-2 text-xs text-[#172321]"
                   >
                     <option value="prospect">Prospect</option>
                     <option value="diligence">Diligence</option>
@@ -1821,13 +1990,13 @@ export function WorkspaceView({
                   </select>
                 </label>
               </div>
-              <label className="block font-medium text-[#374151]">
+              <label className="block font-medium text-[#364440]">
                 Notes
                 <textarea
                   rows={3}
                   value={editingDeal.notes}
                   onChange={(e) => setEditingDeal({ ...editingDeal, notes: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
                 />
               </label>
             </div>
@@ -1835,7 +2004,7 @@ export function WorkspaceView({
               <button
                 type="button"
                 onClick={() => setEditingDeal(null)}
-                className="px-4 py-2 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#111318] hover:bg-[#F3F4F6]"
+                className="px-4 py-2 rounded-lg border border-[#C6CFC7] text-xs font-medium text-[#172321] hover:bg-[#EAECE5]"
               >
                 Cancel
               </button>
@@ -1843,7 +2012,7 @@ export function WorkspaceView({
                 type="button"
                 disabled={savingDealEdit || !editingDeal.company.trim()}
                 onClick={() => void handleSaveDealEdit()}
-                className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-50 text-xs font-semibold text-white"
+                className="px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-50 text-xs font-semibold text-white"
               >
                 {savingDealEdit ? 'Saving…' : 'Save Changes'}
               </button>
@@ -1855,19 +2024,19 @@ export function WorkspaceView({
       {/* Custom Confirmation Modal */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-50 bg-[#111318]/45 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#172321]/45 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={confirmState.title}
         >
-          <div className="max-w-md w-full rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-[#111318]">{confirmState.title}</h3>
-            <p className="text-sm text-[#4B5563] leading-relaxed">{confirmState.description}</p>
+          <div className="max-w-md w-full rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-4 shadow-xl">
+            <h3 className="text-lg font-semibold text-[#172321]">{confirmState.title}</h3>
+            <p className="text-sm text-[#43504C] leading-relaxed">{confirmState.description}</p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmState(null)}
-                className="px-4 py-2 rounded-lg border border-[#D1D5DB] text-xs font-medium text-[#111318] hover:bg-[#F3F4F6]"
+                className="px-4 py-2 rounded-lg border border-[#C6CFC7] text-xs font-medium text-[#172321] hover:bg-[#EAECE5]"
               >
                 Cancel
               </button>
@@ -1878,7 +2047,7 @@ export function WorkspaceView({
                   setConfirmState(null);
                   void action();
                 }}
-                className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-xs font-semibold text-white"
+                className="px-4 py-2 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-xs font-semibold text-white"
               >
                 {confirmState.confirmLabel}
               </button>

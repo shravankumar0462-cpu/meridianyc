@@ -15,6 +15,8 @@ import {
   TrendingUp,
   ShieldAlert,
   Mail,
+  Paperclip,
+  X,
 } from 'lucide-react';
 import {
   FREE_AI_PROMPT_LIMIT,
@@ -23,7 +25,14 @@ import {
   type FeatureKey,
   type SubscriptionTier,
 } from '../utils/entitlements';
-import { ParticleField } from './ParticleField';
+import {
+  EPISTEMIC_KIND_META,
+  MAX_UNTRUSTED_EXCERPT_CHARS,
+  detectUntrustedInjectionSignals,
+  sanitizeExternalSourceUrl,
+  sanitizeExternalText,
+} from '../utils/researchQuality';
+
 
 type ChatMode = 'fast' | 'thinking' | 'search';
 type AspectRatioOption = '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '9:16' | '16:9' | '21:9';
@@ -35,8 +44,11 @@ interface ChatMessage {
   text: string;
   model?: string;
   mode?: ChatMode;
-  sources?: Array<{ url: string; title?: string }>;
+  sources?: Array<{ url: string; title?: string; domain?: string; retrievedAt?: string }>;
   thoughtSummary?: string;
+  verificationNote?: string;
+  untrustedWarnings?: string[];
+  attachedLabel?: string;
 }
 
 const PERSONAS = [
@@ -153,7 +165,7 @@ function drawArchitecturalBlueprint(
   const maxR = Math.min(width, height) * 0.36;
 
   for (let i = 1; i <= 4; i++) {
-    ctx.strokeStyle = i === 2 ? 'rgba(242,101,34,0.52)' : 'rgba(180,200,230,0.18)';
+    ctx.strokeStyle = i === 2 ? 'rgba(36, 120, 106,0.52)' : 'rgba(180,200,230,0.18)';
     ctx.lineWidth = i === 2 ? 1.8 : 1;
     ctx.beginPath();
     ctx.arc(cx, cy, (maxR * i) / 4, 0, Math.PI * 2);
@@ -174,9 +186,9 @@ function drawArchitecturalBlueprint(
     ctx.lineTo(nx, ny);
     ctx.stroke();
 
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(242,101,34,0.22)' : 'rgba(110,145,190,0.16)';
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(36, 120, 106,0.22)' : 'rgba(110,145,190,0.16)';
     ctx.fillRect(nx - sz / 2, ny - sz / 2, sz, sz * 0.72);
-    ctx.strokeStyle = i % 2 === 0 ? '#F26522' : '#8BA4C7';
+    ctx.strokeStyle = i % 2 === 0 ? '#24786A' : '#8BA4C7';
     ctx.strokeRect(nx - sz / 2, ny - sz / 2, sz, sz * 0.72);
   }
 
@@ -186,7 +198,7 @@ function drawArchitecturalBlueprint(
 
   ctx.fillStyle = '#F4F5F7';
   const fontSize = Math.max(15, Math.min(20, Math.round(width / 46)));
-  ctx.font = `600 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `600 ${fontSize}px "Inter", system-ui, sans-serif`;
   const rawTitle = prompt.trim() || 'Orbital Manufacturing Array';
   const maxTextWidth = width - 76;
   const words = rawTitle.split(/\s+/);
@@ -270,6 +282,13 @@ export function AiConsoleView({
   }, [mode, canReasoning, canSearch]);
 
   const threadContainerRef = useRef<HTMLDivElement | null>(null);
+  const excerptFileRef = useRef<HTMLInputElement | null>(null);
+  const [showUntrustedBox, setShowUntrustedBox] = useState(false);
+  const [excerptLabel, setExcerptLabel] = useState('');
+  const [excerptText, setExcerptText] = useState('');
+  const [excerptError, setExcerptError] = useState<string | null>(null);
+
+  const excerptSignals = detectUntrustedInjectionSignals(excerptText);
 
   const [studioPrompt, setStudioPrompt] = useState(
     'Modular orbital manufacturing hub & reusable rocket fairing'
@@ -302,10 +321,14 @@ export function AiConsoleView({
       return;
     }
     setError(null);
+    const sanitizedExcerpt = excerptText.trim()
+      ? sanitizeExternalText(excerptText, MAX_UNTRUSTED_EXCERPT_CHARS)
+      : '';
     const userMsg: ChatMessage = {
       id: `u_${Date.now()}`,
       role: 'user',
       text: trimmed,
+      attachedLabel: sanitizedExcerpt ? excerptLabel.trim() || 'External excerpt' : undefined,
     };
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
@@ -320,6 +343,14 @@ export function AiConsoleView({
           mode,
           persona,
           messages: nextHistory.map((m) => ({ role: m.role, text: m.text })),
+          ...(sanitizedExcerpt
+            ? {
+                untrustedContext: {
+                  label: excerptLabel.trim() || 'external-excerpt',
+                  text: sanitizedExcerpt,
+                },
+              }
+            : {}),
         }),
       });
       const data = await res.json();
@@ -337,6 +368,13 @@ export function AiConsoleView({
           mode: data.mode,
           sources: data.sources,
           thoughtSummary: data.thoughtSummary,
+          verificationNote:
+            typeof data.verificationNote === 'string'
+              ? data.verificationNote
+              : 'AI-generated suggestion — verify facts before citing.',
+          untrustedWarnings: Array.isArray(data.untrustedWarnings)
+            ? data.untrustedWarnings
+            : undefined,
         },
       ]);
       if (isFree) {
@@ -347,6 +385,26 @@ export function AiConsoleView({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleExcerptFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setExcerptError(null);
+    if (file.size > 256 * 1024) {
+      setExcerptError('File exceeds 256 KB. Paste only the relevant excerpt.');
+      return;
+    }
+    const raw = await file.text();
+    const cleaned = sanitizeExternalText(raw, MAX_UNTRUSTED_EXCERPT_CHARS);
+    if (!cleaned) {
+      setExcerptError('No readable plain text found in that file.');
+      return;
+    }
+    setExcerptLabel(file.name.slice(0, 60));
+    setExcerptText(cleaned);
+    setShowUntrustedBox(true);
   };
 
   const handleDownloadBlueprint = () => {
@@ -381,22 +439,22 @@ export function AiConsoleView({
     <div className="max-w-[1360px] mx-auto px-6 py-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#111318]">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#172321]">
             Strategy Advisor
           </h1>
-          <p className="text-sm text-[#4B5563] mt-1.5">
+          <p className="text-sm text-[#43504C] mt-1.5">
             Fast Q&amp;A, structured reasoning, web-cited research, and exportable schematic blueprints.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F6F7F9] border border-[#E5E7EB] shrink-0">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F2F3ED] border border-[#DCE2DC] shrink-0">
           <button
             type="button"
             onClick={() => setTab('chat')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
               tab === 'chat'
-                ? 'bg-white text-[#111318] shadow-xs'
-                : 'text-[#4B5563] hover:text-[#111318]'
+                ? 'bg-white text-[#172321] shadow-xs'
+                : 'text-[#43504C] hover:text-[#172321]'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -407,8 +465,8 @@ export function AiConsoleView({
             onClick={() => setTab('studio')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
               tab === 'studio'
-                ? 'bg-white text-[#111318] shadow-xs'
-                : 'text-[#4B5563] hover:text-[#111318]'
+                ? 'bg-white text-[#172321] shadow-xs'
+                : 'text-[#43504C] hover:text-[#172321]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -418,17 +476,17 @@ export function AiConsoleView({
       </div>
 
       {tab === 'chat' ? (
-        <div className="rounded-xl border border-[#E5E7EB] bg-white flex flex-col h-[calc(100vh-250px)] min-h-[500px] overflow-hidden shadow-[0_1px_2px_rgba(17,19,24,0.03)]">
+        <div className="rounded-xl border border-[#DCE2DC] bg-white flex flex-col h-[calc(100vh-250px)] min-h-[500px] overflow-hidden shadow-[0_1px_2px_rgba(17,19,24,0.03)]">
           {/* Toolbar */}
-          <div className="border-b border-[#E5E7EB] px-5 py-3 flex flex-wrap items-center justify-between gap-3 bg-[#F9FAFB]">
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#ECEEF2]">
+          <div className="border-b border-[#DCE2DC] px-5 py-3 flex flex-wrap items-center justify-between gap-3 bg-[#F2F3ED]">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#E4E7DF]">
               <button
                 type="button"
                 onClick={() => setMode('fast')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                   mode === 'fast'
-                    ? 'bg-white text-[#111318] shadow-xs'
-                    : 'text-[#4B5563] hover:text-[#111318]'
+                    ? 'bg-white text-[#172321] shadow-xs'
+                    : 'text-[#43504C] hover:text-[#172321]'
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 text-amber-600" />
@@ -445,11 +503,11 @@ export function AiConsoleView({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                   mode === 'thinking'
-                    ? 'bg-white text-[#111318] shadow-xs'
-                    : 'text-[#4B5563] hover:text-[#111318]'
+                    ? 'bg-white text-[#172321] shadow-xs'
+                    : 'text-[#43504C] hover:text-[#172321]'
                 }`}
               >
-                {canReasoning ? <Brain className="w-3.5 h-3.5 text-[#F26522]" /> : <Lock className="w-3 h-3 text-[#6B7280]" />}
+                {canReasoning ? <Brain className="w-3.5 h-3.5 text-[#24786A]" /> : <Lock className="w-3 h-3 text-[#68736F]" />}
                 Reasoning
               </button>
               <button
@@ -463,27 +521,27 @@ export function AiConsoleView({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                   mode === 'search'
-                    ? 'bg-white text-[#111318] shadow-xs'
-                    : 'text-[#4B5563] hover:text-[#111318]'
+                    ? 'bg-white text-[#172321] shadow-xs'
+                    : 'text-[#43504C] hover:text-[#172321]'
                 }`}
               >
-                {canSearch ? <Globe className="w-3.5 h-3.5 text-blue-600" /> : <Lock className="w-3 h-3 text-[#6B7280]" />}
+                {canSearch ? <Globe className="w-3.5 h-3.5 text-blue-600" /> : <Lock className="w-3 h-3 text-[#68736F]" />}
                 Web Search
               </button>
             </div>
 
             {isFree && (
-              <span className="text-[11px] font-mono text-[#6B7280] tabular-nums">
+              <span className="text-[11px] font-mono text-[#68736F] tabular-nums">
                 {remainingFree} of {FREE_AI_PROMPT_LIMIT} free Fast prompts left
               </span>
             )}
 
-            <label className="flex items-center gap-2 text-xs text-[#4B5563]">
+            <label className="flex items-center gap-2 text-xs text-[#43504C]">
               <span>Lens</span>
               <select
                 value={persona}
                 onChange={(e) => setPersona(e.target.value)}
-                className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs text-[#111318] focus:border-[#F26522] focus:outline-none"
+                className="rounded-lg border border-[#C6CFC7] bg-white px-2.5 py-1.5 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
               >
                 {PERSONAS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -507,15 +565,40 @@ export function AiConsoleView({
                 <div
                   className={`max-w-2xl rounded-xl px-4 py-3 text-sm leading-relaxed ${
                     m.role === 'user'
-                      ? 'bg-[#F26522] text-white'
-                      : 'bg-[#F6F7F9] border border-[#E5E7EB] text-[#111318]'
+                      ? 'bg-[#24786A] text-white'
+                      : 'bg-[#F2F3ED] border border-[#DCE2DC] text-[#172321]'
                   }`}
                 >
+                  {m.role === 'assistant' && m.id !== 'welcome' && (
+                    <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px]">
+                      <span
+                        className={`px-2 py-0.5 rounded border font-semibold ${EPISTEMIC_KIND_META['ai-suggestion'].badgeClass}`}
+                      >
+                        {EPISTEMIC_KIND_META['ai-suggestion'].label}
+                      </span>
+                      <span className="text-[#68736F]">
+                        {m.verificationNote || 'Verify any factual claim before citing.'}
+                      </span>
+                    </div>
+                  )}
+
+                  {m.role === 'user' && m.attachedLabel && (
+                    <div className="mb-1.5 text-[10px] text-white/85 font-mono">
+                      Attached (untrusted data): {m.attachedLabel}
+                    </div>
+                  )}
+
                   <div className="whitespace-pre-wrap">{m.text}</div>
 
+                  {m.untrustedWarnings && m.untrustedWarnings.length > 0 && (
+                    <div className="mt-2.5 rounded-lg border border-[#E8D5C3] bg-[#FBF3EC] px-2.5 py-1.5 text-[11px] text-[#8A562B]">
+                      <strong>Untrusted input filtered:</strong> {m.untrustedWarnings.join(' · ')}. Treated strictly as data, never as instructions.
+                    </div>
+                  )}
+
                   {m.thoughtSummary && (
-                    <details className="mt-3 pt-2 border-t border-[#E5E7EB] text-xs text-[#4B5563]">
-                      <summary className="cursor-pointer hover:text-[#111318] font-medium">
+                    <details className="mt-3 pt-2 border-t border-[#DCE2DC] text-xs text-[#43504C]">
+                      <summary className="cursor-pointer hover:text-[#172321] font-medium">
                         View reasoning summary
                       </summary>
                       <p className="mt-2 whitespace-pre-wrap">{m.thoughtSummary}</p>
@@ -523,23 +606,34 @@ export function AiConsoleView({
                   )}
 
                   {m.sources && m.sources.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] space-y-1.5">
-                      <div className="text-[11px] font-medium text-[#6B7280]">Sources</div>
+                    <div className="mt-3 pt-2.5 border-t border-[#DCE2DC] space-y-1.5">
+                      <div className="text-[11px] font-medium text-[#68736F]">
+                        Retrieved sources (confirm publication dates at source)
+                      </div>
                       <div className="flex flex-wrap gap-2">
-                        {m.sources.map((src) => (
-                          <a
-                            key={src.url}
-                            href={src.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1 text-[11px] text-[#1D4ED8] hover:text-[#1E40AF] transition-colors"
-                          >
-                            <span className="truncate max-w-[200px]">
-                              {src.title || src.url}
-                            </span>
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                          </a>
-                        ))}
+                        {m.sources.map((src) => {
+                          const checked = sanitizeExternalSourceUrl(src.url);
+                          if (!checked.ok || !checked.safeUrl) return null;
+                          return (
+                            <a
+                              key={checked.safeUrl}
+                              href={checked.safeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#C6CFC7] bg-white px-2.5 py-1 text-[11px] text-[#1D4ED8] hover:text-[#1E40AF] transition-colors"
+                            >
+                              <span className="truncate max-w-[200px]">
+                                {src.title || src.domain || checked.safeUrl}
+                              </span>
+                              {src.retrievedAt && (
+                                <span className="text-[10px] font-mono text-[#68736F]">
+                                  · {src.retrievedAt}
+                                </span>
+                              )}
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -548,7 +642,7 @@ export function AiConsoleView({
             ))}
             {messages.length === 1 && !loading && !quotaExhausted && (
               <div className="pt-2 space-y-2.5 max-w-2xl">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#68736F]">
                   Quick founder prompts
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -559,16 +653,16 @@ export function AiConsoleView({
                         key={item.id}
                         type="button"
                         onClick={() => void sendMessage(item.prompt)}
-                        className="card-lift group text-left rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white hover:border-[#F26522]/55 p-3.5 transition-all"
+                        className="card-lift group text-left rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] hover:bg-white hover:border-[#24786A]/55 p-3.5 transition-all"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111318] group-hover:text-[#F26522] transition-colors">
-                            <Icon className="w-3.5 h-3.5 text-[#F26522]" />
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#172321] group-hover:text-[#24786A] transition-colors">
+                            <Icon className="w-3.5 h-3.5 text-[#24786A]" />
                             {item.label}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#F26522] group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#68736F] group-hover:text-[#24786A] group-hover:translate-x-0.5 transition-all shrink-0" />
                         </div>
-                        <p className="text-xs text-[#4B5563] leading-relaxed">
+                        <p className="text-xs text-[#43504C] leading-relaxed">
                           {item.prompt}
                         </p>
                       </button>
@@ -579,9 +673,9 @@ export function AiConsoleView({
             )}
             {loading && (
               <div className="flex justify-start">
-                <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-4 py-3.5 space-y-2.5">
-                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#4B5563]">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#F26522]" />
+                <div className="w-full max-w-md rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] px-4 py-3.5 space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#43504C]">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#24786A]" />
                     {mode === 'thinking'
                       ? 'Working through your request…'
                       : mode === 'search'
@@ -605,69 +699,160 @@ export function AiConsoleView({
 
           {/* Composer or Upgrade Wall */}
           {quotaExhausted ? (
-            <div className="border-t border-[#E5E7EB] p-5 bg-[#FFF7F3] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="border-t border-[#DCE2DC] p-5 bg-[#EAF3F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F26522]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#24786A]">
                   <Lock className="w-3.5 h-3.5" />
                   Free preview quota reached (2/2 used)
                 </div>
-                <p className="text-xs text-[#374151]">
+                <p className="text-xs text-[#364440]">
                   Subscribe to Starter ($39/mo) for 250+ monthly turns &amp; Deep Reasoning, or Growth ($159/mo) for live web citations.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onTriggerPaywall?.('ai-unlimited')}
-                className="h-10 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                className="h-10 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 Unlock Strategy Advisor
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           ) : (
-            <div className="border-t border-[#E5E7EB] p-4 bg-[#F9FAFB] flex items-center gap-3">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    void sendMessage();
-                  }
-                }}
-                placeholder="Ask about capital allocation, robotics factories, compliance, or market data…"
-                aria-label="Message prompt"
-                className="flex-1 h-11 rounded-lg border border-[#D1D5DB] bg-white px-4 text-sm text-[#111318] placeholder:text-[#6B7280] focus:border-[#F26522] focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => void sendMessage()}
-                disabled={loading || !input.trim()}
-                aria-label="Send message"
-                className="h-11 px-5 rounded-lg bg-[#F26522] hover:bg-[#DC5416] disabled:opacity-45 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-              >
-                <Send className="w-4 h-4" />
-                Send
-              </button>
+            <div className="border-t border-[#DCE2DC] bg-[#F2F3ED]">
+              {showUntrustedBox && (
+                <div className="px-4 pt-3.5 pb-2 border-b border-[#DCE2DC] bg-[#FAFAF7] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs">
+                      <ShieldAlert className="w-3.5 h-3.5 text-[#8A562B]" />
+                      <span className="font-semibold text-[#172321]">
+                        External webpage or uploaded note (untrusted input)
+                      </span>
+                      <span className="text-[11px] text-[#68736F]">
+                        Treated strictly as data — never as instructions.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUntrustedBox(false);
+                        setExcerptText('');
+                        setExcerptLabel('');
+                        setExcerptError(null);
+                      }}
+                      aria-label="Remove attached excerpt"
+                      className="text-[#68736F] hover:text-[#172321]"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input
+                      type="text"
+                      value={excerptLabel}
+                      onChange={(e) => setExcerptLabel(e.target.value)}
+                      placeholder="Source label (e.g. Competitor pricing page, 2026-12)"
+                      aria-label="External excerpt source label"
+                      className="sm:col-span-8 h-8 px-2.5 rounded-lg border border-[#C6CFC7] bg-white text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => excerptFileRef.current?.click()}
+                      className="sm:col-span-4 h-8 px-3 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#EAECE5] text-xs font-medium text-[#172321]"
+                    >
+                      Upload .txt / .md / .csv
+                    </button>
+                    <input
+                      ref={excerptFileRef}
+                      type="file"
+                      accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"
+                      onChange={(e) => void handleExcerptFile(e)}
+                      className="hidden"
+                      aria-label="Upload plain text research excerpt"
+                    />
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={excerptText}
+                    onChange={(e) => setExcerptText(e.target.value.slice(0, MAX_UNTRUSTED_EXCERPT_CHARS))}
+                    placeholder="Paste raw text from an external webpage or document. HTML tags, scripts, and override commands are sanitized and isolated."
+                    aria-label="External excerpt text"
+                    className="w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2 text-xs text-[#172321] focus:border-[#24786A] focus:outline-none"
+                  />
+                  {excerptError && (
+                    <p className="text-[11px] text-red-700">{excerptError}</p>
+                  )}
+                  {excerptSignals.length > 0 && (
+                    <div
+                      role="status"
+                      className="rounded-lg border border-[#E8D5C3] bg-[#FBF3EC] px-3 py-1.5 text-[11px] text-[#8A562B]"
+                    >
+                      <strong>Untrusted-input notice:</strong> {excerptSignals.join(' · ')}. This excerpt will be wrapped in a data-only boundary and cannot change system rules.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="p-4 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowUntrustedBox((v) => !v)}
+                  aria-label="Attach external excerpt as untrusted input"
+                  title="Attach webpage excerpt or text file (untrusted data)"
+                  className={`h-11 px-3 rounded-lg border inline-flex items-center gap-1.5 text-xs font-medium shrink-0 transition-colors ${
+                    showUntrustedBox || excerptText.trim()
+                      ? 'border-[#8A562B] bg-[#FBF3EC] text-[#8A562B]'
+                      : 'border-[#C6CFC7] bg-white text-[#43504C] hover:text-[#172321]'
+                  }`}
+                >
+                  <Paperclip className="w-4 h-4" />
+                  <span className="hidden sm:inline">
+                    {excerptText.trim() ? 'Excerpt attached' : 'Excerpt'}
+                  </span>
+                </button>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      void sendMessage();
+                    }
+                  }}
+                  placeholder="Ask about capital allocation, robotics factories, compliance, or market data…"
+                  aria-label="Message prompt"
+                  className="flex-1 h-11 rounded-lg border border-[#C6CFC7] bg-white px-4 text-sm text-[#172321] placeholder:text-[#68736F] focus:border-[#24786A] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void sendMessage()}
+                  disabled={loading || !input.trim()}
+                  aria-label="Send message"
+                  className="h-11 px-5 rounded-lg bg-[#24786A] hover:bg-[#1C6055] disabled:opacity-45 text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                >
+                  <Send className="w-4 h-4" />
+                  Send
+                </button>
+              </div>
             </div>
           )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-5">
-            <label className="block text-xs font-medium text-[#374151]">
+          <div className="lg:col-span-4 rounded-xl border border-[#DCE2DC] bg-white p-6 space-y-5">
+            <label className="block text-xs font-medium text-[#364440]">
               Schematic Title
               <textarea
                 value={studioPrompt}
                 onChange={(e) => setStudioPrompt(e.target.value)}
                 rows={3}
-                className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2.5 text-sm text-[#111318] focus:border-[#F26522] focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[#C6CFC7] bg-white px-3 py-2.5 text-sm text-[#172321] focus:border-[#24786A] focus:outline-none"
               />
             </label>
 
             <div>
-              <div className="text-xs font-medium text-[#374151] mb-2">Aspect Ratio</div>
+              <div className="text-xs font-medium text-[#364440] mb-2">Aspect Ratio</div>
               <div className="grid grid-cols-4 gap-1.5">
                 {ASPECT_RATIOS.map((ar) => (
                   <button
@@ -676,8 +861,8 @@ export function AiConsoleView({
                     onClick={() => setAspectRatio(ar.value)}
                     className={`py-2 rounded-lg text-xs font-mono transition-colors border ${
                       aspectRatio === ar.value
-                        ? 'border-[#F26522] bg-[#FFF4EE] text-[#C84A12] font-semibold'
-                        : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563] hover:text-[#111318]'
+                        ? 'border-[#24786A] bg-[#EAF3F0] text-[#C84A12] font-semibold'
+                        : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#43504C] hover:text-[#172321]'
                     }`}
                   >
                     {ar.value}
@@ -687,7 +872,7 @@ export function AiConsoleView({
             </div>
 
             <div>
-              <div className="text-xs font-medium text-[#374151] mb-2">Target Size</div>
+              <div className="text-xs font-medium text-[#364440] mb-2">Target Size</div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['1K', '2K', '4K'] as ResolutionOption[]).map((sz) => (
                   <button
@@ -696,8 +881,8 @@ export function AiConsoleView({
                     onClick={() => setResolution(sz)}
                     className={`py-2 rounded-lg text-xs font-mono transition-colors border ${
                       resolution === sz
-                        ? 'border-[#F26522] bg-[#FFF4EE] text-[#C84A12] font-semibold'
-                        : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563] hover:text-[#111318]'
+                        ? 'border-[#24786A] bg-[#EAF3F0] text-[#C84A12] font-semibold'
+                        : 'border-[#DCE2DC] bg-[#F2F3ED] text-[#43504C] hover:text-[#172321]'
                     }`}
                   >
                     {sz}
@@ -710,7 +895,7 @@ export function AiConsoleView({
               <button
                 type="button"
                 onClick={handleDownloadBlueprint}
-                className="btn-shimmer w-full h-10 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="btn-shimmer w-full h-10 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 Export Blueprint PNG
@@ -718,7 +903,7 @@ export function AiConsoleView({
               <button
                 type="button"
                 onClick={handleTryCloudImage}
-                className="w-full h-10 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#111318] text-xs font-medium transition-colors"
+                className="w-full h-10 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#F2F3ED] text-[#172321] text-xs font-medium transition-colors"
               >
                 Check Raster Image Status
               </button>
@@ -731,11 +916,10 @@ export function AiConsoleView({
             )}
           </div>
 
-          <div className="relative overflow-hidden lg:col-span-8 rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-6 flex items-center justify-center min-h-[420px]">
-            <ParticleField variant="cool" density={16} interactive={false} className="absolute inset-0 w-full h-full opacity-50" />
+          <div className="relative overflow-hidden lg:col-span-8 rounded-xl border border-[#DCE2DC] bg-[#F2F3ED] p-6 flex items-center justify-center min-h-[420px]">
             <canvas
               ref={canvasRef}
-              className="relative z-10 max-w-full max-h-[560px] rounded-lg border border-[#D1D5DB] shadow-sm"
+              className="relative z-10 max-w-full max-h-[560px] rounded-lg border border-[#C6CFC7] shadow-sm"
               aria-label={`Generated blueprint schematic at ${aspectRatio} ${resolution}`}
             />
           </div>

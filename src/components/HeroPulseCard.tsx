@@ -71,13 +71,10 @@ export function HeroPulseCard({
   return (
     <motion.aside
       aria-label="Workspace snapshot"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: [0, -4, 0] }}
-      transition={{
-        opacity: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
-        y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-      }}
-      className="hidden lg:flex flex-col rounded-2xl border border-white/15 bg-[#0F1218]/78 backdrop-blur-xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] p-5 text-white gap-4"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="hidden lg:flex flex-col rounded-2xl border border-[#283833] bg-[#172321] p-5 text-white gap-4"
     >
       {/* Switcher */}
       <div
@@ -102,7 +99,7 @@ export function HeroPulseCard({
               onClick={() => setTab(id)}
               className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-[#F26522] text-white'
+                  ? 'bg-[#24786A] text-white'
                   : 'text-white/80 hover:text-white hover:bg-white/8'
               }`}
             >
@@ -127,7 +124,7 @@ export function HeroPulseCard({
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                  <span className="text-[#FFA072]">Next Monday drop</span>
+                  <span className="text-[#BBD7D0]">Next Monday drop</span>
                   <span className="text-white/85 tabular-nums">{countdown.label}</span>
                 </div>
                 <h2 className="text-base font-semibold leading-snug text-white">
@@ -148,7 +145,7 @@ export function HeroPulseCard({
                 <button
                   type="button"
                   onClick={() => onOpenArenaTab('drops')}
-                  className="text-xs font-semibold text-[#FFA072] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                  className="text-xs font-semibold text-[#BBD7D0] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                 >
                   Inspect drop
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -169,7 +166,7 @@ export function HeroPulseCard({
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-mono text-[#FFA072]">Daily Momentum</div>
+                    <div className="text-[11px] font-mono text-[#BBD7D0]">Daily Momentum</div>
                     <div className="text-2xl font-semibold font-mono tabular-nums text-white mt-0.5">
                       {streakDays}d streak
                     </div>
@@ -182,7 +179,7 @@ export function HeroPulseCard({
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-white/80 pt-1">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#FFA072] shrink-0" />
+                  <MessageSquare className="w-3.5 h-3.5 text-[#BBD7D0] shrink-0" />
                   <span className="truncate">
                     {communityPosts.length > 0
                       ? `${communityPosts.length} founder ${
@@ -203,7 +200,7 @@ export function HeroPulseCard({
                 <button
                   type="button"
                   onClick={() => onOpenArenaTab('leaderboard')}
-                  className="text-xs font-semibold text-[#FFA072] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                  className="text-xs font-semibold text-[#BBD7D0] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                 >
                   Leaderboard
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -232,7 +229,7 @@ export function HeroPulseCard({
                         onClick={() => setEdge(item.id)}
                         className={`h-7 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-white text-[#111318]'
+                            ? 'bg-white text-[#172321]'
                             : 'bg-white/8 text-white/75 hover:bg-white/16 hover:text-white'
                         }`}
                       >
@@ -243,7 +240,7 @@ export function HeroPulseCard({
                 </div>
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                    <span className="text-[#FFA072]">
+                    <span className="text-[#BBD7D0]">
                       Track #{String(quickMatch.venture.number).padStart(2, '0')}
                     </span>
                     <span className="text-white/75 tabular-nums">
@@ -253,7 +250,7 @@ export function HeroPulseCard({
                   <button
                     type="button"
                     onClick={() => onOpenTrack(quickMatch.venture.number)}
-                    className="mt-1 text-left text-sm font-semibold text-white hover:text-[#FFA072] transition-colors leading-snug line-clamp-2"
+                    className="mt-1 text-left text-sm font-semibold text-white hover:text-[#BBD7D0] transition-colors leading-snug line-clamp-2"
                   >
                     {quickMatch.venture.title}
                   </button>
@@ -266,7 +263,7 @@ export function HeroPulseCard({
                 <button
                   type="button"
                   onClick={onJumpMatchmaker}
-                  className="text-xs font-semibold text-[#FFA072] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                  className="text-xs font-semibold text-[#BBD7D0] hover:text-white inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                 >
                   Full match
                   <ArrowRight className="w-3.5 h-3.5" />

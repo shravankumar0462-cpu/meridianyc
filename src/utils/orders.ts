@@ -95,23 +95,23 @@ export function buildOrderReceiptHtml(order: BillingOrderRecord): string {
   <meta charset="utf-8" />
   <title>Meridian Plan Quote ${safeRef}</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111318; max-width: 720px; margin: 40px auto; padding: 0 24px; line-height: 1.5; }
-    .head { display: flex; justify-content: space-between; border-bottom: 2px solid #111318; padding-bottom: 16px; margin-bottom: 24px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172321; max-width: 720px; margin: 40px auto; padding: 0 24px; line-height: 1.5; }
+    .head { display: flex; justify-content: space-between; border-bottom: 2px solid #172321; padding-bottom: 16px; margin-bottom: 24px; }
     .brand { font-size: 20px; font-weight: 700; }
-    .ref { font-family: ui-monospace, monospace; font-size: 13px; color: #4B5563; text-align: right; }
-    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #F6F7F9; padding: 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; }
+    .ref { font-family: ui-monospace, monospace; font-size: 13px; color: #43504C; text-align: right; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #F2F3ED; padding: 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E5E7EB; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #DCE2DC; }
     td.num, th.num { text-align: right; font-family: ui-monospace, monospace; }
     .total { font-size: 18px; font-weight: 700; }
-    .note { font-size: 12px; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 14px; }
+    .note { font-size: 12px; color: #68736F; border-top: 1px solid #DCE2DC; padding-top: 14px; }
   </style>
 </head>
 <body>
   <div class="head">
     <div>
       <div class="brand">Meridian</div>
-      <div style="font-size:12px;color:#6B7280;">Internal Plan Quote &amp; Configuration Summary</div>
+      <div style="font-size:12px;color:#68736F;">Internal Plan Quote &amp; Configuration Summary</div>
     </div>
     <div class="ref">
       <div><strong>${safeRef}</strong></div>

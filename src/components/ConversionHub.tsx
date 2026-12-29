@@ -110,11 +110,11 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
     <section id="readiness" className="scroll-mt-24 max-w-[1360px] mx-auto px-6 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="text-xs font-mono text-[#F26522]">Interactive Diagnostics & Value Builder</div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111318]">
+          <div className="text-xs font-mono text-[#24786A]">Interactive Diagnostics & Value Builder</div>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172321]">
             Find your #1 bottleneck — or build your exact stack
           </h2>
-          <p className="text-sm text-[#4B5563] max-w-2xl">
+          <p className="text-sm text-[#43504C] max-w-2xl">
             Get a scored 30-day action plan based on your stage, or toggle the modules your team needs to see which tier delivers the highest return.
           </p>
         </div>
@@ -122,7 +122,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
         <div
           role="tablist"
           aria-label="Interactive diagnostic tools"
-          className="inline-flex items-center p-1 rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] self-start md:self-auto"
+          className="inline-flex items-center p-1 rounded-lg border border-[#DCE2DC] bg-[#F2F3ED] self-start md:self-auto"
         >
           <button
             type="button"
@@ -131,8 +131,8 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
             onClick={() => setTab('readiness')}
             className={`h-9 px-3.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               tab === 'readiness'
-                ? 'bg-white text-[#111318] shadow-xs'
-                : 'text-[#4B5563] hover:text-[#111318]'
+                ? 'bg-white text-[#172321] shadow-xs'
+                : 'text-[#43504C] hover:text-[#172321]'
             }`}
           >
             <Gauge className="w-3.5 h-3.5" />
@@ -145,8 +145,8 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
             onClick={() => setTab('bundle')}
             className={`h-9 px-3.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               tab === 'bundle'
-                ? 'bg-white text-[#111318] shadow-xs'
-                : 'text-[#4B5563] hover:text-[#111318]'
+                ? 'bg-white text-[#172321] shadow-xs'
+                : 'text-[#43504C] hover:text-[#172321]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
           >
             {/* Left Inputs */}
-            <div className="lg:col-span-6 rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+            <div className="lg:col-span-6 rounded-2xl border border-[#DCE2DC] bg-white p-6 space-y-5">
               {(
                 [
                   { label: '1. Current startup stage', items: STAGE_OPTIONS, value: stage, onChange: setStage },
@@ -176,7 +176,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                 ] as const
               ).map((group) => (
                 <div key={group.label} className="space-y-2">
-                  <div className="text-xs font-semibold text-[#111318]">{group.label}</div>
+                  <div className="text-xs font-semibold text-[#172321]">{group.label}</div>
                   <div className="grid grid-cols-2 gap-2">
                     {group.items.map((opt) => {
                       const active = group.value === opt.id;
@@ -187,8 +187,8 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                           onClick={() => (group.onChange as (val: string) => void)(opt.id)}
                           className={`h-9 px-3 rounded-lg border text-xs font-medium text-left transition-all ${
                             active
-                              ? 'border-[#F26522] bg-[#FFF4EE] text-[#111318]'
-                              : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#D1D5DB] text-[#4B5563]'
+                              ? 'border-[#24786A] bg-[#EAF3F0] text-[#172321]'
+                              : 'border-[#DCE2DC] bg-[#F2F3ED] hover:border-[#C6CFC7] text-[#43504C]'
                           }`}
                         >
                           {opt.label}
@@ -201,47 +201,47 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
             </div>
 
             {/* Right Live Scored Report */}
-            <div className="lg:col-span-6 rounded-2xl border border-[#E5E7EB] bg-[#F6F7F9] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-6 rounded-2xl border border-[#DCE2DC] bg-[#F2F3ED] p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-5">
-                <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+                <div className="flex items-start justify-between gap-4 border-b border-[#DCE2DC] pb-4">
                   <div>
-                    <div className="text-xs font-mono text-[#6B7280]">Launch Readiness Band</div>
-                    <div className="text-xl font-semibold text-[#111318] mt-0.5">{readiness.band}</div>
+                    <div className="text-xs font-mono text-[#68736F]">Launch Readiness Band</div>
+                    <div className="text-xl font-semibold text-[#172321] mt-0.5">{readiness.band}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold font-mono tabular-nums text-[#F26522] leading-none">
+                    <div className="text-3xl font-bold font-mono tabular-nums text-[#24786A] leading-none">
                       {readiness.score}
-                      <span className="text-sm font-normal text-[#6B7280]">/100</span>
+                      <span className="text-sm font-normal text-[#68736F]">/100</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="h-2.5 rounded-full bg-[#E5E7EB] overflow-hidden">
+                <div className="h-2.5 rounded-full bg-[#DCE2DC] overflow-hidden">
                   <motion.div
                     initial={false}
                     animate={{ width: `${readiness.score}%` }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="h-full rounded-full bg-[#F26522]"
+                    className="h-full rounded-full bg-[#24786A]"
                   />
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 space-y-1">
+                <div className="rounded-xl border border-[#DCE2DC] bg-white p-4 space-y-1">
                   <div className="text-[11px] font-mono text-[#C2410C]">Biggest Bottleneck</div>
-                  <p className="text-xs text-[#111318] leading-relaxed font-medium">
+                  <p className="text-xs text-[#172321] leading-relaxed font-medium">
                     {readiness.bottleneck}
                   </p>
                 </div>
 
                 <ol className="space-y-2">
                   {readiness.nextSteps.map((step, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-xs text-[#374151] leading-relaxed">
-                      <span className="font-mono font-semibold text-[#F26522] shrink-0">0{i + 1}</span>
+                    <li key={i} className="flex items-start gap-2.5 text-xs text-[#364440] leading-relaxed">
+                      <span className="font-mono font-semibold text-[#24786A] shrink-0">0{i + 1}</span>
                       <span>{step}</span>
                     </li>
                   ))}
                 </ol>
 
-                <p className="text-xs text-[#4B5563] leading-relaxed pt-1 border-t border-[#E5E7EB]">
+                <p className="text-xs text-[#43504C] leading-relaxed pt-1 border-t border-[#DCE2DC]">
                   {readiness.planReason}
                 </p>
               </div>
@@ -256,7 +256,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                       readiness.recommendedPlan === 'growth' ? 10 : 3
                     )
                   }
-                  className="flex-1 min-w-[200px] h-10 px-4 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[200px] h-10 px-4 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   Configure {readiness.recommendedPlan === 'growth' ? 'Growth' : 'Starter'} Plan
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                 <button
                   type="button"
                   onClick={() => void handleCopyDiagnostic()}
-                  className="h-10 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-xs font-medium text-[#111318] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  className="h-10 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-xs font-medium text-[#172321] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedReport ? 'Copied' : 'Copy Report'}
@@ -272,7 +272,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                 <button
                   type="button"
                   onClick={onOpenArena}
-                  className="h-10 px-3.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#ECEEF2] text-xs font-medium text-[#111318] whitespace-nowrap"
+                  className="h-10 px-3.5 rounded-lg border border-[#C6CFC7] bg-white hover:bg-[#E4E7DF] text-xs font-medium text-[#172321] whitespace-nowrap"
                 >
                   Try Arena
                 </button>
@@ -300,26 +300,26 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                     aria-pressed={active}
                     className={`rounded-xl border p-4 text-left flex flex-col justify-between gap-3 transition-all ${
                       active
-                        ? 'border-[#F26522] bg-[#FFF9F6]'
-                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                        ? 'border-[#24786A] bg-[#FFF9F6]'
+                        : 'border-[#DCE2DC] bg-white hover:border-[#C6CFC7]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#111318] leading-snug">
+                      <span className="text-sm font-semibold text-[#172321] leading-snug">
                         {feat.label}
                       </span>
                       <span
                         className={`w-5 h-5 rounded-md border inline-flex items-center justify-center shrink-0 transition-colors ${
                           active
-                            ? 'bg-[#F26522] border-[#F26522] text-white'
-                            : 'border-[#D1D5DB] bg-white'
+                            ? 'bg-[#24786A] border-[#24786A] text-white'
+                            : 'border-[#C6CFC7] bg-white'
                         }`}
                       >
                         {active && <Check className="w-3.5 h-3.5" />}
                       </span>
                     </div>
-                    <p className="text-xs text-[#4B5563] leading-relaxed">{feat.description}</p>
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[#6B7280] pt-1 border-t border-[#F0F1F4]">
+                    <p className="text-xs text-[#43504C] leading-relaxed">{feat.description}</p>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#68736F] pt-1 border-t border-[#EAECE5]">
                       <span>{feat.minTier === 'growth' ? 'Growth' : 'Starter+'}</span>
                       <span>Est. ${feat.monthlyValueUsd}/mo value</span>
                     </div>
@@ -329,10 +329,10 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
             </div>
 
             {/* Live Value Comparison Card */}
-            <div className="lg:col-span-5 rounded-2xl border border-[#E5E7EB] bg-[#111318] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-5 rounded-2xl border border-[#DCE2DC] bg-[#172321] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-5">
                 <div>
-                  <div className="text-xs font-mono text-[#FFA072]">Best-fit plan for {bundle.selectedCount} selected modules</div>
+                  <div className="text-xs font-mono text-[#BBD7D0]">Best-fit plan for {bundle.selectedCount} selected modules</div>
                   <div className="text-3xl font-bold tracking-tight capitalize mt-1">
                     Meridian {bundle.recommendedTier}
                   </div>
@@ -359,10 +359,10 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                 </div>
 
                 {bundle.annualSavingsUsd > 0 && (
-                  <div className="rounded-xl bg-[#F26522]/15 border border-[#F26522]/40 p-4 flex items-center justify-between gap-3">
+                  <div className="rounded-xl bg-[#24786A]/15 border border-[#24786A]/40 p-4 flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-semibold text-[#FFA072]">Estimated annual savings</div>
-                      <div className="text-[11px] text-[#E5E7EB]">
+                      <div className="text-xs font-semibold text-[#BBD7D0]">Estimated annual savings</div>
+                      <div className="text-[11px] text-[#DCE2DC]">
                         {bundle.discountPct}% less than piecing tools together
                       </div>
                     </div>
@@ -386,7 +386,7 @@ export function ConversionHub({ billingCycle, onOpenCheckout, onOpenArena }: Pro
                     bundle.recommendedTier === 'growth' ? 10 : 3
                   )
                 }
-                className="w-full h-11 rounded-lg bg-[#F26522] hover:bg-[#DC5416] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-11 rounded-lg bg-[#24786A] hover:bg-[#1C6055] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 Lock in {bundle.recommendedTier === 'growth' ? 'Growth' : 'Starter'} Quote
                 <ArrowRight className="w-4 h-4" />

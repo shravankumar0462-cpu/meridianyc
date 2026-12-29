@@ -1066,7 +1066,7 @@ export function OrbitalScene({
                 key={num}
                 type="button"
                 onClick={() => onOpenVentureByNumber(num)}
-                className="inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-white/5 hover:bg-[#F26522] hover:border-[#F26522] px-2 py-0.5 text-[11px] font-mono text-[#E5E7EB] transition-colors"
+                className="inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-white/5 hover:bg-[#24786A] hover:border-[#24786A] px-2 py-0.5 text-[11px] font-mono text-[#DCE2DC] transition-colors"
               >
                 #{String(num).padStart(2, '0')}
                 <ArrowUpRight className="w-2.5 h-2.5" />
@@ -1100,7 +1100,7 @@ export function OrbitalScene({
                     onClick={() => selectPreset(key)}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                       preset === key
-                        ? 'bg-[#F26522] text-white'
+                        ? 'bg-[#24786A] text-white'
                         : 'text-[#A0A7B4] hover:text-white'
                     }`}
                   >
@@ -1121,7 +1121,7 @@ export function OrbitalScene({
                   step={0.05}
                   value={exploded}
                   onChange={(e) => setExploded(Number(e.target.value))}
-                  className="w-20 accent-[#F26522] cursor-pointer"
+                  className="w-20 accent-[#24786A] cursor-pointer"
                   aria-label="Exploded view separation"
                 />
                 <span className="font-mono tabular-nums text-[#F4F5F7] w-8 text-right">
@@ -1132,9 +1132,9 @@ export function OrbitalScene({
               <button
                 type="button"
                 onClick={() => onTriggerPaywall?.('orbital-full')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#161A22] text-xs font-medium text-[#D2D7E0] hover:border-[#F26522] hover:text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#161A22] text-xs font-medium text-[#D2D7E0] hover:border-[#24786A] hover:text-white transition-colors whitespace-nowrap"
               >
-                <Lock className="w-3 h-3 text-[#F26522]" />
+                <Lock className="w-3 h-3 text-[#24786A]" />
                 Exploded · Starter
               </button>
             )}
@@ -1154,11 +1154,11 @@ export function OrbitalScene({
                   !canControlAll
                     ? 'border-white/10 bg-[#161A22] text-[#A0A7B4] hover:text-white'
                     : showLinks
-                    ? 'border-[#F26522]/60 bg-[#F26522]/15 text-[#FFB088]'
+                    ? 'border-[#24786A]/60 bg-[#24786A]/15 text-[#FFB088]'
                     : 'border-white/10 bg-[#161A22] text-[#A0A7B4] hover:text-white'
                 }`}
               >
-                {canControlAll ? <Radio className="w-3.5 h-3.5" /> : <Lock className="w-3 h-3 text-[#F26522]" />}
+                {canControlAll ? <Radio className="w-3.5 h-3.5" /> : <Lock className="w-3 h-3 text-[#24786A]" />}
                 Links
               </button>
 
@@ -1171,7 +1171,7 @@ export function OrbitalScene({
                   step={0.25}
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-14 accent-[#F26522] cursor-pointer"
+                  className="w-14 accent-[#24786A] cursor-pointer"
                   aria-label="Simulation speed"
                 />
               </label>
@@ -1180,7 +1180,7 @@ export function OrbitalScene({
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
                 aria-label={playing ? 'Pause simulation' : 'Play simulation'}
-                className="p-2 rounded-lg border border-white/10 bg-[#161A22] text-[#F4F5F7] hover:bg-[#1F2430] transition-colors"
+                className="p-2 rounded-lg border border-white/10 bg-[#161A22] text-[#F4F5F7] hover:bg-[#283833] transition-colors"
               >
                 {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               </button>
@@ -1189,7 +1189,7 @@ export function OrbitalScene({
                 type="button"
                 onClick={resetView}
                 aria-label="Reset camera view"
-                className="p-2 rounded-lg border border-white/10 bg-[#161A22] text-[#F4F5F7] hover:bg-[#1F2430] transition-colors"
+                className="p-2 rounded-lg border border-white/10 bg-[#161A22] text-[#F4F5F7] hover:bg-[#283833] transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>

@@ -138,28 +138,28 @@ export function buildFounderProgressReportHtml(data: FounderProgressReportInput)
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Meridian — Founder Progress &amp; Opportunity Report</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111318; background: #F9FAFB; margin: 0; padding: 32px 16px; line-height: 1.5; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172321; background: #F2F3ED; margin: 0; padding: 32px 16px; line-height: 1.5; }
     .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-    header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111318; padding-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #172321; padding-bottom: 14px; flex-wrap: wrap; gap: 12px; }
     h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
     h2 { margin: 4px 0 6px; font-size: 20px; }
     h3 { margin: 16px 0 6px; font-size: 14px; }
-    .card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 22px; }
-    .eyebrow { font-family: ui-monospace, monospace; font-size: 11px; color: #F26522; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .muted { color: #6B7280; font-size: 13px; margin: 4px 0; }
-    .mono { font-family: ui-monospace, monospace; font-size: 12px; color: #4B5563; }
-    .formula { font-family: ui-monospace, monospace; font-size: 12px; background: #F6F7F9; border: 1px solid #E5E7EB; border-radius: 8px; padding: 8px 10px; }
+    .card { background: #fff; border: 1px solid #DCE2DC; border-radius: 12px; padding: 22px; }
+    .eyebrow { font-family: ui-monospace, monospace; font-size: 11px; color: #24786A; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .muted { color: #68736F; font-size: 13px; margin: 4px 0; }
+    .mono { font-family: ui-monospace, monospace; font-size: 12px; color: #43504C; }
+    .formula { font-family: ui-monospace, monospace; font-size: 12px; background: #F2F3ED; border: 1px solid #DCE2DC; border-radius: 8px; padding: 8px 10px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
-    .kpi { border: 1px solid #E5E7EB; background: #F9FAFB; border-radius: 8px; padding: 12px; }
-    .lbl { font-size: 11px; color: #6B7280; }
+    .kpi { border: 1px solid #DCE2DC; background: #F2F3ED; border-radius: 8px; padding: 12px; }
+    .lbl { font-size: 11px; color: #68736F; }
     .val { font-size: 22px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
-    .accent { color: #F26522; }
-    .stage { border-top: 1px solid #F0F1F4; padding-top: 12px; margin-top: 12px; }
+    .accent { color: #24786A; }
+    .stage { border-top: 1px solid #EAECE5; padding-top: 12px; margin-top: 12px; }
     .stage-head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; flex-wrap: wrap; }
     .checklist { list-style: none; padding-left: 0; margin: 8px 0 0; font-size: 13px; }
     .checklist li { padding: 3px 0; }
     .checklist li.done { color: #065F46; }
-    .note { font-size: 12px; color: #6B7280; text-align: center; }
+    .note { font-size: 12px; color: #68736F; text-align: center; }
   </style>
 </head>
 <body>
